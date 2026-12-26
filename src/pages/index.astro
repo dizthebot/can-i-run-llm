@@ -1,0 +1,1119 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import CliCommandPanel from "../components/CliCommandPanel.astro";
+import MonetizationCard from "../components/MonetizationCard.astro";
+import {
+  HARDWARE_CATALOG,
+  INDEXED_CROSS_SLUGS,
+  MODELS_CATALOG,
+  TOP_CROSS_PAGES,
+  getPairHref,
+  getPartnerIdsFromEnv,
+} from "../lib/catalog.js";
+import {
+  MAX_CROSS_PAGES,
+  QUANTIZATION_ORDER,
+  QUANTIZATION_SPECS,
+  SEO_CONFIG,
+  evaluateCompatibility,
+} from "../lib/calculator.js";
+import {
+  buildCrossPairSlug,
+  buildMonetizationPlan,
+  generateRuntimeCommands,
+  getStatusPresentation,
+} from "../lib/commands.js";
+
+const defaultHardware =
+  HARDWARE_CATALOG.find((h) => h.slug === "rtx-3060-12gb") ??
+  HARDWARE_CATALOG[0]!;
+const defaultModel = MODELS_CATALOG[0]!;
+const partners = getPartnerIdsFromEnv();
+
+const initialResult = evaluateCompatibility(defaultModel, defaultHardware, {
+  quant: SEO_CONFIG.default_quant,
+  context_length: SEO_CONFIG.default_context,
+  kv_cache_precision: "fp16",
+});
+
+const initialCommands = generateRuntimeCommands(defaultModel, initialResult);
+const initialMonetization = buildMonetizationPlan(
+  defaultModel,
+  defaultHardware,
+  initialResult,
+  HARDWARE_CATALOG,
+  partners
+);
+const initialStatus = getStatusPresentation(initialResult.status);
+
+const initialMatrixRows = MODELS_CATALOG.map((model) => {
+  const res = evaluateCompatibility(model, defaultHardware, {
+    quant: SEO_CONFIG.default_quant,
+    context_length: SEO_CONFIG.default_context,
+    kv_cache_precision: "fp16",
+  });
+  return {
+    model,
+    res,
+    pres: getStatusPresentation(res.status),
+    pairHref: getPairHref(model.slug, defaultHardware.slug),
+    isIndexedPair: INDEXED_CROSS_SLUGS.has(
+      buildCrossPairSlug(model.slug, defaultHardware.slug)
+    ),
+  };
+});
+
+const hardwareGroups = [
+  {
+    label: "NVIDIA GeForce (RTX 50 / 40 / 30)",
+    items: HARDWARE_CATALOG.filter(
+      (h) => h.vendor === "nvidia" && h.category === "consumer_gpu"
+    ),
+  },
+  {
+    label: "Apple Silicon (Mémoire Unifiée M4 / M3 / M2)",
+    items: HARDWARE_CATALOG.filter((h) => h.category === "apple_silicon"),
+  },
+  {
+    label: "AMD Radeon RX",
+    items: HARDWARE_CATALOG.filter(
+      (h) => h.vendor === "amd" && h.category === "consumer_gpu"
+    ),
+  },
+  {
+    label: "Mini-PC IA Unifiés (Strix Halo / DGX Spark)",
+    items: HARDWARE_CATALOG.filter((h) => h.category === "unified_apu"),
+  },
+  {
+    label: "Intel Arc & Stations Pro / Datacenter",
+    items: HARDWARE_CATALOG.filter(
+      (h) => h.vendor === "intel" || h.category === "workstation_gpu"
+    ),
+  },
+];
+
+const featuredCrossPages = TOP_CROSS_PAGES.slice(0, 24);
+const families = Array.from(
+  new Set(MODELS_CATALOG.map((m) => m.family))
+).slice(0, 8);
+
+const clientPayload = {
+  hardware: HARDWARE_CATALOG,
+  models: MODELS_CATALOG,
+  indexedCrossSlugs: Array.from(INDEXED_CROSS_SLUGS),
+  partners,
+  defaultHwSlug: defaultHardware.slug,
+  defaultModelSlug: defaultModel.slug,
+};
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: "Can I Run This LLM?",
+  applicationCategory: "DeveloperApplication",
+  operatingSystem: "Windows, macOS, Linux",
+  description:
+    "Calculateur physique de VRAM, KV-Cache (GQA/MLA) et vitesse tokens/s pour exécuter Llama, Qwen, DeepSeek, Gemma et Mistral en local sur GPU NVIDIA, AMD, Intel Arc et Mac Apple Silicon.",
+  offers: {
+    "@type": "Offer",
+    price: "0",
+    priceCurrency: "EUR",
+  },
+};
+---
+
+<BaseLayout
+  title="Can I Run This LLM? — Calculateur VRAM, KV-Cache GQA/MLA & Vitesse GPU/Mac"
+  description="Vérifiez instantanément quels LLMs (Llama 3.3, Qwen 3, DeepSeek R1/V3, Gemma 3, Mistral) tournent sur votre GPU ou Mac Apple Silicon avec calcul exact du KV-Cache, plafond Metal macOS et vitesse tokens/s."
+  canonicalPath="/"
+  structuredData={structuredData}
+>
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-6">
+    <div class="max-w-3xl space-y-3">
+      <h1 class="text-3xl sm:text-4xl lg:text-[2.6rem] font-bold text-slate-50 leading-tight">
+        Quel LLM tourne réellement sur votre GPU ou Mac ?
+      </h1>
+      <p class="text-base sm:text-lg text-slate-300 leading-relaxed">
+        Calculateur déterministe basé sur les fichiers <code class="text-amber-300 text-sm">config.json</code> Hugging Face : poids GGUF exacts, <strong>KV-Cache dynamique</strong> (GQA, MQA, DeepSeek MLA), bande passante des experts actifs <strong>MoE</strong> et limite d'allocation GPU macOS (~72-75 %).
+      </p>
+    </div>
+  </section>
+
+  <!-- Real-Time Interactive Calculator -->
+  <section
+    id="calculator"
+    aria-label="Calculateur interactif VRAM et Tokens par seconde"
+    class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-6"
+  >
+    <div class="surface-panel p-5 sm:p-6 space-y-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="space-y-1.5">
+          <label
+            for="calc-hw-select"
+            class="block text-xs font-semibold uppercase tracking-wider text-slate-300"
+          >
+            1. Votre GPU / Mac ({HARDWARE_CATALOG.length})
+          </label>
+          <select
+            id="calc-hw-select"
+            class="w-full rounded-lg bg-[#0b0e11] border border-slate-700 px-3 py-2.5 text-sm text-slate-100 focus:border-amber-500 focus:outline-none"
+          >
+            {
+              hardwareGroups.map((group) => (
+                <optgroup label={group.label}>
+                  {group.items.map((hw) => (
+                    <option
+                      value={hw.slug}
+                      selected={hw.slug === defaultHardware.slug}
+                    >
+                      {hw.name} ({hw.bandwidth_gbps} Go/s)
+                    </option>
+                  ))}
+                </optgroup>
+              ))
+            }
+          </select>
+        </div>
+
+        <div class="space-y-1.5">
+          <label
+            for="calc-model-select"
+            class="block text-xs font-semibold uppercase tracking-wider text-slate-300"
+          >
+            2. Modèle inspecté ({MODELS_CATALOG.length})
+          </label>
+          <select
+            id="calc-model-select"
+            class="w-full rounded-lg bg-[#0b0e11] border border-slate-700 px-3 py-2.5 text-sm text-slate-100 focus:border-amber-500 focus:outline-none"
+          >
+            {
+              MODELS_CATALOG.map((m) => (
+                <option
+                  value={m.slug}
+                  selected={m.slug === defaultModel.slug}
+                >
+                  {m.name} ({m.total_parameters_b}B{m.architecture.is_moe ? ` · MoE ${m.active_parameters_b}B actifs` : ""})
+                </option>
+              ))
+            }
+          </select>
+        </div>
+
+        <div class="space-y-1.5">
+          <label
+            for="calc-quant-select"
+            class="block text-xs font-semibold uppercase tracking-wider text-slate-300"
+          >
+            3. Quantization GGUF
+          </label>
+          <select
+            id="calc-quant-select"
+            class="w-full rounded-lg bg-[#0b0e11] border border-slate-700 px-3 py-2.5 text-sm text-slate-100 focus:border-amber-500 focus:outline-none"
+          >
+            {
+              QUANTIZATION_ORDER.map((qCode) => {
+                const q = QUANTIZATION_SPECS[qCode];
+                return (
+                  <option
+                    value={q.code}
+                    selected={q.code === SEO_CONFIG.default_quant}
+                  >
+                    {q.label} — {q.bits_per_weight} bpw
+                  </option>
+                );
+              })
+            }
+          </select>
+        </div>
+
+        <div class="space-y-1.5">
+          <label
+            for="calc-kv-select"
+            class="block text-xs font-semibold uppercase tracking-wider text-slate-300"
+          >
+            4. Précision du KV-Cache
+          </label>
+          <select
+            id="calc-kv-select"
+            class="w-full rounded-lg bg-[#0b0e11] border border-slate-700 px-3 py-2.5 text-sm text-slate-100 focus:border-amber-500 focus:outline-none"
+          >
+            <option value="fp16" selected>FP16 Standard (16-bit KV)</option>
+            <option value="q8_0">Q8_0 Quantifié (-47 % VRAM KV)</option>
+            <option value="q4_0">Q4_0 Agressif (-72 % VRAM KV)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Context Length Slider -->
+      <div class="rounded-xl bg-[#0d1217] border border-slate-800 p-4 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <label
+            for="calc-context-range"
+            class="text-xs font-semibold uppercase tracking-wider text-slate-300"
+          >
+            Fenêtre de Contexte active (Tokens)
+          </label>
+          <output
+            id="calc-context-output"
+            for="calc-context-range"
+            class="font-mono text-sm font-bold text-amber-400"
+          >
+            8 192 tokens (8K)
+          </output>
+        </div>
+        <input
+          type="range"
+          id="calc-context-range"
+          min="0"
+          max="5"
+          step="1"
+          value="1"
+          class="w-full cursor-pointer"
+        />
+        <div class="flex justify-between text-[11px] font-mono text-slate-400 px-0.5">
+          <span>4K</span>
+          <span>8K</span>
+          <span>16K</span>
+          <span>32K</span>
+          <span>64K</span>
+          <span>128K</span>
+        </div>
+      </div>
+
+      <!-- Live Verdict & Memory Breakdown Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <div class="lg:col-span-5 rounded-xl bg-[#0c1015] border border-slate-800 p-5 flex flex-col justify-between gap-4">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <p class="text-xs font-mono text-slate-400">Diagnostic Temps Réel</p>
+              <h2
+                id="live-verdict-title"
+                class="text-lg font-bold text-slate-100 mt-0.5"
+              >
+                {defaultModel.name} sur {defaultHardware.name}
+              </h2>
+            </div>
+            <span
+              id="live-status-badge"
+              class:list={[
+                "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap",
+                initialStatus.badgeClass,
+              ]}
+            >
+              <span
+                id="live-status-dot"
+                class:list={["w-2 h-2 rounded-full", initialStatus.dotClass]}
+              ></span>
+              <span id="live-status-text">{initialStatus.label}</span>
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="rounded-lg bg-[#121820] border border-slate-800/90 p-3.5">
+              <span class="text-[11px] font-mono text-slate-400 block">
+                Vitesse Estimée
+              </span>
+              <span
+                id="live-speed-value"
+                class="text-2xl font-bold font-mono text-emerald-400 mt-0.5 block"
+              >
+                {initialResult.estimated_tokens_per_sec > 0
+                  ? `~${initialResult.estimated_tokens_per_sec} tok/s`
+                  : "Swap / 0 tok/s"}
+              </span>
+            </div>
+            <div class="rounded-lg bg-[#121820] border border-slate-800/90 p-3.5">
+              <span class="text-[11px] font-mono text-slate-400 block">
+                Offload Couches GPU
+              </span>
+              <span
+                id="live-layers-value"
+                class="text-2xl font-bold font-mono text-slate-100 mt-0.5 block"
+              >
+                {initialResult.gpu_offload_layers}/{initialResult.total_layers}
+              </span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
+            <a
+              id="live-model-link"
+              href={`/models/${defaultModel.slug}`}
+              class="font-semibold text-amber-400 hover:text-amber-300 underline underline-offset-4"
+            >
+              Fiche complète {defaultModel.name} →
+            </a>
+            <a
+              id="live-pair-link"
+              href={getPairHref(defaultModel.slug, defaultHardware.slug)}
+              class="font-mono text-slate-300 hover:text-amber-300"
+            >
+              Permalien rapport GPU ↗
+            </a>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 rounded-xl bg-[#0c1015] border border-slate-800 p-5 flex flex-col justify-between gap-4">
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <div>
+              <span class="text-xs font-mono text-slate-400">
+                Empreinte VRAM Totale vs Plafond OS Exploitable
+              </span>
+              <p class="text-xl font-bold font-mono text-slate-100 mt-0.5">
+                <span id="live-req-vram">{initialResult.memory.total_required_gb}</span> Go requis
+                <span class="text-slate-500 text-base"> / </span>
+                <span id="live-usable-vram" class="text-amber-300">
+                  {initialResult.memory.usable_vram_default_gb}
+                </span>
+                <span class="text-sm text-slate-400 font-normal">
+                  Go exploitables ({defaultHardware.vram_gb} Go physiques)
+                </span>
+              </p>
+            </div>
+            <span
+              id="live-util-pct"
+              class="font-mono text-xs px-2.5 py-1 rounded-md bg-slate-800 text-slate-200"
+            >
+              {initialResult.memory.vram_utilization_pct}% VRAM
+            </span>
+          </div>
+
+          <!-- Proportional Memory Breakdown Bar -->
+          <div class="space-y-2">
+            <div class="h-4 w-full rounded-full bg-slate-900 border border-slate-800 overflow-hidden flex">
+              <div
+                id="bar-weights"
+                class="bg-emerald-500 h-full transition-all duration-200"
+                style={`width: ${Math.min(100, (initialResult.memory.weights_gb / Math.max(initialResult.memory.usable_vram_default_gb, initialResult.memory.total_required_gb)) * 100)}%`}
+              ></div>
+              <div
+                id="bar-kv"
+                class="bg-amber-400 h-full transition-all duration-200"
+                style={`width: ${Math.min(100, (initialResult.memory.kv_cache_gb / Math.max(initialResult.memory.usable_vram_default_gb, initialResult.memory.total_required_gb)) * 100)}%`}
+              ></div>
+              <div
+                id="bar-overhead"
+                class="bg-sky-400 h-full transition-all duration-200"
+                style={`width: ${Math.min(100, (initialResult.memory.runtime_overhead_gb / Math.max(initialResult.memory.usable_vram_default_gb, initialResult.memory.total_required_gb)) * 100)}%`}
+              ></div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-xs font-mono">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-xs bg-emerald-500 shrink-0"></span>
+                <span class="text-slate-300">
+                  Poids: <strong id="live-weights-gb">{initialResult.memory.weights_gb}</strong> Go
+                </span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-xs bg-amber-400 shrink-0"></span>
+                <span class="text-slate-300">
+                  KV-Cache: <strong id="live-kv-gb">{initialResult.memory.kv_cache_gb}</strong> Go
+                </span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-xs bg-sky-400 shrink-0"></span>
+                <span class="text-slate-300">
+                  Buffer: <strong id="live-overhead-gb">{initialResult.memory.runtime_overhead_gb}</strong> Go
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <ul
+            id="live-notes-list"
+            class="space-y-1.5 text-xs text-slate-300 border-t border-slate-800/80 pt-3"
+          >
+            {
+              initialResult.notes.length > 0 ? (
+                initialResult.notes.map((note) => (
+                  <li class="flex items-start gap-2">
+                    <span class="text-amber-400">▸</span>
+                    <span>{note}</span>
+                  </li>
+                ))
+              ) : (
+                <li class="flex items-start gap-2 text-slate-400">
+                  <span class="text-emerald-400">▸</span>
+                  <span>
+                    Architecture {defaultModel.architecture.attention_type.toUpperCase()} ({defaultModel.architecture.num_hidden_layers} couches, {defaultModel.architecture.num_key_value_heads} têtes KV × {defaultModel.architecture.head_dim} dim) — 100 % logé en VRAM sans offload système.
+                  </span>
+                </li>
+              )
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live CLI Commands & Conditional Monetization -->
+    <CliCommandPanel commands={initialCommands} idPrefix="live-cli" />
+    <MonetizationCard plan={initialMonetization} idPrefix="live-monetize" />
+  </section>
+
+  <!-- Full 60-Model Compatibility Matrix for Selected Hardware -->
+  <section
+    id="models-matrix"
+    class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-5"
+  >
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div>
+        <h2 class="text-2xl font-bold text-slate-100">
+          Matrice complète des {MODELS_CATALOG.length} LLMs sur{" "}
+          <span id="matrix-hw-heading" class="text-amber-400">
+            {defaultHardware.name}
+          </span>
+        </h2>
+        <p class="text-sm text-slate-400 mt-1">
+          Recalculée instantanément selon la quantization et la taille de contexte choisies ci-dessus.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <input
+          type="search"
+          id="matrix-search-input"
+          placeholder="Filtrer (Llama, Qwen3, DeepSeek, MoE...)"
+          aria-label="Filtrer les modèles LLM"
+          class="rounded-lg bg-[#12171d] border border-slate-700 px-3.5 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-amber-500 focus:outline-none min-w-[230px]"
+        />
+
+        <select
+          id="matrix-family-filter"
+          aria-label="Filtrer par famille de modèle"
+          class="rounded-lg bg-[#12171d] border border-slate-700 px-3 py-2 text-sm text-slate-200 focus:border-amber-500 focus:outline-none"
+        >
+          <option value="all">Toutes familles</option>
+          <option value="moe">Architectures MoE uniquement</option>
+          {families.map((fam) => <option value={fam}>{fam}</option>)}
+        </select>
+
+        <label
+          for="matrix-only-compatible"
+          class="inline-flex items-center gap-2 text-xs sm:text-sm text-slate-300 cursor-pointer select-none bg-[#12171d] border border-slate-700 px-3 py-2 rounded-lg"
+        >
+          <input
+            type="checkbox"
+            id="matrix-only-compatible"
+            class="rounded"
+          />
+          <span>Compatibles GPU uniquement</span>
+        </label>
+      </div>
+    </div>
+
+    <div
+      tabindex="0"
+      role="region"
+      aria-labelledby="matrix-table-caption"
+      class="table-wrapper"
+    >
+      <table
+        class="data-matrix"
+        style="--col-2: 'Architecture'; --col-3: 'VRAM Totale'; --col-4: 'Vitesse'; --col-5: 'Verdict'; --col-6: 'Analyse';"
+      >
+        <caption id="matrix-table-caption">
+          Compatibilité temps réel des {MODELS_CATALOG.length} modèles open-weights — cliquez sur une ligne pour charger ses commandes Ollama / llama.cpp.
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Modèle LLM</th>
+            <th scope="col">Params &amp; Attention</th>
+            <th scope="col">VRAM Requise</th>
+            <th scope="col">Vitesse Estimée</th>
+            <th scope="col">Statut</th>
+            <th scope="col">Fiche &amp; Benchmark</th>
+          </tr>
+        </thead>
+        <tbody id="matrix-tbody">
+          {
+            initialMatrixRows.map(({ model, res, pres, pairHref, isIndexedPair }) => (
+              <tr
+                data-model-slug={model.slug}
+                data-family={model.family}
+                data-is-moe={model.architecture.is_moe ? "true" : "false"}
+                data-selected={model.slug === defaultModel.slug ? "true" : "false"}
+                class="cursor-pointer"
+              >
+                <th scope="row">
+                  <div class="flex flex-col">
+                    <a
+                      href={`/models/${model.slug}`}
+                      class="hover:text-amber-400 transition-colors font-semibold"
+                    >
+                      {model.name}
+                    </a>
+                    <span class="text-[11px] font-mono text-slate-400 font-normal">
+                      {model.hf_repo_id}
+                    </span>
+                  </div>
+                </th>
+                <td class="font-mono text-xs text-slate-300">
+                  <span>{model.total_parameters_b}B</span>
+                  {model.architecture.is_moe && (
+                    <span class="ml-1.5 px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 text-[10px]">
+                      MoE {model.active_parameters_b}B act.
+                    </span>
+                  )}
+                  <span class="ml-1.5 px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] uppercase">
+                    {model.architecture.attention_type}
+                  </span>
+                </td>
+                <td class="font-mono text-xs text-slate-200 cell-vram">
+                  <strong>{res.memory.total_required_gb} Go</strong>
+                  <span class="text-slate-400 block text-[11px]">
+                    {res.memory.weights_gb}G poids + {res.memory.kv_cache_gb}G KV
+                  </span>
+                </td>
+                <td class="font-mono text-xs font-semibold text-slate-100 cell-speed">
+                  {res.estimated_tokens_per_sec > 0
+                    ? `~${res.estimated_tokens_per_sec} tok/s`
+                    : "—"}
+                </td>
+                <td class="cell-status">
+                  <span
+                    class:list={[
+                      "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold",
+                      pres.badgeClass,
+                    ]}
+                  >
+                    {pres.shortLabel}
+                  </span>
+                </td>
+                <td class="text-xs font-mono cell-action">
+                  <a
+                    href={pairHref}
+                    class="text-amber-400 hover:text-amber-300 underline underline-offset-2"
+                  >
+                    {isIndexedPair ? "Rapport GPU →" : "Simuler ↑"}
+                  </a>
+                </td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Programmatic SEO Hub: Top Indexed Model × Hardware Benchmarks -->
+  <section
+    id="popular-benchmarks"
+    class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-5"
+  >
+    <div class="space-y-1">
+      <h2 class="text-2xl font-bold text-slate-100">
+        Benchmarks Modèle × GPU les plus consultés ({MAX_CROSS_PAGES} rapports dédiés)
+      </h2>
+      <p class="text-sm text-slate-400">
+        Analyses détaillées par carte graphique et Mac Apple Silicon avec tableaux de quantization FP16 à IQ2_XXS.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+      {
+        featuredCrossPages.map(({ model, hardware }) => {
+          const evalRes = evaluateCompatibility(model, hardware);
+          const pres = getStatusPresentation(evalRes.status);
+          const pairSlug = buildCrossPairSlug(model.slug, hardware.slug);
+          return (
+            <a
+              href={`/run/${pairSlug}`}
+              class="surface-panel p-4 hover:border-amber-500/60 transition-colors flex flex-col justify-between gap-3 group"
+            >
+              <div class="space-y-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-mono text-slate-400">
+                    {hardware.vram_gb} Go · {hardware.bandwidth_gbps} Go/s
+                  </span>
+                  <span
+                    class:list={[
+                      "px-2 py-0.5 rounded-full text-[11px] font-semibold",
+                      pres.badgeClass,
+                    ]}
+                  >
+                    {pres.shortLabel}
+                  </span>
+                </div>
+                <h3 class="text-sm font-bold text-slate-100 group-hover:text-amber-400 transition-colors">
+                  {model.name} sur {hardware.name}
+                </h3>
+              </div>
+              <div class="flex items-center justify-between text-xs font-mono text-slate-300 border-t border-slate-800/80 pt-2.5">
+                <span>Q4_K_M : {evalRes.memory.total_required_gb} Go</span>
+                <span class="text-emerald-400">
+                  {evalRes.estimated_tokens_per_sec > 0
+                    ? `~${evalRes.estimated_tokens_per_sec} tok/s`
+                    : "Cloud requis"}
+                </span>
+              </div>
+            </a>
+          );
+        })
+      }
+    </div>
+  </section>
+
+  <!-- Complete Crawl Directory of All 60 LLM Model Pages -->
+  <section
+    id="all-models-directory"
+    class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-4"
+  >
+    <h2 class="text-xl font-bold text-slate-100">
+      Index complet des architectures LLM analysées ({MODELS_CATALOG.length})
+    </h2>
+    <div class="flex flex-wrap gap-2">
+      {
+        MODELS_CATALOG.map((m) => (
+          <a
+            href={`/models/${m.slug}`}
+            class="px-3 py-1.5 rounded-lg bg-[#12171d] hover:bg-[#1a222c] border border-slate-800 hover:border-amber-500/50 text-xs font-mono text-slate-200 transition-colors"
+          >
+            {m.name} ({m.total_parameters_b}B)
+          </a>
+        ))
+      }
+    </div>
+  </section>
+
+  <script
+    type="application/json"
+    id="canirun-catalog-json"
+    set:html={JSON.stringify(clientPayload)}
+  />
+
+  <script>
+    import type {
+      HardwareSpec,
+      KvCachePrecision,
+      LlmModelSpec,
+      QuantizationCode,
+    } from "../types/index.js";
+    import { evaluateCompatibility } from "../lib/calculator.js";
+    import {
+      type PartnerIds,
+      buildCrossPairSlug,
+      buildMonetizationPlan,
+      generateRuntimeCommands,
+      getStatusPresentation,
+    } from "../lib/commands.js";
+
+    interface ClientPayload {
+      hardware: HardwareSpec[];
+      models: LlmModelSpec[];
+      indexedCrossSlugs: string[];
+      partners: PartnerIds;
+      defaultHwSlug: string;
+      defaultModelSlug: string;
+    }
+
+    const CONTEXT_STEPS = [4096, 8192, 16384, 32768, 65536, 131072] as const;
+    const CONTEXT_LABELS = [
+      "4 096 tokens (4K)",
+      "8 192 tokens (8K)",
+      "16 384 tokens (16K)",
+      "32 768 tokens (32K)",
+      "65 536 tokens (64K)",
+      "131 072 tokens (128K)",
+    ] as const;
+
+    const payloadEl = document.getElementById("canirun-catalog-json");
+    if (payloadEl?.textContent) {
+      const payload = JSON.parse(payloadEl.textContent) as ClientPayload;
+      const hwMap = new Map(payload.hardware.map((h) => [h.slug, h]));
+      const modelMap = new Map(payload.models.map((m) => [m.slug, m]));
+      const indexedSet = new Set(payload.indexedCrossSlugs);
+
+      const hwSelect = document.getElementById(
+        "calc-hw-select"
+      ) as HTMLSelectElement | null;
+      const modelSelect = document.getElementById(
+        "calc-model-select"
+      ) as HTMLSelectElement | null;
+      const quantSelect = document.getElementById(
+        "calc-quant-select"
+      ) as HTMLSelectElement | null;
+      const kvSelect = document.getElementById(
+        "calc-kv-select"
+      ) as HTMLSelectElement | null;
+      const ctxRange = document.getElementById(
+        "calc-context-range"
+      ) as HTMLInputElement | null;
+      const ctxOutput = document.getElementById("calc-context-output");
+
+      const searchInput = document.getElementById(
+        "matrix-search-input"
+      ) as HTMLInputElement | null;
+      const familySelect = document.getElementById(
+        "matrix-family-filter"
+      ) as HTMLSelectElement | null;
+      const onlyCompatCheckbox = document.getElementById(
+        "matrix-only-compatible"
+      ) as HTMLInputElement | null;
+      const matrixTbody = document.getElementById("matrix-tbody");
+
+      function syncSliderProgress(slider: HTMLInputElement): void {
+        const min = Number(slider.min || 0);
+        const max = Number(slider.max || 5);
+        const val = Number(slider.value || 1);
+        const pct = ((val - min) / Math.max(1, max - min)) * 100;
+        slider.style.setProperty("--progress", `${pct}%`);
+      }
+
+      function applyHashParams(): void {
+        const rawHash = window.location.hash.replace(/^#/, "");
+        if (!rawHash.includes("=")) return;
+        const params = new URLSearchParams(rawHash);
+        const hwParam = params.get("hw");
+        const modelParam = params.get("model");
+        const quantParam = params.get("quant");
+
+        if (hwParam && hwMap.has(hwParam) && hwSelect) {
+          hwSelect.value = hwParam;
+        }
+        if (modelParam && modelMap.has(modelParam) && modelSelect) {
+          modelSelect.value = modelParam;
+        }
+        if (quantParam && quantSelect) {
+          quantSelect.value = quantParam;
+        }
+      }
+
+      function renderAll(): void {
+        if (!hwSelect || !modelSelect || !quantSelect || !kvSelect || !ctxRange) {
+          return;
+        }
+
+        syncSliderProgress(ctxRange);
+
+        const hw =
+          hwMap.get(hwSelect.value) ??
+          hwMap.get(payload.defaultHwSlug) ??
+          payload.hardware[0];
+        const model =
+          modelMap.get(modelSelect.value) ??
+          modelMap.get(payload.defaultModelSlug) ??
+          payload.models[0];
+        if (!hw || !model) return;
+
+        const quant = quantSelect.value as QuantizationCode;
+        const kvPrecision = kvSelect.value as KvCachePrecision;
+        const stepIdx = Math.min(
+          CONTEXT_STEPS.length - 1,
+          Math.max(0, Number(ctxRange.value) || 1)
+        );
+        const contextLength = CONTEXT_STEPS[stepIdx] ?? 8192;
+
+        if (ctxOutput) {
+          ctxOutput.textContent = CONTEXT_LABELS[stepIdx] ?? `${contextLength} tokens`;
+        }
+
+        const res = evaluateCompatibility(model, hw, {
+          quant,
+          context_length: contextLength,
+          kv_cache_precision: kvPrecision,
+        });
+        const pres = getStatusPresentation(res.status);
+        const cmds = generateRuntimeCommands(model, res);
+        const monetization = buildMonetizationPlan(
+          model,
+          hw,
+          res,
+          payload.hardware,
+          payload.partners
+        );
+
+        // Update Top Verdict Inspector
+        const titleEl = document.getElementById("live-verdict-title");
+        if (titleEl) titleEl.textContent = `${model.name} sur ${hw.name}`;
+
+        const badgeEl = document.getElementById("live-status-badge");
+        const dotEl = document.getElementById("live-status-dot");
+        const statusTextEl = document.getElementById("live-status-text");
+        if (badgeEl) {
+          badgeEl.className = `inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap ${pres.badgeClass}`;
+        }
+        if (dotEl) {
+          dotEl.className = `w-2 h-2 rounded-full ${pres.dotClass}`;
+        }
+        if (statusTextEl) statusTextEl.textContent = pres.label;
+
+        const speedEl = document.getElementById("live-speed-value");
+        if (speedEl) {
+          speedEl.textContent =
+            res.estimated_tokens_per_sec > 0
+              ? `~${res.estimated_tokens_per_sec} tok/s`
+              : "Swap / 0 tok/s";
+        }
+
+        const layersEl = document.getElementById("live-layers-value");
+        if (layersEl) {
+          layersEl.textContent = `${res.gpu_offload_layers}/${res.total_layers}`;
+        }
+
+        const modelLink = document.getElementById(
+          "live-model-link"
+        ) as HTMLAnchorElement | null;
+        if (modelLink) {
+          modelLink.href = `/models/${model.slug}`;
+          modelLink.textContent = `Fiche complète ${model.name} →`;
+        }
+
+        const pairSlug = buildCrossPairSlug(model.slug, hw.slug);
+        const pairLink = document.getElementById(
+          "live-pair-link"
+        ) as HTMLAnchorElement | null;
+        if (pairLink) {
+          pairLink.href = indexedSet.has(pairSlug)
+            ? `/run/${pairSlug}`
+            : `/#model=${encodeURIComponent(model.slug)}&hw=${encodeURIComponent(hw.slug)}`;
+        }
+
+        // Memory breakdown bars & values
+        const reqVramEl = document.getElementById("live-req-vram");
+        const usableVramEl = document.getElementById("live-usable-vram");
+        const utilPctEl = document.getElementById("live-util-pct");
+        const weightsEl = document.getElementById("live-weights-gb");
+        const kvEl = document.getElementById("live-kv-gb");
+        const overheadEl = document.getElementById("live-overhead-gb");
+
+        const effectiveCeiling =
+          res.execution_mode === "macos_wired_limit_tweak"
+            ? res.memory.usable_vram_tuned_gb
+            : res.memory.usable_vram_default_gb;
+
+        if (reqVramEl) reqVramEl.textContent = String(res.memory.total_required_gb);
+        if (usableVramEl) {
+          usableVramEl.textContent = `${effectiveCeiling}`;
+          const parentSpan = usableVramEl.nextElementSibling;
+          if (parentSpan) {
+            parentSpan.textContent = ` Go exploitables (${hw.vram_gb} Go physiques)`;
+          }
+        }
+        if (utilPctEl) {
+          utilPctEl.textContent = `${res.memory.vram_utilization_pct}% VRAM`;
+        }
+        if (weightsEl) weightsEl.textContent = String(res.memory.weights_gb);
+        if (kvEl) kvEl.textContent = String(res.memory.kv_cache_gb);
+        if (overheadEl) {
+          overheadEl.textContent = String(res.memory.runtime_overhead_gb);
+        }
+
+        const scaleMax = Math.max(
+          effectiveCeiling,
+          res.memory.total_required_gb,
+          0.5
+        );
+        const barW = document.getElementById("bar-weights");
+        const barKv = document.getElementById("bar-kv");
+        const barOh = document.getElementById("bar-overhead");
+        if (barW) {
+          barW.style.width = `${Math.min(100, (res.memory.weights_gb / scaleMax) * 100)}%`;
+        }
+        if (barKv) {
+          barKv.style.width = `${Math.min(100, (res.memory.kv_cache_gb / scaleMax) * 100)}%`;
+        }
+        if (barOh) {
+          barOh.style.width = `${Math.min(100, (res.memory.runtime_overhead_gb / scaleMax) * 100)}%`;
+        }
+
+        const notesList = document.getElementById("live-notes-list");
+        if (notesList) {
+          const items =
+            res.notes.length > 0
+              ? res.notes
+              : [
+                  `Architecture ${model.architecture.attention_type.toUpperCase()} (${model.architecture.num_hidden_layers} couches, ${model.architecture.num_key_value_heads} têtes KV × ${model.architecture.head_dim} dim) — 100 % logé en VRAM sans offload système.`,
+                ];
+          notesList.innerHTML = "";
+          for (const note of items) {
+            const li = document.createElement("li");
+            li.className = "flex items-start gap-2";
+            const bullet = document.createElement("span");
+            bullet.className =
+              res.notes.length > 0 ? "text-amber-400" : "text-emerald-400";
+            bullet.textContent = "▸";
+            const textSpan = document.createElement("span");
+            textSpan.textContent = note;
+            li.append(bullet, textSpan);
+            notesList.append(li);
+          }
+        }
+
+        // Update CLI Commands
+        const ollamaCode = document.getElementById("live-cli-ollama-code");
+        const llamaCode = document.getElementById("live-cli-llamacpp-code");
+        const sysctlBox = document.getElementById("live-cli-sysctl-box");
+        const sysctlCode = document.getElementById("live-cli-sysctl-code");
+        if (ollamaCode) ollamaCode.textContent = cmds.ollamaCommand;
+        if (llamaCode) llamaCode.textContent = cmds.llamaCppCommand;
+        if (sysctlBox && sysctlCode) {
+          if (cmds.preRunSysctlCommand) {
+            sysctlBox.hidden = false;
+            sysctlCode.textContent = cmds.preRunSysctlCommand;
+          } else {
+            sysctlBox.hidden = true;
+            sysctlCode.textContent = "";
+          }
+        }
+
+        // Update Monetization Card
+        const monCard = document.getElementById("live-monetize-card");
+        const monBadge = document.getElementById("live-monetize-badge");
+        const monHead = document.getElementById("live-monetize-headline");
+        const monDiag = document.getElementById("live-monetize-diagnosis");
+        const monCloudTitle = document.getElementById(
+          "live-monetize-cloud-title"
+        );
+        const monRunpodCta = document.getElementById(
+          "live-monetize-runpod-cta"
+        ) as HTMLAnchorElement | null;
+        const monHwTitle = document.getElementById("live-monetize-hw-title");
+        const monHwSub = document.getElementById("live-monetize-hw-sub");
+        const monHwCta = document.getElementById(
+          "live-monetize-hw-cta"
+        ) as HTMLAnchorElement | null;
+
+        const isRescue = monetization.mode === "rescue_overflow";
+        if (monCard) {
+          monCard.className = isRescue
+            ? "rounded-2xl p-5 sm:p-6 border transition-colors bg-[#171316] border-amber-500/45 shadow-lg"
+            : "rounded-2xl p-5 sm:p-6 border transition-colors surface-panel";
+        }
+        if (monBadge) {
+          monBadge.textContent = isRescue
+            ? "Solution Anti-Swap VRAM"
+            : "Optimisation Setup Local";
+          monBadge.className = `inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-mono font-semibold uppercase tracking-wide ${
+            isRescue
+              ? "bg-amber-500/20 text-amber-300 border border-amber-500/40"
+              : "bg-emerald-500/15 text-emerald-300 border border-emerald-500/35"
+          }`;
+        }
+        if (monHead) monHead.textContent = monetization.headline;
+        if (monDiag) monDiag.textContent = monetization.diagnosis;
+        if (monCloudTitle) {
+          monCloudTitle.textContent = `${monetization.cloudGpu.name} (${monetization.cloudGpu.vramGb} Go VRAM dédiée)`;
+        }
+        if (monRunpodCta) {
+          monRunpodCta.href = monetization.runpodUrl;
+          monRunpodCta.textContent = `${monetization.runpodCtaLabel} →`;
+        }
+        if (monHwTitle) monHwTitle.textContent = monetization.hardwareOffer.title;
+        if (monHwSub) monHwSub.textContent = monetization.hardwareOffer.subtitle;
+        if (monHwCta) {
+          monHwCta.href = monetization.hardwareOffer.url;
+          monHwCta.textContent = `${monetization.hardwareOffer.ctaLabel} →`;
+        }
+
+        // Update 60-Model Compatibility Matrix
+        const matrixHeading = document.getElementById("matrix-hw-heading");
+        if (matrixHeading) matrixHeading.textContent = hw.name;
+
+        const searchTerm = (searchInput?.value ?? "").trim().toLowerCase();
+        const familyFilter = familySelect?.value ?? "all";
+        const onlyCompatible = onlyCompatCheckbox?.checked ?? false;
+
+        if (matrixTbody) {
+          const rows = matrixTbody.querySelectorAll<HTMLTableRowElement>(
+            "tr[data-model-slug]"
+          );
+          rows.forEach((row) => {
+            const rowSlug = row.dataset["modelSlug"] ?? "";
+            const rowModel = modelMap.get(rowSlug);
+            if (!rowModel) return;
+
+            const rowRes = evaluateCompatibility(rowModel, hw, {
+              quant,
+              context_length: contextLength,
+              kv_cache_precision: kvPrecision,
+            });
+            const rowPres = getStatusPresentation(rowRes.status);
+
+            row.dataset["selected"] =
+              rowSlug === model.slug ? "true" : "false";
+
+            const matchesSearch =
+              !searchTerm ||
+              rowModel.name.toLowerCase().includes(searchTerm) ||
+              rowModel.hf_repo_id.toLowerCase().includes(searchTerm) ||
+              rowModel.family.toLowerCase().includes(searchTerm);
+
+            const matchesFamily =
+              familyFilter === "all" ||
+              (familyFilter === "moe" && rowModel.architecture.is_moe) ||
+              rowModel.family === familyFilter;
+
+            const matchesCompat = !onlyCompatible || rowRes.fits_in_vram;
+
+            row.hidden = !(matchesSearch && matchesFamily && matchesCompat);
+
+            const vramCell = row.querySelector(".cell-vram");
+            if (vramCell) {
+              vramCell.innerHTML = `<strong>${rowRes.memory.total_required_gb} Go</strong><span class="text-slate-400 block text-[11px]">${rowRes.memory.weights_gb}G poids + ${rowRes.memory.kv_cache_gb}G KV</span>`;
+            }
+
+            const speedCell = row.querySelector(".cell-speed");
+            if (speedCell) {
+              speedCell.textContent =
+                rowRes.estimated_tokens_per_sec > 0
+                  ? `~${rowRes.estimated_tokens_per_sec} tok/s`
+                  : "—";
+            }
+
+            const statusCell = row.querySelector(".cell-status");
+            if (statusCell) {
+              statusCell.innerHTML = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${rowPres.badgeClass}">${rowPres.shortLabel}</span>`;
+            }
+
+            const actionLink =
+              row.querySelector<HTMLAnchorElement>(".cell-action a");
+            if (actionLink) {
+              const rowPair = buildCrossPairSlug(rowModel.slug, hw.slug);
+              const isIndexed = indexedSet.has(rowPair);
+              actionLink.href = isIndexed
+                ? `/run/${rowPair}`
+                : `/#model=${encodeURIComponent(rowModel.slug)}&hw=${encodeURIComponent(hw.slug)}`;
+              actionLink.textContent = isIndexed
+                ? "Rapport GPU →"
+                : "Simuler ↑";
+            }
+          });
+        }
+      }
+
+      applyHashParams();
+      renderAll();
+
+      hwSelect?.addEventListener("change", renderAll);
+      modelSelect?.addEventListener("change", renderAll);
+      quantSelect?.addEventListener("change", renderAll);
+      kvSelect?.addEventListener("change", renderAll);
+      ctxRange?.addEventListener("input", renderAll);
+      searchInput?.addEventListener("input", renderAll);
+      familySelect?.addEventListener("change", renderAll);
+      onlyCompatCheckbox?.addEventListener("change", renderAll);
+
+      window.addEventListener("hashchange", () => {
+        applyHashParams();
+        renderAll();
+      });
+
+      matrixTbody?.addEventListener("click", (event: MouseEvent) => {
+        const target = event.target as HTMLElement | null;
+        if (target?.closest("a")) return;
+        const row = target?.closest<HTMLTableRowElement>(
+          "tr[data-model-slug]"
+        );
+        const slug = row?.dataset["modelSlug"];
+        if (slug && modelSelect && modelMap.has(slug)) {
+          modelSelect.value = slug;
+          renderAll();
+          document
+            .getElementById("calculator")
+            ?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    }
+  </script>
+</BaseLayout>

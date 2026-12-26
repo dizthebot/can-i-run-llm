@@ -1,0 +1,104 @@
+---
+import type { RuntimeCommands } from "../lib/commands.js";
+
+interface Props {
+  commands: RuntimeCommands;
+  idPrefix?: string;
+}
+
+const { commands, idPrefix = "cli" } = Astro.props;
+const ollamaId = `${idPrefix}-ollama-code`;
+const llamaId = `${idPrefix}-llamacpp-code`;
+const sysctlId = `${idPrefix}-sysctl-code`;
+---
+
+<div class="surface-panel p-5 sm:p-6 space-y-4">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <h2 class="text-base font-bold text-slate-100">
+      Commandes d'exécution optimisées (Ollama &amp; llama.cpp)
+    </h2>
+    <span class="text-xs font-mono text-slate-400">
+      Flags contexte &amp; offload GPU pré-calculés
+    </span>
+  </div>
+
+  <div
+    id={`${idPrefix}-sysctl-box`}
+    hidden={!commands.preRunSysctlCommand}
+    class="rounded-xl bg-amber-500/10 border border-amber-500/40 p-4 space-y-2"
+  >
+    <div class="flex items-center justify-between gap-2">
+      <span class="text-xs font-semibold uppercase tracking-wider text-amber-300">
+        Pré-requis macOS Apple Silicon (Déblocage plafond Metal &gt; 75 %)
+      </span>
+      <span class="copy-control">
+        <button
+          type="button"
+          class="copy-button"
+          {...({
+            command: "--copy",
+            commandfor: sysctlId,
+          } as Record<string, string>)}
+        >
+          <span class="icon-copy" aria-hidden="true">⧉</span>
+          <span class="icon-check" aria-hidden="true">✓</span>
+          <span>Copier sysctl</span>
+        </button>
+        <span class="copy-tip" role="status"></span>
+      </span>
+    </div>
+    <pre class="overflow-x-auto text-xs text-amber-200 bg-[#0b0e11] rounded-lg p-3 border border-amber-500/20"><code id={sysctlId}>{commands.preRunSysctlCommand ?? ""}</code></pre>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+    <div class="rounded-xl bg-[#0b0e11] border border-slate-800 p-4 space-y-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-semibold text-slate-300 font-mono">
+          1. Ollama ( Démarrage rapide )
+        </span>
+        <span class="copy-control">
+          <button
+            type="button"
+            id={`${idPrefix}-copy-ollama-btn`}
+            class="copy-button"
+            {...({
+              command: "--copy",
+              commandfor: ollamaId,
+            } as Record<string, string>)}
+          >
+            <span class="icon-copy" aria-hidden="true">⧉</span>
+            <span class="icon-check" aria-hidden="true">✓</span>
+            <span>Copier Ollama</span>
+          </button>
+          <span class="copy-tip" role="status"></span>
+        </span>
+      </div>
+      <pre class="overflow-x-auto text-xs sm:text-[13px] text-emerald-300 py-1.5 leading-relaxed"><code id={ollamaId}>{commands.ollamaCommand}</code></pre>
+    </div>
+
+    <div class="rounded-xl bg-[#0b0e11] border border-slate-800 p-4 space-y-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-semibold text-slate-300 font-mono">
+          2. llama.cpp ( Contrôle granulaire VRAM )
+        </span>
+        <span class="copy-control">
+          <button
+            type="button"
+            id={`${idPrefix}-copy-llama-btn`}
+            class="copy-button"
+            {...({
+              command: "--copy",
+              commandfor: llamaId,
+            } as Record<string, string>)}
+          >
+            <span class="icon-copy" aria-hidden="true">⧉</span>
+            <span class="icon-check" aria-hidden="true">✓</span>
+            <span>Copier llama-cli</span>
+          </button>
+          <span class="copy-tip" role="status"></span>
+        </span>
+      </div>
+      <pre class="overflow-x-auto text-xs sm:text-[13px] text-amber-300 py-1.5 leading-relaxed"><code id={llamaId}>{commands.llamaCppCommand}</code></pre>
+    </div>
+  </div>
+</div>
