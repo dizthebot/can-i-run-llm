@@ -15,6 +15,10 @@ import {
   getStatusPresentation,
 } from "./commands.js";
 import { buildHardwareGuideRows } from "./buying-guides.js";
+import {
+  cleanRendererLabel,
+  matchBrowserHardwareProbe,
+} from "./browser-detect.js";
 
 let passed = 0;
 function test(name: string, fn: () => void): void {
@@ -168,6 +172,70 @@ test("5. Hardware buying guides compute live compatibility counts, tok/s per $10
   assert.ok(r3090.amazonUrl.includes("www.amazon.fr"));
   assert.ok(r3090.amazonUrl.includes("tag=jybze-21"));
   assert.ok(r3090.tokPer100Usd8b > 0);
+});
+
+test("6. Browser WebGPU/WebGL auto-detector maps NVIDIA, AMD, Apple Silicon, Safari Metal, and Intel HD laptops accurately", () => {
+  assert.equal(
+    cleanRendererLabel(
+      "ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 Ti SUPER (0x00002705) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    ),
+    "NVIDIA GeForce RTX 4070 Ti SUPER"
+  );
+
+  const nvidiaMatch = matchBrowserHardwareProbe(
+    {
+      renderer:
+        "ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 Ti SUPER (0x00002705) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      vendor: "Google Inc. (NVIDIA)",
+      platform: "Win32",
+      userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
+    },
+    HARDWARE_CATALOG
+  );
+  assert.equal(nvidiaMatch.matchedSlug, "rtx-4070-ti-super-16gb");
+  assert.equal(nvidiaMatch.confidence, "exact");
+
+  const appleMaxMatch = matchBrowserHardwareProbe(
+    {
+      renderer:
+        "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)",
+      vendor: "Google Inc. (Apple)",
+      platform: "MacIntel",
+      userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)",
+    },
+    HARDWARE_CATALOG
+  );
+  assert.equal(appleMaxMatch.matchedSlug, "macbook-pro-m4-max-64gb");
+  assert.equal(appleMaxMatch.needsMemoryConfirmation, true);
+  assert.ok(appleMaxMatch.variantSlugs.includes("macbook-pro-m4-max-128gb"));
+
+  const safariMacMatch = matchBrowserHardwareProbe(
+    {
+      renderer: "Apple GPU",
+      vendor: "Apple Inc.",
+      platform: "MacIntel",
+      userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15",
+      maxTouchPoints: 0,
+    },
+    HARDWARE_CATALOG
+  );
+  assert.equal(safariMacMatch.matchedSlug, "mac-mini-m4-16gb");
+  assert.equal(safariMacMatch.needsMemoryConfirmation, true);
+
+  const elitebookMatch = matchBrowserHardwareProbe(
+    {
+      renderer:
+        "ANGLE (Intel, Intel(R) HD Graphics 620 (0x00005916) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      vendor: "Google Inc. (Intel)",
+      deviceMemoryGb: 8,
+      hardwareConcurrency: 4,
+      platform: "Win32",
+      userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
+    },
+    HARDWARE_CATALOG
+  );
+  assert.equal(elitebookMatch.matchedSlug, "laptop-cpu-8gb");
+  assert.ok(elitebookMatch.variantSlugs.includes("laptop-cpu-16gb"));
 });
 
 console.log(`\n✅ All ${passed} Lot 3 logic tests passed!\n`);
