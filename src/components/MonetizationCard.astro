@@ -3,16 +3,18 @@ import type { MonetizationPlan } from "../lib/commands.js";
 
 interface Props {
   plan: MonetizationPlan;
+  enPlan?: MonetizationPlan;
   idPrefix?: string;
 }
 
-const { plan, idPrefix = "monetize" } = Astro.props;
+const { plan, enPlan, idPrefix = "monetize" } = Astro.props;
 const isRescue = plan.mode === "rescue_overflow";
 ---
 
 <aside
   id={`${idPrefix}-card`}
   aria-label="Options Cloud GPU et Matériel"
+  data-en-aria="Cloud GPU and Local Hardware Options"
   class:list={[
     "rounded-2xl p-5 sm:p-6 border transition-colors",
     isRescue
@@ -25,6 +27,13 @@ const isRescue = plan.mode === "rescue_overflow";
       <div class="flex items-center gap-2">
         <span
           id={`${idPrefix}-badge`}
+          {...(enPlan
+            ? {
+                "data-en": isRescue
+                  ? "Anti-VRAM Swap Rescue"
+                  : "Local Setup Optimization",
+              }
+            : {})}
           class:list={[
             "inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-mono font-semibold uppercase tracking-wide",
             isRescue
@@ -37,12 +46,14 @@ const isRescue = plan.mode === "rescue_overflow";
       </div>
       <h3
         id={`${idPrefix}-headline`}
+        {...(enPlan ? { "data-en": enPlan.headline } : {})}
         class="text-base sm:text-lg font-bold text-slate-100"
       >
         {plan.headline}
       </h3>
       <p
         id={`${idPrefix}-diagnosis`}
+        {...(enPlan ? { "data-en": enPlan.diagnosis } : {})}
         class="text-sm text-slate-300 leading-relaxed"
       >
         {plan.diagnosis}
@@ -52,16 +63,27 @@ const isRescue = plan.mode === "rescue_overflow";
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
       <div class="rounded-xl bg-[#0d1116] border border-slate-800 p-4 flex flex-col justify-between gap-4">
         <div class="space-y-1">
-          <span class="text-xs font-mono text-amber-400 font-semibold">
+          <span
+            class="text-xs font-mono text-amber-400 font-semibold"
+            data-en="Option A · On-Demand Cloud GPU (Pay-per-second)"
+          >
             Option A · GPU Cloud à la demande (Sans engagement)
           </span>
           <p
             id={`${idPrefix}-cloud-title`}
+            {...(enPlan
+              ? {
+                  "data-en": `${enPlan.cloudGpu.name} (${enPlan.cloudGpu.vramGb} GB dedicated VRAM)`,
+                }
+              : {})}
             class="text-sm font-bold text-slate-100"
           >
             {plan.cloudGpu.name} ({plan.cloudGpu.vramGb} Go VRAM dédiée)
           </p>
-          <p class="text-xs text-slate-400">
+          <p
+            class="text-xs text-slate-400"
+            data-en="Pre-configured Ollama / vLLM template ready in 40 seconds. Billed per second."
+          >
             Template Ollama / vLLM préconfiguré prêt en 40 secondes. Facturation à la seconde.
           </p>
         </div>
@@ -70,6 +92,7 @@ const isRescue = plan.mode === "rescue_overflow";
           href={plan.runpodUrl}
           target="_blank"
           rel="sponsored noopener noreferrer"
+          {...(enPlan ? { "data-en": `${enPlan.runpodCtaLabel} →` } : {})}
           class="inline-flex items-center justify-center px-4 py-2.5 rounded-lg text-xs sm:text-sm font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition-colors text-center"
         >
           {plan.runpodCtaLabel} →
@@ -78,16 +101,24 @@ const isRescue = plan.mode === "rescue_overflow";
 
       <div class="rounded-xl bg-[#0d1116] border border-slate-800 p-4 flex flex-col justify-between gap-4">
         <div class="space-y-1">
-          <span class="text-xs font-mono text-emerald-400 font-semibold">
+          <span
+            class="text-xs font-mono text-emerald-400 font-semibold"
+            data-en="Option B · Recommended Local Hardware"
+          >
             Option B · Matériel Local Recommandé
           </span>
           <p
             id={`${idPrefix}-hw-title`}
+            {...(enPlan ? { "data-en": enPlan.hardwareOffer.title } : {})}
             class="text-sm font-bold text-slate-100"
           >
             {plan.hardwareOffer.title}
           </p>
-          <p id={`${idPrefix}-hw-sub`} class="text-xs text-slate-400">
+          <p
+            id={`${idPrefix}-hw-sub`}
+            {...(enPlan ? { "data-en": enPlan.hardwareOffer.subtitle } : {})}
+            class="text-xs text-slate-400"
+          >
             {plan.hardwareOffer.subtitle}
           </p>
         </div>
@@ -96,6 +127,7 @@ const isRescue = plan.mode === "rescue_overflow";
           href={plan.hardwareOffer.url}
           target="_blank"
           rel="sponsored noopener noreferrer"
+          {...(enPlan ? { "data-en": `${enPlan.hardwareOffer.ctaLabel} →` } : {})}
           class="inline-flex items-center justify-center px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600 transition-colors text-center"
         >
           {plan.hardwareOffer.ctaLabel} →

@@ -40,8 +40,15 @@ const pairSlug = buildCrossPairSlug(model.slug, hardware.slug);
 const q4Eval8k = evaluateCompatibility(model, hardware, {
   quant: "Q4_K_M",
   context_length: 8192,
+  locale: "fr",
 });
-const q4Pres = getStatusPresentation(q4Eval8k.status);
+const q4Eval8kEn = evaluateCompatibility(model, hardware, {
+  quant: "Q4_K_M",
+  context_length: 8192,
+  locale: "en",
+});
+const q4Pres = getStatusPresentation(q4Eval8k.status, "fr");
+const q4PresEn = getStatusPresentation(q4Eval8k.status, "en");
 
 const recommended = findRecommendedQuantization(model, hardware, 8192);
 const activeEval = recommended.evaluation.fits_in_vram
@@ -54,7 +61,16 @@ const monetization = buildMonetizationPlan(
   hardware,
   q4Eval8k,
   HARDWARE_CATALOG,
-  partners
+  partners,
+  "fr"
+);
+const monetizationEn = buildMonetizationPlan(
+  model,
+  hardware,
+  q4Eval8kEn,
+  HARDWARE_CATALOG,
+  partners,
+  "en"
 );
 
 const quantMatrixOnHardware = QUANTIZATION_ORDER.map((qCode) => {
@@ -70,9 +86,11 @@ const quantMatrixOnHardware = QUANTIZATION_ORDER.map((qCode) => {
   return {
     qSpec,
     res8k,
-    pres8k: getStatusPresentation(res8k.status),
+    pres8k: getStatusPresentation(res8k.status, "fr"),
+    pres8kEn: getStatusPresentation(res8k.status, "en"),
     res32k,
-    pres32k: getStatusPresentation(res32k.status),
+    pres32k: getStatusPresentation(res32k.status, "fr"),
+    pres32kEn: getStatusPresentation(res32k.status, "en"),
     isRecommended:
       recommended.evaluation.fits_in_vram && recommended.bestQuant === qCode,
   };
@@ -93,6 +111,7 @@ const verdictWord = q4Eval8k.fits_in_vram
     : "NON (VRAM Insuffisante)";
 
 const pageTitle = `${model.name} sur ${hardware.name} : VRAM, Vitesse tok/s & Réglages GGUF`;
+const enPageTitle = `Can ${hardware.name} Run ${model.name}? VRAM, tok/s Speed & GGUF Settings`;
 const pageDesc = `${verdictWord} — ${model.name} (${model.total_parameters_b}B) sur ${hardware.name} (${q4Eval8k.memory.usable_vram_default_gb} Go VRAM exploitable) : ${q4Eval8k.memory.total_required_gb} Go requis en Q4_K_M, ${q4Eval8k.estimated_tokens_per_sec > 0 ? `~${q4Eval8k.estimated_tokens_per_sec} tokens/s` : "débordement mémoire"}, commandes Ollama & llama.cpp.`;
 
 const structuredData = {
@@ -136,14 +155,19 @@ const structuredData = {
 
 <BaseLayout
   title={pageTitle}
+  enTitle={enPageTitle}
   description={pageDesc}
   canonicalPath={`/run/${pairSlug}`}
   structuredData={structuredData}
 >
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
     <!-- Breadcrumbs -->
-    <nav aria-label="Fil d'Ariane" class="text-xs font-mono text-slate-400 flex flex-wrap items-center gap-2">
-      <a href="/" class="hover:text-amber-400">Accueil</a>
+    <nav
+      aria-label="Fil d'Ariane"
+      data-en-aria="Breadcrumb"
+      class="text-xs font-mono text-slate-400 flex flex-wrap items-center gap-2"
+    >
+      <a href="/" data-en="Home" class="hover:text-amber-400">Accueil</a>
       <span>/</span>
       <a href={`/models/${model.slug}`} class="hover:text-amber-400">
         {model.name}
@@ -164,20 +188,32 @@ const structuredData = {
               ]}
             >
               <span class:list={["w-2 h-2 rounded-full", q4Pres.dotClass]}></span>
-              <span>Verdict Q4_K_M : {q4Pres.label}</span>
+              <span data-en={`Q4_K_M Verdict: ${q4PresEn.label}`}>
+                Verdict Q4_K_M : {q4Pres.label}
+              </span>
             </span>
-            <span class="text-xs font-mono text-slate-400">
+            <span
+              data-en={
+                hardware.memory_type === "unified"
+                  ? `Unified Memory (${Math.round(hardware.gpu_alloc_ratio * 100)}% default OS wired cap)`
+                  : `Dedicated VRAM (${hardware.bandwidth_gbps} GB/s)`
+              }
+              class="text-xs font-mono text-slate-400"
+            >
               {hardware.memory_type === "unified"
                 ? `Mémoire Unifiée (${Math.round(hardware.gpu_alloc_ratio * 100)}% plafond OS par défaut)`
                 : `VRAM Dédiée (${hardware.bandwidth_gbps} Go/s)`}
             </span>
           </div>
 
-          <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-50 leading-tight">
+          <h1
+            data-en={`${model.name} on ${hardware.name}`}
+            class="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-50 leading-tight"
+          >
             {model.name} sur {hardware.name}
           </h1>
 
-          <p class="text-sm sm:text-base text-slate-300 max-w-3xl leading-relaxed">
+          <p data-lang-only="fr" class="text-sm sm:text-base text-slate-300 max-w-3xl leading-relaxed">
             {
               q4Eval8k.fits_in_vram ? (
                 <>
@@ -208,10 +244,43 @@ const structuredData = {
               )
             }
           </p>
+
+          <p data-lang-only="en" class="text-sm sm:text-base text-slate-300 max-w-3xl leading-relaxed">
+            {
+              q4Eval8k.fits_in_vram ? (
+                <>
+                  <strong>Yes, runs natively on GPU.</strong> At{" "}
+                  <code class="text-amber-300">Q4_K_M</code> quantization (8K context),{" "}
+                  <strong>{model.name}</strong> uses{" "}
+                  <strong>{q4Eval8k.memory.total_required_gb} GB</strong> out of{" "}
+                  <strong>{q4Eval8k.memory.usable_vram_default_gb} GB</strong>{" "}
+                  usable on <strong>{hardware.name}</strong>, delivering an estimated{" "}
+                  <strong class="text-emerald-400">
+                    ~{q4Eval8k.estimated_tokens_per_sec} tokens/s
+                  </strong>
+                  .
+                </>
+              ) : (
+                <>
+                  <strong>Warning: VRAM capacity exceeded at Q4_K_M.</strong>{" "}
+                  <strong>{model.name}</strong> requires{" "}
+                  <strong>{q4Eval8k.memory.total_required_gb} GB</strong> (weights + 8K KV-Cache) while{" "}
+                  <strong>{hardware.name}</strong> provides{" "}
+                  <strong>{q4Eval8k.memory.usable_vram_default_gb} GB</strong>{" "}
+                  usable (short by{" "}
+                  <strong class="text-rose-400">
+                    {q4Eval8k.memory.vram_deficit_gb} GB
+                  </strong>
+                  ).
+                </>
+              )
+            }
+          </p>
         </div>
 
         <a
           href={`/#model=${encodeURIComponent(model.slug)}&hw=${encodeURIComponent(hardware.slug)}`}
+          data-en="Adjust Context (4K → 128K) →"
           class="px-4 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 font-semibold text-xs sm:text-sm whitespace-nowrap self-start transition-colors"
         >
           Modifier contexte (4K → 128K) →
@@ -221,7 +290,10 @@ const structuredData = {
       <!-- 4 Key Engineering KPIs -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
         <div class="rounded-xl bg-[#0c1015] border border-slate-800 p-4">
-          <span class="text-xs font-mono text-slate-400 block">
+          <span
+            data-en="Q4_K_M Speed (8K)"
+            class="text-xs font-mono text-slate-400 block"
+          >
             Vitesse Q4_K_M (8K)
           </span>
           <strong class="text-2xl font-mono text-emerald-400 mt-1 block">
@@ -232,19 +304,33 @@ const structuredData = {
         </div>
 
         <div class="rounded-xl bg-[#0c1015] border border-slate-800 p-4">
-          <span class="text-xs font-mono text-slate-400 block">
+          <span
+            data-en="Required / Usable VRAM"
+            class="text-xs font-mono text-slate-400 block"
+          >
             VRAM Requise / Exploitable
           </span>
-          <strong class="text-xl font-mono text-slate-100 mt-1 block">
+          <strong
+            data-en={`${q4Eval8k.memory.total_required_gb} / ${q4Eval8k.memory.usable_vram_default_gb} GB`}
+            class="text-xl font-mono text-slate-100 mt-1 block"
+          >
             {q4Eval8k.memory.total_required_gb} / {q4Eval8k.memory.usable_vram_default_gb} Go
           </strong>
         </div>
 
         <div class="rounded-xl bg-[#0c1015] border border-slate-800 p-4">
-          <span class="text-xs font-mono text-slate-400 block">
+          <span
+            data-en="Best Local Quantization"
+            class="text-xs font-mono text-slate-400 block"
+          >
             Meilleure Quantization Locale
           </span>
-          <strong class="text-xl font-mono text-amber-300 mt-1 block">
+          <strong
+            {...(!recommended.evaluation.fits_in_vram
+              ? { "data-en": "None 100% GPU" }
+              : {})}
+            class="text-xl font-mono text-amber-300 mt-1 block"
+          >
             {recommended.evaluation.fits_in_vram
               ? `${recommended.bestQuant} (~${recommended.evaluation.estimated_tokens_per_sec} tok/s)`
               : "Aucune 100% GPU"}
@@ -252,10 +338,16 @@ const structuredData = {
         </div>
 
         <div class="rounded-xl bg-[#0c1015] border border-slate-800 p-4">
-          <span class="text-xs font-mono text-slate-400 block">
+          <span
+            data-en="GPU Layers (-ngl)"
+            class="text-xs font-mono text-slate-400 block"
+          >
             Couches GPU (-ngl)
           </span>
-          <strong class="text-xl font-mono text-slate-100 mt-1 block">
+          <strong
+            data-en={`${q4Eval8k.gpu_offload_layers} / ${q4Eval8k.total_layers} layers`}
+            class="text-xl font-mono text-slate-100 mt-1 block"
+          >
             {q4Eval8k.gpu_offload_layers} / {q4Eval8k.total_layers} couches
           </strong>
         </div>
@@ -264,17 +356,28 @@ const structuredData = {
       <!-- Detailed Memory Breakdown List -->
       <div class="rounded-xl bg-[#0b0f14] border border-slate-800/90 p-4 space-y-2 text-xs font-mono text-slate-300">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <span>
+          <span data-lang-only="fr">
             Décomposition Q4_K_M (8 192 tokens) :{" "}
             <strong class="text-emerald-300">{q4Eval8k.memory.weights_gb} Go</strong> poids GGUF +{" "}
             <strong class="text-amber-300">{q4Eval8k.memory.kv_cache_gb} Go</strong> KV-Cache ({model.architecture.attention_type.toUpperCase()}) +{" "}
             <strong class="text-sky-300">{q4Eval8k.memory.runtime_overhead_gb} Go</strong> contexte CUDA/Metal
           </span>
-          <span>Occupation : {q4Eval8k.memory.vram_utilization_pct}%</span>
+          <span data-lang-only="en">
+            Q4_K_M Breakdown (8,192 tokens):{" "}
+            <strong class="text-emerald-300">{q4Eval8k.memory.weights_gb} GB</strong> GGUF weights +{" "}
+            <strong class="text-amber-300">{q4Eval8k.memory.kv_cache_gb} GB</strong> KV-Cache ({model.architecture.attention_type.toUpperCase()}) +{" "}
+            <strong class="text-sky-300">{q4Eval8k.memory.runtime_overhead_gb} GB</strong> CUDA/Metal buffers
+          </span>
+          <span data-en={`Utilization: ${q4Eval8k.memory.vram_utilization_pct}%`}>
+            Occupation : {q4Eval8k.memory.vram_utilization_pct}%
+          </span>
         </div>
         {
-          q4Eval8k.notes.map((note) => (
-            <p class="text-amber-200/90 pt-1 border-t border-slate-800/80">
+          q4Eval8k.notes.map((note, idx) => (
+            <p
+              data-en={`▸ ${q4Eval8kEn.notes[idx] ?? note}`}
+              class="text-amber-200/90 pt-1 border-t border-slate-800/80"
+            >
               ▸ {note}
             </p>
           ))
@@ -284,11 +387,18 @@ const structuredData = {
 
     <!-- CLI Commands & Conditional Monetization -->
     <CliCommandPanel commands={commands} idPrefix="pair-cli" />
-    <MonetizationCard plan={monetization} idPrefix="pair-monetize" />
+    <MonetizationCard
+      plan={monetization}
+      enPlan={monetizationEn}
+      idPrefix="pair-monetize"
+    />
 
     <!-- All 8 Quantizations Tested on This Specific GPU -->
     <section class="space-y-4">
-      <h2 class="text-xl sm:text-2xl font-bold text-slate-100">
+      <h2
+        data-en={`All 8 GGUF Quantizations of ${model.name} on ${hardware.name}`}
+        class="text-xl sm:text-2xl font-bold text-slate-100"
+      >
         Tableau des 8 Quantizations de {model.name} sur {hardware.name}
       </h2>
       <div
@@ -300,15 +410,19 @@ const structuredData = {
         <table
           class="data-matrix"
           style="--col-2: 'VRAM @ 8K'; --col-3: 'Vitesse @ 8K'; --col-4: 'Statut @ 8K'; --col-5: 'VRAM @ 32K'; --col-6: 'Statut @ 32K';"
+          data-en-style="--col-2: 'VRAM @ 8K'; --col-3: 'Speed @ 8K'; --col-4: 'Status @ 8K'; --col-5: 'VRAM @ 32K'; --col-6: 'Status @ 32K';"
         >
-          <caption id="pair-quant-caption">
+          <caption
+            id="pair-quant-caption"
+            data-en={`GGUF quantization and context window scaling (8K vs 32K tokens) on ${hardware.name} (${hardware.vram_gb} GB).`}
+          >
             Impact de la quantization GGUF et de l'extension du contexte (8K vs 32K tokens) sur {hardware.name} ({hardware.vram_gb} Go).
           </caption>
           <thead>
             <tr>
-              <th scope="col">Format GGUF</th>
+              <th scope="col" data-en="GGUF Format">Format GGUF</th>
               <th scope="col">VRAM (8K)</th>
-              <th scope="col">Vitesse (8K)</th>
+              <th scope="col" data-en="Speed (8K)">Vitesse (8K)</th>
               <th scope="col">Verdict (8K)</th>
               <th scope="col">VRAM (32K)</th>
               <th scope="col">Verdict (32K)</th>
@@ -317,7 +431,16 @@ const structuredData = {
           <tbody>
             {
               quantMatrixOnHardware.map(
-                ({ qSpec, res8k, pres8k, res32k, pres32k, isRecommended }) => (
+                ({
+                  qSpec,
+                  res8k,
+                  pres8k,
+                  pres8kEn,
+                  res32k,
+                  pres32k,
+                  pres32kEn,
+                  isRecommended,
+                }) => (
                   <tr data-selected={isRecommended ? "true" : "false"}>
                     <th scope="row">
                       <div class="flex items-center gap-2">
@@ -330,11 +453,17 @@ const structuredData = {
                           </span>
                         )}
                       </div>
-                      <span class="block text-[11px] text-slate-400 font-normal">
+                      <span
+                        data-en={qSpec.quality_label_en}
+                        class="block text-[11px] text-slate-400 font-normal"
+                      >
                         {qSpec.quality_label}
                       </span>
                     </th>
-                    <td class="font-mono text-xs text-slate-200">
+                    <td
+                      data-en={`${res8k.memory.total_required_gb} GB`}
+                      class="font-mono text-xs text-slate-200"
+                    >
                       {res8k.memory.total_required_gb} Go
                     </td>
                     <td class="font-mono text-xs font-semibold text-emerald-300">
@@ -344,6 +473,7 @@ const structuredData = {
                     </td>
                     <td>
                       <span
+                        data-en={pres8kEn.shortLabel}
                         class:list={[
                           "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold",
                           pres8k.badgeClass,
@@ -352,11 +482,15 @@ const structuredData = {
                         {pres8k.shortLabel}
                       </span>
                     </td>
-                    <td class="font-mono text-xs text-slate-300">
+                    <td
+                      data-en={`${res32k.memory.total_required_gb} GB`}
+                      class="font-mono text-xs text-slate-300"
+                    >
                       {res32k.memory.total_required_gb} Go
                     </td>
                     <td>
                       <span
+                        data-en={pres32kEn.shortLabel}
                         class:list={[
                           "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold",
                           pres32k.badgeClass,
@@ -376,15 +510,28 @@ const structuredData = {
 
     <!-- Technical FAQ Section matching FAQPage Schema -->
     <section class="surface-panel p-6 space-y-4">
-      <h2 class="text-xl font-bold text-slate-100">
+      <h2
+        data-en={`Technical FAQ (${model.name} × ${hardware.name})`}
+        class="text-xl font-bold text-slate-100"
+      >
         Questions techniques fréquentes ({model.name} × {hardware.name})
       </h2>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
         <div class="rounded-xl bg-[#0c1015] border border-slate-800 p-4 space-y-1.5">
-          <h3 class="font-bold text-slate-100">
+          <h3
+            data-en={`1. Why does ${hardware.vram_gb} GB physical yield ${q4Eval8k.memory.usable_vram_default_gb} GB usable?`}
+            class="font-bold text-slate-100"
+          >
             1. Pourquoi {hardware.vram_gb} Go physiques donnent {q4Eval8k.memory.usable_vram_default_gb} Go exploitables ?
           </h3>
-          <p class="text-xs text-slate-300 leading-relaxed">
+          <p
+            data-en={
+              hardware.memory_type === "unified"
+                ? `On unified memory (${hardware.vendor === "apple" ? "macOS Metal" : "UMA BIOS"}), the OS reserves ~${Math.round((1 - hardware.gpu_alloc_ratio) * 100)}% of RAM by default (at least ${hardware.os_overhead_gb} GB) for kernel and display stability.`
+                : `Display drivers, desktop compositing, and CUDA/ROCm context initialization reserve ~${hardware.os_overhead_gb} GB out of ${hardware.vram_gb} GB physical VRAM.`
+            }
+            class="text-xs text-slate-300 leading-relaxed"
+          >
             {hardware.memory_type === "unified"
               ? `Sur architecture unifiée (${hardware.vendor === "apple" ? "macOS Metal" : "UMA BIOS"}), le système réserve par défaut ~${Math.round((1 - hardware.gpu_alloc_ratio) * 100)}% de la RAM (minimum ${hardware.os_overhead_gb} Go) pour le noyau et l'affichage afin d'empêcher tout gel du système.`
               : `Le pilote graphique, l'affichage du système d'exploitation et l'initialisation des noyaux CUDA/ROCm consomment environ ${hardware.os_overhead_gb} Go incompressibles sur les ${hardware.vram_gb} Go de VRAM physique.`}
@@ -392,19 +539,31 @@ const structuredData = {
         </div>
 
         <div class="rounded-xl bg-[#0c1015] border border-slate-800 p-4 space-y-1.5">
-          <h3 class="font-bold text-slate-100">
+          <h3
+            data-en={`2. How does ${model.name}'s KV-Cache scale at 32K tokens?`}
+            class="font-bold text-slate-100"
+          >
             2. Comment évolue le KV-Cache de {model.name} à 32K tokens ?
           </h3>
-          <p class="text-xs text-slate-300 leading-relaxed">
+          <p data-lang-only="fr" class="text-xs text-slate-300 leading-relaxed">
             Avec son mécanisme d'attention <strong>{model.architecture.attention_type.toUpperCase()}</strong> sur {model.architecture.num_hidden_layers} couches, passer de 8K à 32K multiplie par 4 l'empreinte du cache clé-valeur. Si la VRAM déborde à 32K, activez <code class="text-amber-300">-ctk q8_0 -ctv q8_0</code> pour réduire le KV-Cache de 47 %.
+          </p>
+          <p data-lang-only="en" class="text-xs text-slate-300 leading-relaxed">
+            With <strong>{model.architecture.attention_type.toUpperCase()}</strong> attention across {model.architecture.num_hidden_layers} layers, expanding from 8K to 32K quadruples KV-cache VRAM. If VRAM overflows at 32K, pass <code class="text-amber-300">-ctk q8_0 -ctv q8_0</code> to cut KV memory by 47%.
           </p>
         </div>
 
         <div class="rounded-xl bg-[#0c1015] border border-slate-800 p-4 space-y-1.5">
-          <h3 class="font-bold text-slate-100">
+          <h3
+            data-en={`3. What bounds speed to ${q4Eval8k.estimated_tokens_per_sec > 0 ? `~${q4Eval8k.estimated_tokens_per_sec} tok/s` : "0 tok/s"}?`}
+            class="font-bold text-slate-100"
+          >
             3. Qu'est-ce qui limite la vitesse à {q4Eval8k.estimated_tokens_per_sec > 0 ? `~${q4Eval8k.estimated_tokens_per_sec} tok/s` : "0 tok/s"} ?
           </h3>
-          <p class="text-xs text-slate-300 leading-relaxed">
+          <p
+            data-en={`Autoregressive single-stream inference (batch=1) is memory-bandwidth bound (${hardware.bandwidth_gbps} GB/s on ${hardware.name}). Every generated token streams ${model.active_parameters_b}B active parameters (${model.architecture.is_moe ? "MoE architecture" : "dense model"}).`}
+            class="text-xs text-slate-300 leading-relaxed"
+          >
             La génération auto-régressive d'un LLM (batch=1) est limitée par la bande passante mémoire ({hardware.bandwidth_gbps} Go/s sur {hardware.name}). Chaque token généré doit relire les {model.active_parameters_b}B paramètres actifs ({model.architecture.is_moe ? "architecture MoE" : "modèle dense"}).
           </p>
         </div>
@@ -416,7 +575,10 @@ const structuredData = {
       {
         siblingCrossPages.length > 0 && (
           <section class="space-y-3">
-            <h2 class="text-base font-bold text-slate-100">
+            <h2
+              data-en={`Compare ${model.name} on Other GPUs & Macs`}
+              class="text-base font-bold text-slate-100"
+            >
               Comparer {model.name} sur d'autres GPU &amp; Mac
             </h2>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -446,7 +608,10 @@ const structuredData = {
       {
         sameGpuOtherModels.length > 0 && (
           <section class="space-y-3">
-            <h2 class="text-base font-bold text-slate-100">
+            <h2
+              data-en={`Other LLMs Tested on ${hardware.name}`}
+              class="text-base font-bold text-slate-100"
+            >
               Autres LLMs testés sur {hardware.name}
             </h2>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">

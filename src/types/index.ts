@@ -48,6 +48,8 @@ export type QuantizationCode =
   | "Q3_K_M"
   | "IQ2_XXS";
 
+export type SiteLocale = "fr" | "en";
+
 export type KvCachePrecision = "fp16" | "q8_0" | "q4_0";
 
 export interface QuantizationSpec {
@@ -56,6 +58,7 @@ export interface QuantizationSpec {
   /** Effective bits per parameter including GGUF super-block scale & min metadata */
   bits_per_weight: number;
   quality_label: string;
+  quality_label_en: string;
   ollama_tag_suffix: string;
   gguf_file_Hint: string;
   recommended_min_params_b: number;
@@ -172,6 +175,8 @@ export interface CalculationOptions {
   system_ram_bandwidth_gbps?: number;
   /** Assumed available free host RAM in GB for partial CPU offload on dedicated GPUs (default 16 GB) */
   available_system_ram_gb?: number;
+  /** Output language for diagnostic physics notes (default "fr") */
+  locale?: SiteLocale;
 }
 
 export interface MemoryBreakdown {

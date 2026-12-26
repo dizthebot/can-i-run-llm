@@ -40,6 +40,7 @@ export const QUANTIZATION_SPECS: Record<QuantizationCode, QuantizationSpec> = {
     label: "FP16 / BF16 (16-bit)",
     bits_per_weight: 16.0,
     quality_label: "Référence sans perte",
+    quality_label_en: "Lossless reference",
     ollama_tag_suffix: "fp16",
     gguf_file_Hint: "f16.gguf",
     recommended_min_params_b: 0.5,
@@ -49,6 +50,7 @@ export const QUANTIZATION_SPECS: Record<QuantizationCode, QuantizationSpec> = {
     label: "Q8_0 (8-bit GGUF)",
     bits_per_weight: 8.5,
     quality_label: "Indiscernable du FP16",
+    quality_label_en: "Virtually indistinguishable from FP16",
     ollama_tag_suffix: "q8_0",
     gguf_file_Hint: "Q8_0.gguf",
     recommended_min_params_b: 0.5,
@@ -58,6 +60,7 @@ export const QUANTIZATION_SPECS: Record<QuantizationCode, QuantizationSpec> = {
     label: "Q6_K (6-bit K-Quant)",
     bits_per_weight: 6.56,
     quality_label: "Qualité quasi-native",
+    quality_label_en: "Near-native quality",
     ollama_tag_suffix: "q6_K",
     gguf_file_Hint: "Q6_K.gguf",
     recommended_min_params_b: 1.0,
@@ -67,6 +70,7 @@ export const QUANTIZATION_SPECS: Record<QuantizationCode, QuantizationSpec> = {
     label: "Q5_K_M (5-bit Medium)",
     bits_per_weight: 5.69,
     quality_label: "Excellent équilibre précision/VRAM",
+    quality_label_en: "Great accuracy / VRAM balance",
     ollama_tag_suffix: "q5_K_M",
     gguf_file_Hint: "Q5_K_M.gguf",
     recommended_min_params_b: 1.5,
@@ -76,6 +80,7 @@ export const QUANTIZATION_SPECS: Record<QuantizationCode, QuantizationSpec> = {
     label: "Q4_K_M (4-bit Sweet Spot)",
     bits_per_weight: 4.85,
     quality_label: "Recommandé (meilleur ratio VRAM/qualité)",
+    quality_label_en: "Recommended (best VRAM / quality sweet spot)",
     ollama_tag_suffix: "q4_K_M",
     gguf_file_Hint: "Q4_K_M.gguf",
     recommended_min_params_b: 3.0,
@@ -85,6 +90,7 @@ export const QUANTIZATION_SPECS: Record<QuantizationCode, QuantizationSpec> = {
     label: "IQ4_XS (4-bit iMatrix)",
     bits_per_weight: 4.25,
     quality_label: "Compact optimisé iMatrix",
+    quality_label_en: "Compact iMatrix-optimized 4-bit",
     ollama_tag_suffix: "iq4_XS",
     gguf_file_Hint: "IQ4_XS.gguf",
     recommended_min_params_b: 7.0,
@@ -94,6 +100,7 @@ export const QUANTIZATION_SPECS: Record<QuantizationCode, QuantizationSpec> = {
     label: "Q3_K_M (3-bit Medium)",
     bits_per_weight: 3.91,
     quality_label: "Dégradation modérée (modèles >= 14B)",
+    quality_label_en: "Moderate degradation (models >= 14B)",
     ollama_tag_suffix: "q3_K_M",
     gguf_file_Hint: "Q3_K_M.gguf",
     recommended_min_params_b: 14.0,
@@ -103,6 +110,7 @@ export const QUANTIZATION_SPECS: Record<QuantizationCode, QuantizationSpec> = {
     label: "IQ2_XXS (2-bit Extreme)",
     bits_per_weight: 2.38,
     quality_label: "Urgence VRAM uniquement (70B+)",
+    quality_label_en: "Emergency VRAM compression only (70B+)",
     ollama_tag_suffix: "iq2_XXS",
     gguf_file_Hint: "IQ2_XXS.gguf",
     recommended_min_params_b: 70.0,
@@ -419,6 +427,7 @@ export function evaluateCompatibility(
   const kvPrecision: KvCachePrecision = options.kv_cache_precision ?? "fp16";
   const systemRamBandwidthGbps = options.system_ram_bandwidth_gbps ?? 52;
   const availableSystemRamGb = options.available_system_ram_gb ?? 16;
+  const isEn = options.locale === "en";
 
   const weightsGb =
     model.quant_footprints[quant] ??
@@ -482,7 +491,9 @@ export function evaluateCompatibility(
 
     if (model.architecture.is_moe) {
       notes.push(
-        `Architecture MoE : ${weightsGb} Go stockés en VRAM, mais seulement ~${activeWeightsGb} Go (${model.active_parameters_b}B actifs) lus par token.`
+        isEn
+          ? `MoE architecture: ${weightsGb} GB resident in VRAM, while only ~${activeWeightsGb} GB (${model.active_parameters_b}B active experts) are read per generated token.`
+          : `Architecture MoE : ${weightsGb} Go stockés en VRAM, mais seulement ~${activeWeightsGb} Go (${model.active_parameters_b}B actifs) lus par token.`
       );
     }
   } else if (
@@ -501,11 +512,15 @@ export function evaluateCompatibility(
 
     if (hardware.vendor === "apple" && usableMem.macosSysctlCommand) {
       notes.push(
-        `Dépasse la limite GPU macOS par défaut (${usableMem.defaultUsableGb} Go), mais tient en augmentant le plafond Metal jusqu'à ${usableMem.tunedUsableGb} Go via : ${usableMem.macosSysctlCommand}`
+        isEn
+          ? `Exceeds default macOS GPU wired limit (${usableMem.defaultUsableGb} GB), but fits 100% on Metal by raising the wired cap up to ${usableMem.tunedUsableGb} GB via: ${usableMem.macosSysctlCommand}`
+          : `Dépasse la limite GPU macOS par défaut (${usableMem.defaultUsableGb} Go), mais tient en augmentant le plafond Metal jusqu'à ${usableMem.tunedUsableGb} Go via : ${usableMem.macosSysctlCommand}`
       );
     } else {
       notes.push(
-        `Nécessite d'augmenter l'allocation VRAM UMA dans le BIOS au-delà de ${usableMem.defaultUsableGb} Go (jusqu'à ${usableMem.tunedUsableGb} Go).`
+        isEn
+          ? `Requires raising BIOS UMA VRAM allocation above ${usableMem.defaultUsableGb} GB (up to ${usableMem.tunedUsableGb} GB).`
+          : `Nécessite d'augmenter l'allocation VRAM UMA dans le BIOS au-delà de ${usableMem.defaultUsableGb} Go (jusqu'à ${usableMem.tunedUsableGb} Go).`
       );
     }
   } else if (hardware.memory_type === "dedicated") {
@@ -549,7 +564,9 @@ export function evaluateCompatibility(
       );
 
       notes.push(
-        `Débordement VRAM de ${deficitGb} Go : offload partiel possible (${gpuOffloadLayers}/${totalLayers} couches sur GPU, reste sur RAM DDR4/DDR5 avec fort goulot d'étranglement).`
+        isEn
+          ? `VRAM overflow by ${deficitGb} GB: partial layer offload possible (${gpuOffloadLayers}/${totalLayers} layers on GPU, remainder on DDR4/DDR5 system RAM with heavy PCIe/RAM bottleneck).`
+          : `Débordement VRAM de ${deficitGb} Go : offload partiel possible (${gpuOffloadLayers}/${totalLayers} couches sur GPU, reste sur RAM DDR4/DDR5 avec fort goulot d'étranglement).`
       );
     } else {
       executionMode = "insufficient_memory";
@@ -558,7 +575,9 @@ export function evaluateCompatibility(
       offloadedToRamGb = deficitGb;
       estimatedTokensPerSec = 0;
       notes.push(
-        `VRAM insuffisante : il manque ${deficitGb} Go par rapport aux ${usableMem.defaultUsableGb} Go exploitables sur cette carte.`
+        isEn
+          ? `Insufficient VRAM: short by ${deficitGb} GB compared to ${usableMem.defaultUsableGb} GB usable on this device.`
+          : `VRAM insuffisante : il manque ${deficitGb} Go par rapport aux ${usableMem.defaultUsableGb} Go exploitables sur cette carte.`
       );
     }
   } else {
@@ -570,13 +589,17 @@ export function evaluateCompatibility(
     offloadedToRamGb = deficitGb;
     estimatedTokensPerSec = 0;
     notes.push(
-      `Mémoire unifiée insuffisante : sur architecture unifiée, dépasser ${usableMem.tunedUsableGb} Go provoque du swap SSD (< 1 tok/s).`
+      isEn
+        ? `Insufficient unified memory: exceeding ${usableMem.tunedUsableGb} GB triggers SSD swap thrashing (< 1 tok/s).`
+        : `Mémoire unifiée insuffisante : sur architecture unifiée, dépasser ${usableMem.tunedUsableGb} Go provoque du swap SSD (< 1 tok/s).`
     );
   }
 
   if (suggestedKvQuantFix) {
     notes.push(
-      `Astuce r/LocalLLaMA : activer la quantization du KV Cache en Q8_0 (-ctk q8_0 -ctv q8_0) fait rentrer ce modèle à 100 % en VRAM !`
+      isEn
+        ? `r/LocalLLaMA Pro Tip: enabling Q8_0 KV-Cache quantization (-ctk q8_0 -ctv q8_0) fits this model 100% into VRAM!`
+        : `Astuce r/LocalLLaMA : activer la quantization du KV Cache en Q8_0 (-ctk q8_0 -ctv q8_0) fait rentrer ce modèle à 100 % en VRAM !`
     );
   }
 

@@ -14,10 +14,16 @@ const sysctlId = `${idPrefix}-sysctl-code`;
 
 <div class="surface-panel p-5 sm:p-6 space-y-4">
   <div class="flex flex-wrap items-center justify-between gap-2">
-    <h2 class="text-base font-bold text-slate-100">
+    <h2
+      class="text-base font-bold text-slate-100"
+      data-en="Optimized Runtime Commands (Ollama & llama.cpp)"
+    >
       Commandes d'exécution optimisées (Ollama &amp; llama.cpp)
     </h2>
-    <span class="text-xs font-mono text-slate-400">
+    <span
+      class="text-xs font-mono text-slate-400"
+      data-en="Pre-calculated context & GPU layer offload flags"
+    >
       Flags contexte &amp; offload GPU pré-calculés
     </span>
   </div>
@@ -28,7 +34,10 @@ const sysctlId = `${idPrefix}-sysctl-code`;
     class="rounded-xl bg-amber-500/10 border border-amber-500/40 p-4 space-y-2"
   >
     <div class="flex items-center justify-between gap-2">
-      <span class="text-xs font-semibold uppercase tracking-wider text-amber-300">
+      <span
+        class="text-xs font-semibold uppercase tracking-wider text-amber-300"
+        data-en="macOS Apple Silicon Prerequisite (Unlock Metal wired cap > 75%)"
+      >
         Pré-requis macOS Apple Silicon (Déblocage plafond Metal &gt; 75 %)
       </span>
       <span class="copy-control">
@@ -42,7 +51,7 @@ const sysctlId = `${idPrefix}-sysctl-code`;
         >
           <span class="icon-copy" aria-hidden="true">⧉</span>
           <span class="icon-check" aria-hidden="true">✓</span>
-          <span>Copier sysctl</span>
+          <span data-en="Copy sysctl">Copier sysctl</span>
         </button>
         <span class="copy-tip" role="status"></span>
       </span>
@@ -53,7 +62,10 @@ const sysctlId = `${idPrefix}-sysctl-code`;
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
     <div class="rounded-xl bg-[#0b0e11] border border-slate-800 p-4 space-y-2.5">
       <div class="flex items-center justify-between gap-2">
-        <span class="text-xs font-semibold text-slate-300 font-mono">
+        <span
+          class="text-xs font-semibold text-slate-300 font-mono"
+          data-en="1. Ollama ( Quick Start )"
+        >
           1. Ollama ( Démarrage rapide )
         </span>
         <span class="copy-control">
@@ -68,7 +80,7 @@ const sysctlId = `${idPrefix}-sysctl-code`;
           >
             <span class="icon-copy" aria-hidden="true">⧉</span>
             <span class="icon-check" aria-hidden="true">✓</span>
-            <span>Copier Ollama</span>
+            <span data-en="Copy Ollama">Copier Ollama</span>
           </button>
           <span class="copy-tip" role="status"></span>
         </span>
@@ -78,7 +90,10 @@ const sysctlId = `${idPrefix}-sysctl-code`;
 
     <div class="rounded-xl bg-[#0b0e11] border border-slate-800 p-4 space-y-2.5">
       <div class="flex items-center justify-between gap-2">
-        <span class="text-xs font-semibold text-slate-300 font-mono">
+        <span
+          class="text-xs font-semibold text-slate-300 font-mono"
+          data-en="2. llama.cpp ( Granular VRAM Control )"
+        >
           2. llama.cpp ( Contrôle granulaire VRAM )
         </span>
         <span class="copy-control">
@@ -93,7 +108,7 @@ const sysctlId = `${idPrefix}-sysctl-code`;
           >
             <span class="icon-copy" aria-hidden="true">⧉</span>
             <span class="icon-check" aria-hidden="true">✓</span>
-            <span>Copier llama-cli</span>
+            <span data-en="Copy llama-cli">Copier llama-cli</span>
           </button>
           <span class="copy-tip" role="status"></span>
         </span>

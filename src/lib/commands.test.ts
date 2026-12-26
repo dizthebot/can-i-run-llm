@@ -12,6 +12,7 @@ import {
   buildCrossPairSlug,
   buildMonetizationPlan,
   generateRuntimeCommands,
+  getStatusPresentation,
 } from "./commands.js";
 
 let passed = 0;
@@ -119,6 +120,34 @@ test("3. buildMonetizationPlan switches between rescue_overflow and pro_local_se
     HARDWARE_CATALOG
   );
   assert.equal(proPlan.mode, "pro_local_setup");
+});
+
+test("4. Bilingual FR/EN localization translates status badges, physics notes, and monetization plans", () => {
+  const rtx4060 =
+    HARDWARE_CATALOG.find((h) => h.slug === "rtx-4060-8gb") ??
+    HARDWARE_CATALOG[0]!;
+  const largeModel =
+    MODELS_CATALOG.find((m) => m.total_parameters_b >= 65) ??
+    MODELS_CATALOG[0]!;
+
+  const enEval = evaluateCompatibility(largeModel, rtx4060, { locale: "en" });
+  assert.ok(
+    enEval.notes.some((n) => n.includes("Insufficient VRAM") || n.includes("VRAM overflow"))
+  );
+
+  const enPres = getStatusPresentation("playable", "en");
+  assert.equal(enPres.shortLabel, "Playable");
+
+  const enPlan = buildMonetizationPlan(
+    largeModel,
+    rtx4060,
+    enEval,
+    HARDWARE_CATALOG,
+    undefined,
+    "en"
+  );
+  assert.ok(enPlan.headline.includes("VRAM Overflow Detected"));
+  assert.ok(enPlan.runpodCtaLabel.includes("Deploy on"));
 });
 
 console.log(`\n✅ All ${passed} Lot 3 logic tests passed!\n`);

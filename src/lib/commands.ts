@@ -3,6 +3,7 @@ import type {
   CompatibilityStatus,
   HardwareSpec,
   LlmModelSpec,
+  SiteLocale,
 } from "../types/index.js";
 import { findCheapestCompatibleHardware } from "./calculator.js";
 
@@ -57,12 +58,16 @@ export function buildCrossPairSlug(
   return `${modelSlug}-on-${hardwareSlug}`;
 }
 
-export function getStatusPresentation(status: CompatibilityStatus): {
+export function getStatusPresentation(
+  status: CompatibilityStatus,
+  locale: SiteLocale = "fr"
+): {
   label: string;
   shortLabel: string;
   badgeClass: string;
   dotClass: string;
 } {
+  const isEn = locale === "en";
   switch (status) {
     case "optimal":
       return {
@@ -74,22 +79,22 @@ export function getStatusPresentation(status: CompatibilityStatus): {
       };
     case "playable":
       return {
-        label: "Fluide / Jouable",
-        shortLabel: "Jouable",
+        label: isEn ? "Smooth / Playable" : "Fluide / Jouable",
+        shortLabel: isEn ? "Playable" : "Jouable",
         badgeClass:
           "bg-amber-500/15 text-amber-300 border border-amber-500/40",
         dotClass: "bg-amber-400",
       };
     case "slow":
       return {
-        label: "Lent (Offload RAM)",
-        shortLabel: "Offload Lent",
+        label: isEn ? "Slow (RAM Offload)" : "Lent (Offload RAM)",
+        shortLabel: isEn ? "Slow Offload" : "Offload Lent",
         badgeClass: "bg-rose-500/15 text-rose-300 border border-rose-500/40",
         dotClass: "bg-rose-400",
       };
     case "incompatible":
       return {
-        label: "VRAM Insuffisante",
+        label: isEn ? "Insufficient VRAM" : "VRAM Insuffisante",
         shortLabel: "Incompatible",
         badgeClass: "bg-red-500/15 text-red-300 border border-red-500/40",
         dotClass: "bg-red-500",
@@ -237,8 +242,10 @@ export function buildMonetizationPlan(
   hardware: HardwareSpec,
   result: CompatibilityResult,
   hardwareCatalog: readonly HardwareSpec[],
-  partners: PartnerIds = DEFAULT_PARTNER_IDS
+  partners: PartnerIds = DEFAULT_PARTNER_IDS,
+  locale: SiteLocale = "fr"
 ): MonetizationPlan {
+  const isEn = locale === "en";
   const cloudGpu = selectCloudGpuTier(result.memory.total_required_gb);
   const runpodUrl = buildRunpodAffiliateUrl(partners);
 
@@ -260,13 +267,19 @@ export function buildMonetizationPlan(
 
     const deficitText =
       result.memory.vram_deficit_gb > 0
-        ? `Il manque ${result.memory.vram_deficit_gb} Go de VRAM sur ${hardware.name}.`
-        : `La bande passante mémoire limite ${model.name} à ${result.estimated_tokens_per_sec} tok/s.`;
+        ? isEn
+          ? `${hardware.name} is short by ${result.memory.vram_deficit_gb} GB of usable VRAM.`
+          : `Il manque ${result.memory.vram_deficit_gb} Go de VRAM sur ${hardware.name}.`
+        : isEn
+          ? `Memory bandwidth bottlenecks ${model.name} to ~${result.estimated_tokens_per_sec} tok/s.`
+          : `La bande passante mémoire limite ${model.name} à ${result.estimated_tokens_per_sec} tok/s.`;
 
     const hardwareOffer: HardwareAffiliateOffer = cheapestUpgrade
       ? {
           title: cheapestUpgrade.hardware.name,
-          subtitle: `Matériel local le plus abordable faisant tourner ${model.name} (${result.quant}) à 100 % en VRAM (~${cheapestUpgrade.result.estimated_tokens_per_sec} tok/s).`,
+          subtitle: isEn
+            ? `Most affordable local hardware running ${model.name} (${result.quant}) 100% in VRAM (~${cheapestUpgrade.result.estimated_tokens_per_sec} tok/s).`
+            : `Matériel local le plus abordable faisant tourner ${model.name} (${result.quant}) à 100 % en VRAM (~${cheapestUpgrade.result.estimated_tokens_per_sec} tok/s).`,
           priceEstimateUsd: cheapestUpgrade.hardware.approx_price_usd,
           estimatedTokPerSec:
             cheapestUpgrade.result.estimated_tokens_per_sec,
@@ -275,27 +288,41 @@ export function buildMonetizationPlan(
             partners.amazonTag,
             partners.amazonDomain
           ),
-          ctaLabel: `Voir ${cheapestUpgrade.hardware.name} (~$${cheapestUpgrade.hardware.approx_price_usd})`,
+          ctaLabel: isEn
+            ? `Check ${cheapestUpgrade.hardware.name} (~$${cheapestUpgrade.hardware.approx_price_usd})`
+            : `Voir ${cheapestUpgrade.hardware.name} (~$${cheapestUpgrade.hardware.approx_price_usd})`,
         }
       : {
-          title: "Apple Mac Studio Ultra 256GB / Serveur Multi-GPU",
-          subtitle: `Modèle géant (${result.memory.total_required_gb} Go requis) dépassant les cartes grand public mono-GPU.`,
+          title: isEn
+            ? "Apple Mac Studio Ultra 256GB / Multi-GPU Server"
+            : "Apple Mac Studio Ultra 256GB / Serveur Multi-GPU",
+          subtitle: isEn
+            ? `Frontier scale model (${result.memory.total_required_gb} GB required) exceeding single consumer GPUs.`
+            : `Modèle géant (${result.memory.total_required_gb} Go requis) dépassant les cartes grand public mono-GPU.`,
           priceEstimateUsd: 5599,
           url: buildAmazonAffiliateUrl(
             "Apple Mac Studio Ultra 192GB 256GB",
             partners.amazonTag,
             partners.amazonDomain
           ),
-          ctaLabel: "Voir stations locales haute capacité",
+          ctaLabel: isEn
+            ? "Explore high-VRAM local workstations"
+            : "Voir stations locales haute capacité",
         };
 
     return {
       mode: "rescue_overflow",
-      headline: `Débordement VRAM détecté (${result.memory.total_required_gb} Go requis vs ${result.memory.usable_vram_default_gb} Go disponibles)`,
-      diagnosis: `${deficitText} Évitez le swap disque ou le ralentissement PCIe en déployant une instance GPU Cloud à l'heure ou en passant au palier matériel supérieur.`,
+      headline: isEn
+        ? `VRAM Overflow Detected (${result.memory.total_required_gb} GB required vs ${result.memory.usable_vram_default_gb} GB usable)`
+        : `Débordement VRAM détecté (${result.memory.total_required_gb} Go requis vs ${result.memory.usable_vram_default_gb} Go disponibles)`,
+      diagnosis: isEn
+        ? `${deficitText} Avoid SSD swap thrashing or PCIe bottlenecks by spinning up an on-demand Cloud GPU or upgrading to the next local VRAM tier.`
+        : `${deficitText} Évitez le swap disque ou le ralentissement PCIe en déployant une instance GPU Cloud à l'heure ou en passant au palier matériel supérieur.`,
       cloudGpu,
       runpodUrl,
-      runpodCtaLabel: `Lancer sur ${cloudGpu.name} ($${cloudGpu.pricePerHourUsd}/h)`,
+      runpodCtaLabel: isEn
+        ? `Deploy on ${cloudGpu.name} ($${cloudGpu.pricePerHourUsd}/hr)`
+        : `Lancer sur ${cloudGpu.name} ($${cloudGpu.pricePerHourUsd}/h)`,
       hardwareOffer,
     };
   }
@@ -308,23 +335,37 @@ export function buildMonetizationPlan(
 
   return {
     mode: "pro_local_setup",
-    headline: `${hardware.name} exécute ${model.name} nativement à ~${result.estimated_tokens_per_sec} tok/s`,
-    diagnosis: `Les ${result.memory.weights_gb} Go de poids GGUF doivent être chargés depuis votre SSD à chaque démarrage à froid. Un SSD NVMe Gen4 (7 450 Mo/s) réduit le chargement initial à moins de 2 secondes.`,
+    headline: isEn
+      ? `${hardware.name} runs ${model.name} natively at ~${result.estimated_tokens_per_sec} tok/s`
+      : `${hardware.name} exécute ${model.name} nativement à ~${result.estimated_tokens_per_sec} tok/s`,
+    diagnosis: isEn
+      ? `Loading ${result.memory.weights_gb} GB of GGUF weights from disk happens on every cold start. A Gen4 NVMe SSD (7,450 MB/s) cuts model load time under 2 seconds.`
+      : `Les ${result.memory.weights_gb} Go de poids GGUF doivent être chargés depuis votre SSD à chaque démarrage à froid. Un SSD NVMe Gen4 (7 450 Mo/s) réduit le chargement initial à moins de 2 secondes.`,
     cloudGpu,
     runpodUrl,
-    runpodCtaLabel: `Besoin de batch API ? Déployer sur ${cloudGpu.name} ($${cloudGpu.pricePerHourUsd}/h)`,
+    runpodCtaLabel: isEn
+      ? `Need batch API throughput? Deploy ${cloudGpu.name} ($${cloudGpu.pricePerHourUsd}/hr)`
+      : `Besoin de batch API ? Déployer sur ${cloudGpu.name} ($${cloudGpu.pricePerHourUsd}/h)`,
     hardwareOffer: {
       title: isApple
-        ? "SSD Externe NVMe Thunderbolt 2 To (3 800 Mo/s)"
-        : "SSD NVMe PCIe 4.0 2 To (7 450 Mo/s)",
-      subtitle: `Idéal pour stocker plusieurs quantizations GGUF (${model.name}, Qwen, Llama, DeepSeek) sans saturer votre disque système.`,
+        ? isEn
+          ? "External Thunderbolt NVMe SSD 2TB (3,800 MB/s)"
+          : "SSD Externe NVMe Thunderbolt 2 To (3 800 Mo/s)"
+        : isEn
+          ? "PCIe 4.0 NVMe SSD 2TB (7,450 MB/s)"
+          : "SSD NVMe PCIe 4.0 2 To (7 450 Mo/s)",
+      subtitle: isEn
+        ? `Ideal dedicated drive for storing multiple GGUF quantizations (${model.name}, Qwen, Llama, DeepSeek) without filling your OS disk.`
+        : `Idéal pour stocker plusieurs quantizations GGUF (${model.name}, Qwen, Llama, DeepSeek) sans saturer votre disque système.`,
       priceEstimateUsd: 159,
       url: buildAmazonAffiliateUrl(
         storageQuery,
         partners.amazonTag,
         partners.amazonDomain
       ),
-      ctaLabel: "Optimiser le stockage GGUF (~$159)",
+      ctaLabel: isEn
+        ? "Upgrade GGUF NVMe Storage (~$159)"
+        : "Optimiser le stockage GGUF (~$159)",
     },
   };
 }

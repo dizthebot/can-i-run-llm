@@ -35,6 +35,7 @@ const initialResult = evaluateCompatibility(defaultModel, defaultHardware, {
   quant: SEO_CONFIG.default_quant,
   context_length: SEO_CONFIG.default_context,
   kv_cache_precision: "fp16",
+  locale: "fr",
 });
 
 const initialCommands = generateRuntimeCommands(defaultModel, initialResult);
@@ -43,9 +44,18 @@ const initialMonetization = buildMonetizationPlan(
   defaultHardware,
   initialResult,
   HARDWARE_CATALOG,
-  partners
+  partners,
+  "fr"
 );
-const initialStatus = getStatusPresentation(initialResult.status);
+const initialMonetizationEn = buildMonetizationPlan(
+  defaultModel,
+  defaultHardware,
+  initialResult,
+  HARDWARE_CATALOG,
+  partners,
+  "en"
+);
+const initialStatus = getStatusPresentation(initialResult.status, "fr");
 
 const initialMatrixRows = MODELS_CATALOG.map((model) => {
   const res = evaluateCompatibility(model, defaultHardware, {
@@ -56,7 +66,7 @@ const initialMatrixRows = MODELS_CATALOG.map((model) => {
   return {
     model,
     res,
-    pres: getStatusPresentation(res.status),
+    pres: getStatusPresentation(res.status, "fr"),
     pairHref: getPairHref(model.slug, defaultHardware.slug),
     isIndexedPair: INDEXED_CROSS_SLUGS.has(
       buildCrossPairSlug(model.slug, defaultHardware.slug)
@@ -67,26 +77,31 @@ const initialMatrixRows = MODELS_CATALOG.map((model) => {
 const hardwareGroups = [
   {
     label: "NVIDIA GeForce (RTX 50 / 40 / 30)",
+    enLabel: "NVIDIA GeForce (RTX 50 / 40 / 30)",
     items: HARDWARE_CATALOG.filter(
       (h) => h.vendor === "nvidia" && h.category === "consumer_gpu"
     ),
   },
   {
     label: "Apple Silicon (Mémoire Unifiée M4 / M3 / M2)",
+    enLabel: "Apple Silicon (Unified Memory M4 / M3 / M2)",
     items: HARDWARE_CATALOG.filter((h) => h.category === "apple_silicon"),
   },
   {
     label: "AMD Radeon RX",
+    enLabel: "AMD Radeon RX",
     items: HARDWARE_CATALOG.filter(
       (h) => h.vendor === "amd" && h.category === "consumer_gpu"
     ),
   },
   {
     label: "Mini-PC IA Unifiés (Strix Halo / DGX Spark)",
+    enLabel: "Unified AI Mini-PCs (Strix Halo / DGX Spark)",
     items: HARDWARE_CATALOG.filter((h) => h.category === "unified_apu"),
   },
   {
     label: "Intel Arc & Stations Pro / Datacenter",
+    enLabel: "Intel Arc & Workstation / Datacenter GPUs",
     items: HARDWARE_CATALOG.filter(
       (h) =>
         (h.vendor === "intel" && h.category === "consumer_gpu") ||
@@ -95,6 +110,7 @@ const hardwareGroups = [
   },
   {
     label: "Sans GPU Dédié (Ultrabook / iGPU / CPU-Only)",
+    enLabel: "No Dedicated GPU (Laptop / iGPU / CPU-Only)",
     items: HARDWARE_CATALOG.filter((h) => h.category === "cpu_only"),
   },
 ];
@@ -131,17 +147,24 @@ const structuredData = {
 
 <BaseLayout
   title="Can I Run This LLM? — Calculateur VRAM, KV-Cache GQA/MLA & Vitesse GPU/Mac"
+  enTitle="Can I Run This LLM? — Local LLM VRAM, GQA/MLA KV-Cache & GPU/Mac Speed Matrix"
   description="Vérifiez instantanément quels LLMs (Llama 3.3, Qwen 3, DeepSeek R1/V3, Gemma 3, Mistral) tournent sur votre GPU ou Mac Apple Silicon avec calcul exact du KV-Cache, plafond Metal macOS et vitesse tokens/s."
   canonicalPath="/"
   structuredData={structuredData}
 >
   <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-6">
     <div class="max-w-3xl space-y-3">
-      <h1 class="text-3xl sm:text-4xl lg:text-[2.6rem] font-bold text-slate-50 leading-tight">
+      <h1
+        data-en="Which Open-Weights LLMs Actually Run on Your GPU or Mac?"
+        class="text-3xl sm:text-4xl lg:text-[2.6rem] font-bold text-slate-50 leading-tight"
+      >
         Quel LLM tourne réellement sur votre GPU ou Mac ?
       </h1>
-      <p class="text-base sm:text-lg text-slate-300 leading-relaxed">
+      <p data-lang-only="fr" class="text-base sm:text-lg text-slate-300 leading-relaxed">
         Calculateur déterministe basé sur les fichiers <code class="text-amber-300 text-sm">config.json</code> Hugging Face : poids GGUF exacts, <strong>KV-Cache dynamique</strong> (GQA, MQA, DeepSeek MLA), bande passante des experts actifs <strong>MoE</strong> et limite d'allocation GPU macOS (~72-75 %).
+      </p>
+      <p data-lang-only="en" class="text-base sm:text-lg text-slate-300 leading-relaxed">
+        Deterministic physics simulator parsed from raw Hugging Face <code class="text-amber-300 text-sm">config.json</code> tensors: exact GGUF weights, <strong>dynamic KV-Cache</strong> (GQA, MQA, DeepSeek MLA), active <strong>MoE</strong> expert bandwidth, and real macOS Metal wired memory ceilings (~72–75%).
       </p>
     </div>
   </section>
@@ -150,6 +173,7 @@ const structuredData = {
   <section
     id="calculator"
     aria-label="Calculateur interactif VRAM et Tokens par seconde"
+    data-en-aria="Interactive VRAM and Tokens per second calculator"
     class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-6"
   >
     <div class="surface-panel p-5 sm:p-6 space-y-6">
@@ -157,6 +181,7 @@ const structuredData = {
         <div class="space-y-1.5">
           <label
             for="calc-hw-select"
+            data-en={`1. Your GPU / Mac (${HARDWARE_CATALOG.length})`}
             class="block text-xs font-semibold uppercase tracking-wider text-slate-300"
           >
             1. Votre GPU / Mac ({HARDWARE_CATALOG.length})
@@ -167,11 +192,12 @@ const structuredData = {
           >
             {
               hardwareGroups.map((group) => (
-                <optgroup label={group.label}>
+                <optgroup label={group.label} data-en-label={group.enLabel}>
                   {group.items.map((hw) => (
                     <option
                       value={hw.slug}
                       selected={hw.slug === defaultHardware.slug}
+                      data-en={`${hw.name} (${hw.bandwidth_gbps} GB/s)`}
                     >
                       {hw.name} ({hw.bandwidth_gbps} Go/s)
                     </option>
@@ -185,6 +211,7 @@ const structuredData = {
         <div class="space-y-1.5">
           <label
             for="calc-model-select"
+            data-en={`2. Inspected Model (${MODELS_CATALOG.length})`}
             class="block text-xs font-semibold uppercase tracking-wider text-slate-300"
           >
             2. Modèle inspecté ({MODELS_CATALOG.length})
@@ -198,6 +225,7 @@ const structuredData = {
                 <option
                   value={m.slug}
                   selected={m.slug === defaultModel.slug}
+                  data-en={`${m.name} (${m.total_parameters_b}B${m.architecture.is_moe ? ` · MoE ${m.active_parameters_b}B active` : ""})`}
                 >
                   {m.name} ({m.total_parameters_b}B{m.architecture.is_moe ? ` · MoE ${m.active_parameters_b}B actifs` : ""})
                 </option>
@@ -209,6 +237,7 @@ const structuredData = {
         <div class="space-y-1.5">
           <label
             for="calc-quant-select"
+            data-en="3. GGUF Quantization"
             class="block text-xs font-semibold uppercase tracking-wider text-slate-300"
           >
             3. Quantization GGUF
@@ -236,6 +265,7 @@ const structuredData = {
         <div class="space-y-1.5">
           <label
             for="calc-kv-select"
+            data-en="4. KV-Cache Precision"
             class="block text-xs font-semibold uppercase tracking-wider text-slate-300"
           >
             4. Précision du KV-Cache
@@ -244,9 +274,15 @@ const structuredData = {
             id="calc-kv-select"
             class="w-full rounded-lg bg-[#0b0e11] border border-slate-700 px-3 py-2.5 text-sm text-slate-100 focus:border-amber-500 focus:outline-none"
           >
-            <option value="fp16" selected>FP16 Standard (16-bit KV)</option>
-            <option value="q8_0">Q8_0 Quantifié (-47 % VRAM KV)</option>
-            <option value="q4_0">Q4_0 Agressif (-72 % VRAM KV)</option>
+            <option value="fp16" selected data-en="Standard FP16 (16-bit KV)">
+              FP16 Standard (16-bit KV)
+            </option>
+            <option value="q8_0" data-en="Quantized Q8_0 (-47% KV VRAM)">
+              Q8_0 Quantifié (-47 % VRAM KV)
+            </option>
+            <option value="q4_0" data-en="Aggressive Q4_0 (-72% KV VRAM)">
+              Q4_0 Agressif (-72 % VRAM KV)
+            </option>
           </select>
         </div>
       </div>
@@ -256,6 +292,7 @@ const structuredData = {
         <div class="flex flex-wrap items-center justify-between gap-2">
           <label
             for="calc-context-range"
+            data-en="Active Context Window (Tokens)"
             class="text-xs font-semibold uppercase tracking-wider text-slate-300"
           >
             Fenêtre de Contexte active (Tokens)
@@ -292,7 +329,12 @@ const structuredData = {
         <div class="lg:col-span-5 rounded-xl bg-[#0c1015] border border-slate-800 p-5 flex flex-col justify-between gap-4">
           <div class="flex items-start justify-between gap-3">
             <div>
-              <p class="text-xs font-mono text-slate-400">Diagnostic Temps Réel</p>
+              <p
+                data-en="Real-Time Telemetry"
+                class="text-xs font-mono text-slate-400"
+              >
+                Diagnostic Temps Réel
+              </p>
               <h2
                 id="live-verdict-title"
                 class="text-lg font-bold text-slate-100 mt-0.5"
@@ -317,7 +359,10 @@ const structuredData = {
 
           <div class="grid grid-cols-2 gap-3">
             <div class="rounded-lg bg-[#121820] border border-slate-800/90 p-3.5">
-              <span class="text-[11px] font-mono text-slate-400 block">
+              <span
+                data-en="Estimated Speed"
+                class="text-[11px] font-mono text-slate-400 block"
+              >
                 Vitesse Estimée
               </span>
               <span
@@ -330,7 +375,10 @@ const structuredData = {
               </span>
             </div>
             <div class="rounded-lg bg-[#121820] border border-slate-800/90 p-3.5">
-              <span class="text-[11px] font-mono text-slate-400 block">
+              <span
+                data-en="GPU Layer Offload"
+                class="text-[11px] font-mono text-slate-400 block"
+              >
                 Offload Couches GPU
               </span>
               <span
@@ -353,6 +401,7 @@ const structuredData = {
             <a
               id="live-pair-link"
               href={getPairHref(defaultModel.slug, defaultHardware.slug)}
+              data-en="GPU Report Permalink ↗"
               class="font-mono text-slate-300 hover:text-amber-300"
             >
               Permalien rapport GPU ↗
@@ -363,17 +412,21 @@ const structuredData = {
         <div class="lg:col-span-7 rounded-xl bg-[#0c1015] border border-slate-800 p-5 flex flex-col justify-between gap-4">
           <div class="flex flex-wrap items-baseline justify-between gap-2">
             <div>
-              <span class="text-xs font-mono text-slate-400">
+              <span
+                data-en="Total Required VRAM vs OS Usable Ceiling"
+                class="text-xs font-mono text-slate-400"
+              >
                 Empreinte VRAM Totale vs Plafond OS Exploitable
               </span>
               <p class="text-xl font-bold font-mono text-slate-100 mt-0.5">
-                <span id="live-req-vram">{initialResult.memory.total_required_gb}</span> Go requis
+                <span id="live-req-vram">{initialResult.memory.total_required_gb}</span>{" "}
+                <span id="live-req-unit" data-en="GB required">Go requis</span>
                 <span class="text-slate-500 text-base"> / </span>
                 <span id="live-usable-vram" class="text-amber-300">
                   {initialResult.memory.usable_vram_default_gb}
                 </span>
-                <span class="text-sm text-slate-400 font-normal">
-                  Go exploitables ({defaultHardware.vram_gb} Go physiques)
+                <span id="live-usable-suffix" class="text-sm text-slate-400 font-normal">
+                  {" "}Go exploitables ({defaultHardware.vram_gb} Go physiques)
                 </span>
               </p>
             </div>
@@ -409,19 +462,25 @@ const structuredData = {
               <div class="flex items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-xs bg-emerald-500 shrink-0"></span>
                 <span class="text-slate-300">
-                  Poids: <strong id="live-weights-gb">{initialResult.memory.weights_gb}</strong> Go
+                  <span data-en="Weights:">Poids:</span>{" "}
+                  <strong id="live-weights-gb">{initialResult.memory.weights_gb}</strong>{" "}
+                  <span data-en="GB">Go</span>
                 </span>
               </div>
               <div class="flex items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-xs bg-amber-400 shrink-0"></span>
                 <span class="text-slate-300">
-                  KV-Cache: <strong id="live-kv-gb">{initialResult.memory.kv_cache_gb}</strong> Go
+                  KV-Cache:{" "}
+                  <strong id="live-kv-gb">{initialResult.memory.kv_cache_gb}</strong>{" "}
+                  <span data-en="GB">Go</span>
                 </span>
               </div>
               <div class="flex items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-xs bg-sky-400 shrink-0"></span>
                 <span class="text-slate-300">
-                  Buffer: <strong id="live-overhead-gb">{initialResult.memory.runtime_overhead_gb}</strong> Go
+                  Buffer:{" "}
+                  <strong id="live-overhead-gb">{initialResult.memory.runtime_overhead_gb}</strong>{" "}
+                  <span data-en="GB">Go</span>
                 </span>
               </div>
             </div>
@@ -455,7 +514,11 @@ const structuredData = {
 
     <!-- Live CLI Commands & Conditional Monetization -->
     <CliCommandPanel commands={initialCommands} idPrefix="live-cli" />
-    <MonetizationCard plan={initialMonetization} idPrefix="live-monetize" />
+    <MonetizationCard
+      plan={initialMonetization}
+      enPlan={initialMonetizationEn}
+      idPrefix="live-monetize"
+    />
   </section>
 
   <!-- Full 60-Model Compatibility Matrix for Selected Hardware -->
@@ -466,12 +529,17 @@ const structuredData = {
     <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
       <div>
         <h2 class="text-2xl font-bold text-slate-100">
-          Matrice complète des {MODELS_CATALOG.length} LLMs sur{" "}
+          <span data-en={`Full ${MODELS_CATALOG.length}-LLM Compatibility Matrix on`}>
+            Matrice complète des {MODELS_CATALOG.length} LLMs sur
+          </span>{" "}
           <span id="matrix-hw-heading" class="text-amber-400">
             {defaultHardware.name}
           </span>
         </h2>
-        <p class="text-sm text-slate-400 mt-1">
+        <p
+          data-en="Recalculated live from your selected quantization, KV-cache precision, and context window above."
+          class="text-sm text-slate-400 mt-1"
+        >
           Recalculée instantanément selon la quantization et la taille de contexte choisies ci-dessus.
         </p>
       </div>
@@ -481,17 +549,22 @@ const structuredData = {
           type="search"
           id="matrix-search-input"
           placeholder="Filtrer (Llama, Qwen3, DeepSeek, MoE...)"
+          data-en-placeholder="Filter (Llama, Qwen3, DeepSeek, MoE...)"
           aria-label="Filtrer les modèles LLM"
+          data-en-aria="Filter LLM models"
           class="rounded-lg bg-[#12171d] border border-slate-700 px-3.5 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-amber-500 focus:outline-none min-w-[230px]"
         />
 
         <select
           id="matrix-family-filter"
           aria-label="Filtrer par famille de modèle"
+          data-en-aria="Filter by model family"
           class="rounded-lg bg-[#12171d] border border-slate-700 px-3 py-2 text-sm text-slate-200 focus:border-amber-500 focus:outline-none"
         >
-          <option value="all">Toutes familles</option>
-          <option value="moe">Architectures MoE uniquement</option>
+          <option value="all" data-en="All families">Toutes familles</option>
+          <option value="moe" data-en="MoE architectures only">
+            Architectures MoE uniquement
+          </option>
           {families.map((fam) => <option value={fam}>{fam}</option>)}
         </select>
 
@@ -504,7 +577,7 @@ const structuredData = {
             id="matrix-only-compatible"
             class="rounded"
           />
-          <span>Compatibles GPU uniquement</span>
+          <span data-en="Fits in GPU only">Compatibles GPU uniquement</span>
         </label>
       </div>
     </div>
@@ -518,18 +591,22 @@ const structuredData = {
       <table
         class="data-matrix"
         style="--col-2: 'Architecture'; --col-3: 'VRAM Totale'; --col-4: 'Vitesse'; --col-5: 'Verdict'; --col-6: 'Analyse';"
+        data-en-style="--col-2: 'Architecture'; --col-3: 'Total VRAM'; --col-4: 'Speed'; --col-5: 'Verdict'; --col-6: 'Report';"
       >
-        <caption id="matrix-table-caption">
+        <caption
+          id="matrix-table-caption"
+          data-en={`Live compatibility across ${MODELS_CATALOG.length} open-weights LLMs — click any row to load its Ollama & llama.cpp commands.`}
+        >
           Compatibilité temps réel des {MODELS_CATALOG.length} modèles open-weights — cliquez sur une ligne pour charger ses commandes Ollama / llama.cpp.
         </caption>
         <thead>
           <tr>
-            <th scope="col">Modèle LLM</th>
+            <th scope="col" data-en="LLM Model">Modèle LLM</th>
             <th scope="col">Params &amp; Attention</th>
-            <th scope="col">VRAM Requise</th>
-            <th scope="col">Vitesse Estimée</th>
-            <th scope="col">Statut</th>
-            <th scope="col">Fiche &amp; Benchmark</th>
+            <th scope="col" data-en="Required VRAM">VRAM Requise</th>
+            <th scope="col" data-en="Estimated Speed">Vitesse Estimée</th>
+            <th scope="col" data-en="Status">Statut</th>
+            <th scope="col" data-en="Specs & Benchmark">Fiche &amp; Benchmark</th>
           </tr>
         </thead>
         <tbody id="matrix-tbody">
@@ -609,10 +686,16 @@ const structuredData = {
     class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-5"
   >
     <div class="space-y-1">
-      <h2 class="text-2xl font-bold text-slate-100">
+      <h2
+        data-en={`Most Popular Model × GPU Benchmarks (${MAX_CROSS_PAGES} Dedicated Reports)`}
+        class="text-2xl font-bold text-slate-100"
+      >
         Benchmarks Modèle × GPU les plus consultés ({MAX_CROSS_PAGES} rapports dédiés)
       </h2>
-      <p class="text-sm text-slate-400">
+      <p
+        data-en="In-depth per-GPU and Apple Silicon Mac reports featuring FP16 through IQ2_XXS quantization tables."
+        class="text-sm text-slate-400"
+      >
         Analyses détaillées par carte graphique et Mac Apple Silicon avec tableaux de quantization FP16 à IQ2_XXS.
       </p>
     </div>
@@ -621,7 +704,8 @@ const structuredData = {
       {
         featuredCrossPages.map(({ model, hardware }) => {
           const evalRes = evaluateCompatibility(model, hardware);
-          const pres = getStatusPresentation(evalRes.status);
+          const pres = getStatusPresentation(evalRes.status, "fr");
+          const presEn = getStatusPresentation(evalRes.status, "en");
           const pairSlug = buildCrossPairSlug(model.slug, hardware.slug);
           return (
             <a
@@ -630,10 +714,14 @@ const structuredData = {
             >
               <div class="space-y-1">
                 <div class="flex items-center justify-between gap-2">
-                  <span class="text-xs font-mono text-slate-400">
+                  <span
+                    data-en={`${hardware.vram_gb} GB · ${hardware.bandwidth_gbps} GB/s`}
+                    class="text-xs font-mono text-slate-400"
+                  >
                     {hardware.vram_gb} Go · {hardware.bandwidth_gbps} Go/s
                   </span>
                   <span
+                    data-en={presEn.shortLabel}
                     class:list={[
                       "px-2 py-0.5 rounded-full text-[11px] font-semibold",
                       pres.badgeClass,
@@ -642,13 +730,23 @@ const structuredData = {
                     {pres.shortLabel}
                   </span>
                 </div>
-                <h3 class="text-sm font-bold text-slate-100 group-hover:text-amber-400 transition-colors">
+                <h3
+                  data-en={`${model.name} on ${hardware.name}`}
+                  class="text-sm font-bold text-slate-100 group-hover:text-amber-400 transition-colors"
+                >
                   {model.name} sur {hardware.name}
                 </h3>
               </div>
               <div class="flex items-center justify-between text-xs font-mono text-slate-300 border-t border-slate-800/80 pt-2.5">
-                <span>Q4_K_M : {evalRes.memory.total_required_gb} Go</span>
-                <span class="text-emerald-400">
+                <span data-en={`Q4_K_M: ${evalRes.memory.total_required_gb} GB`}>
+                  Q4_K_M : {evalRes.memory.total_required_gb} Go
+                </span>
+                <span
+                  {...(evalRes.estimated_tokens_per_sec <= 0
+                    ? { "data-en": "Cloud GPU needed" }
+                    : {})}
+                  class="text-emerald-400"
+                >
                   {evalRes.estimated_tokens_per_sec > 0
                     ? `~${evalRes.estimated_tokens_per_sec} tok/s`
                     : "Cloud requis"}
@@ -666,7 +764,10 @@ const structuredData = {
     id="all-models-directory"
     class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-4"
   >
-    <h2 class="text-xl font-bold text-slate-100">
+    <h2
+      data-en={`Complete Directory of Analyzed Open-Weights LLMs (${MODELS_CATALOG.length})`}
+      class="text-xl font-bold text-slate-100"
+    >
       Index complet des architectures LLM analysées ({MODELS_CATALOG.length})
     </h2>
     <div class="flex flex-wrap gap-2">
@@ -704,6 +805,7 @@ const structuredData = {
       generateRuntimeCommands,
       getStatusPresentation,
     } from "../lib/commands.js";
+    import { formatUnitGb, getActiveLocale } from "../lib/i18n.js";
 
     interface ClientPayload {
       hardware: HardwareSpec[];
@@ -715,13 +817,21 @@ const structuredData = {
     }
 
     const CONTEXT_STEPS = [4096, 8192, 16384, 32768, 65536, 131072] as const;
-    const CONTEXT_LABELS = [
+    const CONTEXT_LABELS_FR = [
       "4 096 tokens (4K)",
       "8 192 tokens (8K)",
       "16 384 tokens (16K)",
       "32 768 tokens (32K)",
       "65 536 tokens (64K)",
       "131 072 tokens (128K)",
+    ] as const;
+    const CONTEXT_LABELS_EN = [
+      "4,096 tokens (4K)",
+      "8,192 tokens (8K)",
+      "16,384 tokens (16K)",
+      "32,768 tokens (32K)",
+      "65,536 tokens (64K)",
+      "131,072 tokens (128K)",
     ] as const;
 
     const payloadEl = document.getElementById("canirun-catalog-json");
@@ -791,6 +901,10 @@ const structuredData = {
           return;
         }
 
+        const locale = getActiveLocale();
+        const isEn = locale === "en";
+        const unitGb = formatUnitGb(locale);
+
         syncSliderProgress(ctxRange);
 
         const hw =
@@ -812,27 +926,34 @@ const structuredData = {
         const contextLength = CONTEXT_STEPS[stepIdx] ?? 8192;
 
         if (ctxOutput) {
-          ctxOutput.textContent = CONTEXT_LABELS[stepIdx] ?? `${contextLength} tokens`;
+          const labels = isEn ? CONTEXT_LABELS_EN : CONTEXT_LABELS_FR;
+          ctxOutput.textContent = labels[stepIdx] ?? `${contextLength} tokens`;
         }
 
         const res = evaluateCompatibility(model, hw, {
           quant,
           context_length: contextLength,
           kv_cache_precision: kvPrecision,
+          locale,
         });
-        const pres = getStatusPresentation(res.status);
+        const pres = getStatusPresentation(res.status, locale);
         const cmds = generateRuntimeCommands(model, res);
         const monetization = buildMonetizationPlan(
           model,
           hw,
           res,
           payload.hardware,
-          payload.partners
+          payload.partners,
+          locale
         );
 
         // Update Top Verdict Inspector
         const titleEl = document.getElementById("live-verdict-title");
-        if (titleEl) titleEl.textContent = `${model.name} sur ${hw.name}`;
+        if (titleEl) {
+          titleEl.textContent = isEn
+            ? `${model.name} on ${hw.name}`
+            : `${model.name} sur ${hw.name}`;
+        }
 
         const badgeEl = document.getElementById("live-status-badge");
         const dotEl = document.getElementById("live-status-dot");
@@ -863,7 +984,9 @@ const structuredData = {
         ) as HTMLAnchorElement | null;
         if (modelLink) {
           modelLink.href = `/models/${model.slug}`;
-          modelLink.textContent = `Fiche complète ${model.name} →`;
+          modelLink.textContent = isEn
+            ? `Full ${model.name} Specs →`
+            : `Fiche complète ${model.name} →`;
         }
 
         const pairSlug = buildCrossPairSlug(model.slug, hw.slug);
@@ -879,6 +1002,7 @@ const structuredData = {
         // Memory breakdown bars & values
         const reqVramEl = document.getElementById("live-req-vram");
         const usableVramEl = document.getElementById("live-usable-vram");
+        const usableSuffixEl = document.getElementById("live-usable-suffix");
         const utilPctEl = document.getElementById("live-util-pct");
         const weightsEl = document.getElementById("live-weights-gb");
         const kvEl = document.getElementById("live-kv-gb");
@@ -892,10 +1016,11 @@ const structuredData = {
         if (reqVramEl) reqVramEl.textContent = String(res.memory.total_required_gb);
         if (usableVramEl) {
           usableVramEl.textContent = `${effectiveCeiling}`;
-          const parentSpan = usableVramEl.nextElementSibling;
-          if (parentSpan) {
-            parentSpan.textContent = ` Go exploitables (${hw.vram_gb} Go physiques)`;
-          }
+        }
+        if (usableSuffixEl) {
+          usableSuffixEl.textContent = isEn
+            ? ` GB usable (${hw.vram_gb} GB physical)`
+            : ` Go exploitables (${hw.vram_gb} Go physiques)`;
         }
         if (utilPctEl) {
           utilPctEl.textContent = `${res.memory.vram_utilization_pct}% VRAM`;
@@ -926,12 +1051,10 @@ const structuredData = {
 
         const notesList = document.getElementById("live-notes-list");
         if (notesList) {
-          const items =
-            res.notes.length > 0
-              ? res.notes
-              : [
-                  `Architecture ${model.architecture.attention_type.toUpperCase()} (${model.architecture.num_hidden_layers} couches, ${model.architecture.num_key_value_heads} têtes KV × ${model.architecture.head_dim} dim) — 100 % logé en VRAM sans offload système.`,
-                ];
+          const defaultNote = isEn
+            ? `${model.architecture.attention_type.toUpperCase()} architecture (${model.architecture.num_hidden_layers} layers, ${model.architecture.num_key_value_heads} KV heads × ${model.architecture.head_dim} dim) — fits 100% in VRAM with zero host RAM offload.`
+            : `Architecture ${model.architecture.attention_type.toUpperCase()} (${model.architecture.num_hidden_layers} couches, ${model.architecture.num_key_value_heads} têtes KV × ${model.architecture.head_dim} dim) — 100 % logé en VRAM sans offload système.`;
+          const items = res.notes.length > 0 ? res.notes : [defaultNote];
           notesList.replaceChildren();
           for (const note of items) {
             const li = document.createElement("li");
@@ -989,8 +1112,12 @@ const structuredData = {
         }
         if (monBadge) {
           monBadge.textContent = isRescue
-            ? "Solution Anti-Swap VRAM"
-            : "Optimisation Setup Local";
+            ? isEn
+              ? "Anti-VRAM Swap Rescue"
+              : "Solution Anti-Swap VRAM"
+            : isEn
+              ? "Local Setup Optimization"
+              : "Optimisation Setup Local";
           monBadge.className = `inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-mono font-semibold uppercase tracking-wide ${
             isRescue
               ? "bg-amber-500/20 text-amber-300 border border-amber-500/40"
@@ -1000,7 +1127,9 @@ const structuredData = {
         if (monHead) monHead.textContent = monetization.headline;
         if (monDiag) monDiag.textContent = monetization.diagnosis;
         if (monCloudTitle) {
-          monCloudTitle.textContent = `${monetization.cloudGpu.name} (${monetization.cloudGpu.vramGb} Go VRAM dédiée)`;
+          monCloudTitle.textContent = isEn
+            ? `${monetization.cloudGpu.name} (${monetization.cloudGpu.vramGb} GB dedicated VRAM)`
+            : `${monetization.cloudGpu.name} (${monetization.cloudGpu.vramGb} Go VRAM dédiée)`;
         }
         if (monRunpodCta) {
           monRunpodCta.href = monetization.runpodUrl;
@@ -1034,8 +1163,9 @@ const structuredData = {
               quant,
               context_length: contextLength,
               kv_cache_precision: kvPrecision,
+              locale,
             });
-            const rowPres = getStatusPresentation(rowRes.status);
+            const rowPres = getStatusPresentation(rowRes.status, locale);
 
             row.dataset["selected"] =
               rowSlug === model.slug ? "true" : "false";
@@ -1058,10 +1188,12 @@ const structuredData = {
             const vramCell = row.querySelector(".cell-vram");
             if (vramCell) {
               const strongEl = document.createElement("strong");
-              strongEl.textContent = `${rowRes.memory.total_required_gb} Go`;
+              strongEl.textContent = `${rowRes.memory.total_required_gb} ${unitGb}`;
               const subEl = document.createElement("span");
               subEl.className = "text-slate-400 block text-[11px]";
-              subEl.textContent = `${rowRes.memory.weights_gb}G poids + ${rowRes.memory.kv_cache_gb}G KV`;
+              subEl.textContent = isEn
+                ? `${rowRes.memory.weights_gb}G weights + ${rowRes.memory.kv_cache_gb}G KV`
+                : `${rowRes.memory.weights_gb}G poids + ${rowRes.memory.kv_cache_gb}G KV`;
               vramCell.replaceChildren(strongEl, subEl);
             }
 
@@ -1090,8 +1222,12 @@ const structuredData = {
                 ? `/run/${rowPair}`
                 : `/#model=${encodeURIComponent(rowModel.slug)}&hw=${encodeURIComponent(hw.slug)}`;
               actionLink.textContent = isIndexed
-                ? "Rapport GPU →"
-                : "Simuler ↑";
+                ? isEn
+                  ? "GPU Report →"
+                  : "Rapport GPU →"
+                : isEn
+                  ? "Simulate ↑"
+                  : "Simuler ↑";
             }
           });
         }
@@ -1108,6 +1244,8 @@ const structuredData = {
       searchInput?.addEventListener("input", renderAll);
       familySelect?.addEventListener("change", renderAll);
       onlyCompatCheckbox?.addEventListener("change", renderAll);
+
+      window.addEventListener("canirun:langchange", renderAll);
 
       window.addEventListener("hashchange", () => {
         applyHashParams();

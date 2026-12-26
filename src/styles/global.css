@@ -346,3 +346,19 @@ h3 {
 .copy-button[data-failed] + .copy-tip {
   opacity: 1;
 }
+
+/* Zero-Flicker Bilingual FR/EN Visibility & Toggle Pill */
+html[data-lang="en"] [data-lang-only="fr"] {
+  display: none !important;
+}
+
+html:not([data-lang="en"]) [data-lang-only="en"] {
+  display: none !important;
+}
+
+.lang-toggle-btn[data-active="true"] {
+  background-color: var(--brand-accent);
+  color: #0b0e11;
+  font-weight: 700;
+}
+
