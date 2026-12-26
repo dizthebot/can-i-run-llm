@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export type HardwareVendor = "nvidia" | "amd" | "apple" | "intel";
+export type HardwareVendor = "nvidia" | "amd" | "apple" | "intel" | "mobile";
 export type MemoryArchitecture = "dedicated" | "unified";
 export type QuantizationCode =
   | "FP16"
@@ -149,8 +149,12 @@ export function computeUsableMemory(
     )
   );
 
+  if (hw.category === "mobile_device") {
+    return { defaultUsableGb, tunedUsableGb: defaultUsableGb };
+  }
+
   if (
-    hw.vendor === "apple" &&
+    hw.category === "apple_silicon" &&
     typeof liveMacWiredLimitGb === "number" &&
     liveMacWiredLimitGb > defaultUsableGb &&
     liveMacWiredLimitGb < hw.vram_gb
@@ -158,7 +162,7 @@ export function computeUsableMemory(
     defaultUsableGb = round2(liveMacWiredLimitGb);
   }
 
-  if (hw.vendor === "apple") {
+  if (hw.category === "apple_silicon") {
     const maxSafeRatio =
       hw.vram_gb >= 64 ? 0.88 : hw.vram_gb >= 36 ? 0.85 : 0.8;
     const minReserve = Math.max(3.8, hw.os_overhead_gb - 1.0);

@@ -22,6 +22,7 @@ import {
   buildMonetizationPlan,
   generateRuntimeCommands,
   getStatusPresentation,
+  tokToWordsPerSec,
 } from "../lib/commands.js";
 import { safeJsonForHtmlScript } from "../lib/security.js";
 
@@ -37,6 +38,9 @@ const initialResult = evaluateCompatibility(defaultModel, defaultHardware, {
   kv_cache_precision: "fp16",
   locale: "fr",
 });
+const initialWordsPerSec = tokToWordsPerSec(
+  initialResult.estimated_tokens_per_sec
+);
 
 const initialCommands = generateRuntimeCommands(defaultModel, initialResult);
 const initialMonetization = buildMonetizationPlan(
@@ -76,42 +80,47 @@ const initialMatrixRows = MODELS_CATALOG.map((model) => {
 
 const hardwareGroups = [
   {
-    label: "NVIDIA GeForce (RTX 50 / 40 / 30)",
-    enLabel: "NVIDIA GeForce (RTX 50 / 40 / 30)",
+    label: "📱 Smartphones & Tablettes (iPhone, iPad & Android)",
+    enLabel: "📱 Smartphones & Tablets (iPhone, iPad & Android)",
+    items: HARDWARE_CATALOG.filter((h) => h.category === "mobile_device"),
+  },
+  {
+    label: "💻 PC sans carte graphique dédiée (PC Portable / Bureau)",
+    enLabel: "💻 Laptops & Desktops without Dedicated GPU",
+    items: HARDWARE_CATALOG.filter((h) => h.category === "cpu_only"),
+  },
+  {
+    label: "🍎 Mac Apple Silicon (M4 / M3 / M2)",
+    enLabel: "🍎 Apple Silicon Macs (M4 / M3 / M2)",
+    items: HARDWARE_CATALOG.filter((h) => h.category === "apple_silicon"),
+  },
+  {
+    label: "🎮 Cartes NVIDIA GeForce (RTX 50 / 40 / 30)",
+    enLabel: "🎮 NVIDIA GeForce GPUs (RTX 50 / 40 / 30)",
     items: HARDWARE_CATALOG.filter(
       (h) => h.vendor === "nvidia" && h.category === "consumer_gpu"
     ),
   },
   {
-    label: "Apple Silicon (Mémoire Unifiée M4 / M3 / M2)",
-    enLabel: "Apple Silicon (Unified Memory M4 / M3 / M2)",
-    items: HARDWARE_CATALOG.filter((h) => h.category === "apple_silicon"),
-  },
-  {
-    label: "AMD Radeon RX",
-    enLabel: "AMD Radeon RX",
+    label: "🔴 Cartes AMD Radeon RX",
+    enLabel: "🔴 AMD Radeon RX GPUs",
     items: HARDWARE_CATALOG.filter(
       (h) => h.vendor === "amd" && h.category === "consumer_gpu"
     ),
   },
   {
-    label: "Mini-PC IA Unifiés (Strix Halo / DGX Spark)",
-    enLabel: "Unified AI Mini-PCs (Strix Halo / DGX Spark)",
+    label: "⚡ Mini-PC IA Unifiés (AMD Strix Halo / DGX Spark)",
+    enLabel: "⚡ Unified AI Mini-PCs (AMD Strix Halo / DGX Spark)",
     items: HARDWARE_CATALOG.filter((h) => h.category === "unified_apu"),
   },
   {
-    label: "Intel Arc & Stations Pro / Datacenter",
-    enLabel: "Intel Arc & Workstation / Datacenter GPUs",
+    label: "🏢 Intel Arc & Stations Pro / Serveurs",
+    enLabel: "🏢 Intel Arc & Workstation / Server GPUs",
     items: HARDWARE_CATALOG.filter(
       (h) =>
         (h.vendor === "intel" && h.category === "consumer_gpu") ||
         h.category === "workstation_gpu"
     ),
-  },
-  {
-    label: "Sans GPU Dédié (Ultrabook / iGPU / CPU-Only)",
-    enLabel: "No Dedicated GPU (Laptop / iGPU / CPU-Only)",
-    items: HARDWARE_CATALOG.filter((h) => h.category === "cpu_only"),
   },
 ];
 
@@ -156,29 +165,29 @@ const structuredData = {
     <div class="max-w-3xl space-y-3">
       <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
         <span
-          data-en="60 Hugging Face LLMs · 63 GPUs, Macs & Laptops"
+          data-en="100% Free & No Sign-Up · PC, Mac & Smartphone"
           class="px-2.5 py-1 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/35 font-semibold"
         >
-          60 modèles IA à jour · 63 GPU, Mac &amp; PC Portables
+          100 % Gratuit &amp; Sans inscription · PC, Mac &amp; Smartphone
         </span>
         <span
-          data-en="Exact GGUF + KV-Cache + macOS Metal Physics"
+          data-en="60 Local ChatGPT-like AIs Tested Live"
           class="px-2.5 py-1 rounded-md bg-slate-800/80 text-slate-300 border border-slate-700/80"
         >
-          Calcul réel VRAM · KV-Cache · Plafond Metal macOS
+          60 IA gratuites testées en temps réel
         </span>
       </div>
       <h1
-        data-en="Which Local AI Models Run Smoothly on Your PC or Mac?"
+        data-en="Which Free AI Models Can Run on Your Device?"
         class="text-3xl sm:text-4xl lg:text-[2.55rem] font-bold text-slate-50 leading-tight"
       >
-        Quel modèle IA tourne réellement sur votre PC ou Mac ?
+        Quelle IA gratuite peut tourner sur votre appareil ?
       </h1>
       <p data-lang-only="fr" class="text-base sm:text-lg text-slate-300 leading-relaxed">
-        Détectez votre ordinateur en <strong>1 clic</strong> (ou choisissez-le ci-dessous) : voyez immédiatement quels modèles type ChatGPT local (<strong>Llama, Qwen, DeepSeek, Mistral, Gemma</strong>) fonctionnent chez vous, à quelle vitesse, et copiez la commande prête à lancer.
+        Cliquez sur <strong>« Détecter mon appareil »</strong> : découvrez en 2 secondes quelles intelligences artificielles gratuites et privées (type ChatGPT hors-ligne : <strong>Llama, Qwen, DeepSeek, Mistral, Gemma</strong>) fonctionnent sur votre <strong>PC, Mac ou téléphone</strong>.
       </p>
       <p data-lang-only="en" class="text-base sm:text-lg text-slate-300 leading-relaxed">
-        Auto-detect your computer in <strong>1 click</strong> (or pick it below): instantly see which local AI models (<strong>Llama, Qwen, DeepSeek, Mistral, Gemma</strong>) run smoothly on your machine, how fast they write, and copy the ready-to-run command.
+        Tap <strong>"Auto-detect my device"</strong>: see in 2 seconds which free, private AI assistants (offline ChatGPT alternatives: <strong>Llama, Qwen, DeepSeek, Mistral, Gemma</strong>) run smoothly on your <strong>PC, Mac, or phone</strong>.
       </p>
     </div>
   </section>
@@ -186,8 +195,8 @@ const structuredData = {
   <!-- Real-Time Interactive Calculator -->
   <section
     id="calculator"
-    aria-label="Calculateur interactif VRAM et Tokens par seconde"
-    data-en-aria="Interactive VRAM and Tokens per second calculator"
+    aria-label="Testeur de compatibilité IA"
+    data-en-aria="AI Compatibility Tester"
     class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 space-y-6"
   >
     <div class="surface-panel p-5 sm:p-6 space-y-5">
@@ -195,16 +204,16 @@ const structuredData = {
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-800/90">
         <div class="space-y-0.5">
           <p
-            data-en="Quick Diagnostic in 3 Simple Steps"
+            data-en="Instant Test in 3 Simple Steps"
             class="text-sm font-bold text-slate-100"
           >
-            Diagnostic rapide en 3 étapes simples
+            Test instantané en 3 étapes simples
           </p>
           <p
-            data-en="1. Pick or auto-detect your machine · 2. Choose an AI model · 3. Pick your usage"
+            data-en="1. Detect or pick your device · 2. Pick an AI · 3. Choose how you use it"
             class="text-xs text-slate-400"
           >
-            1. Détectez ou choisissez votre machine · 2. Choisissez un modèle IA · 3. Sélectionnez votre usage
+            1. Détectez ou choisissez votre appareil · 2. Choisissez une IA · 3. Choisissez votre usage
           </p>
         </div>
 
@@ -214,13 +223,13 @@ const structuredData = {
           class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm shadow-lg shadow-emerald-500/15 transition-colors cursor-pointer shrink-0"
         >
           <span aria-hidden="true">⚡</span>
-          <span id="auto-detect-hw-label" data-en="Auto-detect my PC / Mac">
-            Détecter ma config automatiquement
+          <span id="auto-detect-hw-label" data-en="Auto-detect my device (PC, Mac, Phone)">
+            Détecter mon appareil (PC, Mac, Mobile)
           </span>
         </button>
       </div>
 
-      <!-- Browser Auto-Detection Feedback & 1-Click RAM/VRAM Variant Selector -->
+      <!-- Browser Auto-Detection Feedback & 1-Click RAM/VRAM + Mobile->Home PC Switcher -->
       <div
         id="detect-result-box"
         hidden
@@ -231,54 +240,87 @@ const structuredData = {
           <div class="space-y-1">
             <p class="text-xs sm:text-sm font-bold text-emerald-300 flex items-center gap-2">
               <span aria-hidden="true">✓</span>
-              <span id="detect-result-title">Matériel détecté</span>
+              <span id="detect-result-title">Appareil détecté</span>
             </p>
             <p id="detect-result-desc" class="text-xs text-slate-300 leading-relaxed"></p>
           </div>
           <span
-            data-en="100% local in-browser check"
+            data-en="100% private check (nothing sent online)"
             class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-900/80 text-emerald-300 border border-emerald-500/30"
           >
-            100 % local (zéro envoi serveur)
+            Analyse 100 % privée dans votre navigateur
           </span>
         </div>
 
         <div id="detect-variants-wrap" hidden class="space-y-1.5 pt-1">
           <span
             id="detect-variants-caption"
-            data-en="Confirm your exact memory size in 1 click:"
-            class="block text-[11px] font-mono uppercase tracking-wider text-amber-300 font-semibold"
+            data-en="Tap your exact memory size to refine:"
+            class="block text-[11px] uppercase tracking-wider text-amber-300 font-semibold"
           >
-            Confirmez votre taille mémoire exacte en 1 clic :
+            Cliquez sur la mémoire exacte de votre appareil pour affiner :
           </span>
           <div id="detect-variants-row" class="flex flex-wrap gap-2"></div>
         </div>
 
-        <p class="text-[11px] font-mono text-slate-400 pt-1 border-t border-emerald-500/20">
-          <span data-en="Want 100% native OS VRAM & RAM detection in terminal? Run:">
-            Pour une détection OS 100 % native (VRAM &amp; RAM exactes) dans un terminal :
-          </span>{" "}
-          <code class="text-amber-300">npx can-i-run-this-llm</code>
-        </p>
+        <!-- Mobile Visitor Escape Hatch: Test Home PC or Mac from Smartphone -->
+        <div
+          id="detect-home-pc-bar"
+          hidden
+          class="rounded-lg bg-slate-900/85 border border-amber-500/35 p-3 space-y-2"
+        >
+          <span
+            data-en="🏠 Browsing on your phone to check your home computer instead? Tap it here:"
+            class="block text-xs font-semibold text-amber-300"
+          >
+            🏠 Vous naviguez sur mobile mais voulez tester votre ordinateur à la maison ? Choisissez-le ici :
+          </span>
+          <div class="flex flex-wrap gap-2">
+            <button
+              type="button"
+              data-quick-hw="laptop-cpu-16gb"
+              data-en="💻 My Home Laptop (No GPU)"
+              class="quick-hw-chip px-2.5 py-1.5 rounded-md text-xs bg-[#131920] hover:bg-slate-800 text-slate-200 border border-slate-700 cursor-pointer"
+            >
+              💻 Mon PC Portable
+            </button>
+            <button
+              type="button"
+              data-quick-hw="rtx-3060-12gb"
+              data-en="🎮 My Gaming PC (RTX)"
+              class="quick-hw-chip px-2.5 py-1.5 rounded-md text-xs bg-[#131920] hover:bg-slate-800 text-slate-200 border border-slate-700 cursor-pointer"
+            >
+              🎮 Mon PC Gamer RTX
+            </button>
+            <button
+              type="button"
+              data-quick-hw="mac-mini-m4-16gb"
+              data-en="🍎 My Mac (M1/M2/M3/M4)"
+              class="quick-hw-chip px-2.5 py-1.5 rounded-md text-xs bg-[#131920] hover:bg-slate-800 text-slate-200 border border-slate-700 cursor-pointer"
+            >
+              🍎 Mon Mac Apple
+            </button>
+          </div>
+        </div>
       </div>
 
       <!-- Step 1 & Step 2 Primary Grid (Clean, Spacious, Beginner-Friendly) -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <!-- Step 1: Machine -->
+        <!-- Step 1: Device -->
         <div class="rounded-xl bg-[#0d1217] border border-slate-800 p-4 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <label
               for="calc-hw-select"
-              data-en={`1. Your Machine (${HARDWARE_CATALOG.length} GPUs, Macs & PCs)`}
+              data-en={`1. Your Device (${HARDWARE_CATALOG.length} PCs, Macs & Phones)`}
               class="text-xs font-bold uppercase tracking-wider text-amber-300"
             >
-              1. Votre Machine ({HARDWARE_CATALOG.length} GPU, Mac &amp; PC)
+              1. Votre appareil ({HARDWARE_CATALOG.length} PC, Mac &amp; Mobiles)
             </label>
             <span
               id="hw-usable-pill"
               class="text-[11px] font-mono text-slate-400"
             >
-              {initialResult.memory.usable_vram_default_gb} Go nets · {defaultHardware.bandwidth_gbps} Go/s
+              Mémoire dispo : {initialResult.memory.usable_vram_default_gb} Go
             </span>
           </div>
 
@@ -293,9 +335,9 @@ const structuredData = {
                     <option
                       value={hw.slug}
                       selected={hw.slug === defaultHardware.slug}
-                      data-en={`${hw.name} (${hw.bandwidth_gbps} GB/s)`}
+                      data-en={hw.name.replace(/Go/g, "GB")}
                     >
-                      {hw.name} ({hw.bandwidth_gbps} Go/s)
+                      {hw.name}
                     </option>
                   ))}
                 </optgroup>
@@ -306,62 +348,63 @@ const structuredData = {
           <!-- Quick Popular Hardware Chips -->
           <div class="space-y-1.5">
             <span
-              data-en="Popular shortcuts:"
+              data-en="Quick device presets:"
               class="block text-[11px] text-slate-400"
             >
-              Raccourcis rapides :
+              Exemples d'appareils courants :
             </span>
             <div class="flex flex-wrap gap-1.5">
               <button
                 type="button"
+                data-quick-hw="android-phone-8gb"
+                data-en="📱 Android Phone"
+                class="quick-hw-chip px-2.5 py-1 rounded-md text-xs bg-[#131920] hover:bg-slate-800 text-slate-300 border border-slate-700/80 transition-colors cursor-pointer"
+              >
+                📱 Smartphone Android
+              </button>
+              <button
+                type="button"
+                data-quick-hw="iphone-8gb"
+                data-en="📱 iPhone"
+                class="quick-hw-chip px-2.5 py-1 rounded-md text-xs bg-[#131920] hover:bg-slate-800 text-slate-300 border border-slate-700/80 transition-colors cursor-pointer"
+              >
+                📱 iPhone
+              </button>
+              <button
+                type="button"
                 data-quick-hw="laptop-cpu-8gb"
-                data-en="💻 Laptop (No GPU · 8GB)"
+                data-en="💻 Office Laptop (8GB)"
                 class="quick-hw-chip px-2.5 py-1 rounded-md text-xs bg-[#131920] hover:bg-slate-800 text-slate-300 border border-slate-700/80 transition-colors cursor-pointer"
               >
                 💻 PC Portable (8 Go)
               </button>
               <button
                 type="button"
-                data-quick-hw="laptop-cpu-16gb"
-                data-en="💻 Laptop (No GPU · 16GB)"
-                class="quick-hw-chip px-2.5 py-1 rounded-md text-xs bg-[#131920] hover:bg-slate-800 text-slate-300 border border-slate-700/80 transition-colors cursor-pointer"
-              >
-                💻 PC Portable (16 Go)
-              </button>
-              <button
-                type="button"
                 data-quick-hw="rtx-3060-12gb"
                 class="quick-hw-chip px-2.5 py-1 rounded-md text-xs bg-[#131920] hover:bg-slate-800 text-slate-300 border border-slate-700/80 transition-colors cursor-pointer"
               >
-                🎮 RTX 3060 (12G)
+                🎮 PC Gamer RTX 3060
               </button>
               <button
                 type="button"
                 data-quick-hw="rtx-3090-24gb"
                 class="quick-hw-chip px-2.5 py-1 rounded-md text-xs bg-[#131920] hover:bg-slate-800 text-slate-300 border border-slate-700/80 transition-colors cursor-pointer"
               >
-                🔥 RTX 3090 (24G)
-              </button>
-              <button
-                type="button"
-                data-quick-hw="rtx-4090-24gb"
-                class="quick-hw-chip px-2.5 py-1 rounded-md text-xs bg-[#131920] hover:bg-slate-800 text-slate-300 border border-slate-700/80 transition-colors cursor-pointer"
-              >
-                🚀 RTX 4090 (24G)
+                🔥 RTX 3090 / 4090
               </button>
               <button
                 type="button"
                 data-quick-hw="mac-mini-m4-16gb"
                 class="quick-hw-chip px-2.5 py-1 rounded-md text-xs bg-[#131920] hover:bg-slate-800 text-slate-300 border border-slate-700/80 transition-colors cursor-pointer"
               >
-                🍎 Mac M4 (16G)
+                🍎 Mac M4 (16 Go)
               </button>
               <button
                 type="button"
                 data-quick-hw="mac-mini-m4-pro-48gb"
                 class="quick-hw-chip px-2.5 py-1 rounded-md text-xs bg-[#131920] hover:bg-slate-800 text-slate-300 border border-slate-700/80 transition-colors cursor-pointer"
               >
-                🍎 Mac M4 Pro (48G)
+                🍎 Mac M4 Pro (48 Go)
               </button>
             </div>
           </div>
@@ -373,16 +416,16 @@ const structuredData = {
             <div class="flex items-center justify-between gap-2">
               <label
                 for="calc-model-select"
-                data-en={`2. AI Model to Test (${MODELS_CATALOG.length} LLMs)`}
+                data-en={`2. AI Assistant to Test (${MODELS_CATALOG.length} AIs)`}
                 class="text-xs font-bold uppercase tracking-wider text-amber-300"
               >
-                2. Modèle IA à tester ({MODELS_CATALOG.length} LLMs)
+                2. L'IA que vous voulez essayer ({MODELS_CATALOG.length} IA)
               </label>
               <span
                 id="compat-count-pill"
                 class="text-[11px] font-mono text-emerald-400 font-semibold"
               >
-                Compatibilité temps réel
+                Compatibilité directe
               </span>
             </div>
 
@@ -395,59 +438,59 @@ const structuredData = {
                   <option
                     value={m.slug}
                     selected={m.slug === defaultModel.slug}
-                    data-en={`${m.name} (${m.total_parameters_b}B${m.architecture.is_moe ? ` · MoE ${m.active_parameters_b}B active` : ""})`}
+                    data-en={`${m.name} (${m.total_parameters_b}B)`}
                   >
-                    {m.name} ({m.total_parameters_b}B{m.architecture.is_moe ? ` · MoE ${m.active_parameters_b}B actifs` : ""})
+                    {m.name} ({m.total_parameters_b}B)
                   </option>
                 ))
               }
             </select>
           </div>
 
-          <!-- Smart Best Model Recommendation for Current Hardware -->
+          <!-- Smart Best Model Recommendation for Current Device -->
           <div
             id="best-fit-banner"
             class="rounded-lg bg-[#121922] border border-slate-700/80 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs"
           >
             <div class="space-y-0.5 min-w-0">
               <span
-                data-en="Recommended sweet-spot model for this machine:"
+                data-en="Best AI recommended for your device:"
                 class="text-[11px] text-slate-400 block"
               >
-                Meilleur modèle conseillé pour cette machine :
+                Meilleure IA conseillée pour votre appareil :
               </span>
               <strong id="best-fit-model-name" class="text-emerald-300 font-semibold truncate block">
-                {defaultModel.name} (~{initialResult.estimated_tokens_per_sec} tok/s)
+                {defaultModel.name} (~{initialWordsPerSec} mots/sec)
               </strong>
             </div>
             <button
               type="button"
               id="pick-best-model-btn"
               data-best-slug={defaultModel.slug}
-              data-en="✨ Load recommended"
+              data-en="✨ Pick this AI"
               class="px-2.5 py-1.5 rounded-md bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 font-semibold transition-colors cursor-pointer shrink-0"
             >
-              ✨ Choisir ce modèle
+              ✨ Choisir cette IA
             </button>
           </div>
         </div>
       </div>
 
-      <!-- Step 3: Simple Usage Presets + Progressive <details> Expert Controls -->
+      <!-- Step 3: Zero-Jargon Usage Presets + Progressive <details> Expert Controls -->
       <div class="rounded-xl bg-[#0d1217] border border-slate-800 p-4 space-y-3">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div class="space-y-0.5">
             <span
-              data-en="3. Your Usage Profile"
+              data-en="3. What do you want to do with it?"
               class="text-xs font-bold uppercase tracking-wider text-amber-300 block"
             >
-              3. Votre profil d'utilisation
+              3. Que voulez-vous faire avec ?
             </span>
             <span
-              data-en="Automatically adjusts compression (GGUF) and memory window (Context)."
+              data-en="Automatically picks the right quality and conversation memory."
               class="text-xs text-slate-400 block"
             >
-              Ajuste automatiquement la compression et la mémoire de conversation.
+              Ajuste automatiquement la qualité et la mémoire de conversation.
             </span>
           </div>
 
@@ -467,13 +510,13 @@ const structuredData = {
                 data-en="💬 Daily Chat (Recommended)"
                 class="block text-xs font-bold"
               >
-                💬 Chat &amp; Quotidien (Conseillé)
+                💬 Discussion &amp; Quotidien (Conseillé)
               </span>
               <span
-                data-en="Balanced Q4_K_M · 8K context"
-                class="block text-[11px] font-mono text-slate-400"
+                data-en="Fast & light on memory"
+                class="block text-[11px] text-slate-400"
               >
-                Équilibré Q4_K_M · Contexte 8K
+                Rapide et léger en mémoire
               </span>
             </button>
 
@@ -484,16 +527,16 @@ const structuredData = {
               class="usage-preset-btn px-3 py-2 rounded-lg border text-left transition-colors cursor-pointer bg-[#121820] border-slate-700/80 text-slate-200 hover:border-slate-600"
             >
               <span
-                data-en="💻 Coding & Long Docs"
+                data-en="📄 Long PDFs & Coding"
                 class="block text-xs font-bold"
               >
-                💻 Code &amp; Longs Fichiers
+                📄 Longs documents &amp; Code
               </span>
               <span
-                data-en="Large 32K context · Q8_0 KV"
-                class="block text-[11px] font-mono text-slate-400"
+                data-en="Reads ~50 pages at once"
+                class="block text-[11px] text-slate-400"
               >
-                Grand contexte 32K · KV Q8_0
+                Lit ~50 pages d'un coup
               </span>
             </button>
 
@@ -504,16 +547,16 @@ const structuredData = {
               class="usage-preset-btn px-3 py-2 rounded-lg border text-left transition-colors cursor-pointer bg-[#121820] border-slate-700/80 text-slate-200 hover:border-slate-600"
             >
               <span
-                data-en="🧠 Maximum Precision"
+                data-en="🧠 Maximum Intelligence"
                 class="block text-xs font-bold"
               >
-                🧠 Qualité Maximale
+                🧠 Réponses ultra-précises
               </span>
               <span
-                data-en="Near-lossless Q6_K · 16K context"
-                class="block text-[11px] font-mono text-slate-400"
+                data-en="Finer quality (uses more memory)"
+                class="block text-[11px] text-slate-400"
               >
-                Haute fidélité Q6_K · Contexte 16K
+                Qualité supérieure (plus gourmand)
               </span>
             </button>
           </div>
@@ -524,9 +567,9 @@ const structuredData = {
           id="expert-settings-details"
           class="pt-2 border-t border-slate-800/80 group"
         >
-          <summary class="flex flex-wrap items-center justify-between gap-2 cursor-pointer select-none text-xs font-mono text-slate-300 hover:text-amber-300 py-1">
-            <span data-en="⚙️ Advanced Expert Settings (GGUF Quantization, KV-Cache & 4K→128K Context)">
-              ⚙️ Réglages experts (Quantization GGUF, KV-Cache &amp; Contexte 4K→128K)
+          <summary class="flex flex-wrap items-center justify-between gap-2 cursor-pointer select-none text-xs font-mono text-slate-400 hover:text-amber-300 py-1">
+            <span data-en="⚙️ Expert Mode (GGUF Quantization, KV-Cache & Token Window)">
+              ⚙️ Mode expert (Réglages techniques : GGUF, KV-Cache &amp; Tokens)
             </span>
             <span
               id="expert-summary-badge"
@@ -544,7 +587,7 @@ const structuredData = {
                   data-en="GGUF Quantization (Weight Compression)"
                   class="block text-xs font-semibold uppercase tracking-wider text-slate-300"
                 >
-                  Quantization GGUF (Compression des poids)
+                  Quantization GGUF (Compression du modèle)
                 </label>
                 <select
                   id="calc-quant-select"
@@ -572,7 +615,7 @@ const structuredData = {
                   data-en="KV-Cache Memory Precision"
                   class="block text-xs font-semibold uppercase tracking-wider text-slate-300"
                 >
-                  Précision mémoire du KV-Cache
+                  Compression de la mémoire de discussion (KV-Cache)
                 </label>
                 <select
                   id="calc-kv-select"
@@ -581,11 +624,11 @@ const structuredData = {
                   <option value="fp16" selected data-en="Standard FP16 (16-bit KV)">
                     FP16 Standard (16-bit KV)
                   </option>
-                  <option value="q8_0" data-en="Quantized Q8_0 (-47% KV VRAM)">
-                    Q8_0 Quantifié (-47 % VRAM KV)
+                  <option value="q8_0" data-en="Quantized Q8_0 (-47% KV memory)">
+                    Q8_0 Compressé (-47 % mémoire KV)
                   </option>
-                  <option value="q4_0" data-en="Aggressive Q4_0 (-72% KV VRAM)">
-                    Q4_0 Agressif (-72 % VRAM KV)
+                  <option value="q4_0" data-en="Aggressive Q4_0 (-72% KV memory)">
+                    Q4_0 Agressif (-72 % mémoire KV)
                   </option>
                 </select>
               </div>
@@ -595,10 +638,10 @@ const structuredData = {
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <label
                   for="calc-context-range"
-                  data-en="Active Context Window (Tokens)"
+                  data-en="Conversation Window Size (Tokens)"
                   class="text-xs font-semibold uppercase tracking-wider text-slate-300"
                 >
-                  Fenêtre de Contexte active (Tokens)
+                  Longueur maximale de discussion (Tokens)
                 </label>
                 <output
                   id="calc-context-output"
@@ -636,10 +679,10 @@ const structuredData = {
           <div class="flex items-start justify-between gap-3">
             <div>
               <p
-                data-en="Verdict for your setup"
-                class="text-xs font-mono text-slate-400"
+                data-en="Result on your device"
+                class="text-xs text-slate-400"
               >
-                Verdict pour votre configuration
+                Résultat sur votre appareil
               </p>
               <h2
                 id="live-verdict-title"
@@ -666,32 +709,44 @@ const structuredData = {
           <div class="grid grid-cols-2 gap-3">
             <div class="rounded-lg bg-[#121820] border border-slate-800/90 p-3.5">
               <span
-                data-en="Estimated Speed"
-                class="text-[11px] font-mono text-slate-400 block"
+                data-en="Response Speed"
+                class="text-[11px] text-slate-400 block"
               >
-                Vitesse Estimée
+                Vitesse de réponse
               </span>
               <span
                 id="live-speed-value"
-                class="text-2xl font-bold font-mono text-emerald-400 mt-0.5 block"
+                class="text-xl sm:text-2xl font-bold text-emerald-400 mt-0.5 block"
               >
-                {initialResult.estimated_tokens_per_sec > 0
-                  ? `~${initialResult.estimated_tokens_per_sec} tok/s`
-                  : "Swap / 0 tok/s"}
+                {initialWordsPerSec > 0
+                  ? `~${initialWordsPerSec} mots/s`
+                  : "Trop lourd"}
+              </span>
+              <span
+                id="live-speed-sub"
+                class="text-[11px] font-mono text-slate-500 block mt-0.5"
+              >
+                ~{initialResult.estimated_tokens_per_sec} tok/s
               </span>
             </div>
             <div class="rounded-lg bg-[#121820] border border-slate-800/90 p-3.5">
               <span
-                data-en="Loaded on GPU"
-                class="text-[11px] font-mono text-slate-400 block"
+                data-en="Hardware Acceleration"
+                class="text-[11px] text-slate-400 block"
               >
-                Chargé sur GPU
+                Accélération matérielle
               </span>
               <span
                 id="live-layers-value"
-                class="text-2xl font-bold font-mono text-slate-100 mt-0.5 block"
+                class="text-xl sm:text-2xl font-bold text-slate-100 mt-0.5 block"
               >
-                {initialResult.gpu_offload_layers}/{initialResult.total_layers}
+                100 %
+              </span>
+              <span
+                id="live-layers-sub"
+                class="text-[11px] font-mono text-slate-500 block mt-0.5"
+              >
+                {initialResult.gpu_offload_layers}/{initialResult.total_layers} couches
               </span>
             </div>
           </div>
@@ -701,7 +756,7 @@ const structuredData = {
             id="live-human-verdict"
             class="rounded-lg bg-[#121820] border border-slate-800/90 px-3.5 py-2.5 text-xs text-slate-200 leading-relaxed"
           >
-            ⚡ Ultra-fluide : écrit bien plus vite que la lecture humaine, 100 % sur votre carte sans ralentissement.
+            ⚡ Ultra-fluide : l'IA écrit bien plus vite que la vitesse de lecture d'un humain, sans aucun ralentissement.
           </p>
 
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
@@ -711,15 +766,15 @@ const structuredData = {
                 href={`/models/${defaultModel.slug}`}
                 class="font-semibold text-amber-400 hover:text-amber-300 underline underline-offset-4"
               >
-                Fiche complète {defaultModel.name} →
+                Détails {defaultModel.name} →
               </a>
               <a
                 id="live-pair-link"
                 href={getPairHref(defaultModel.slug, defaultHardware.slug)}
-                data-en="GPU Report ↗"
-                class="font-mono text-slate-300 hover:text-amber-300"
+                data-en="Full Report ↗"
+                class="text-slate-300 hover:text-amber-300"
               >
-                Rapport GPU ↗
+                Fiche détaillée ↗
               </a>
             </div>
             <span class="copy-control">
@@ -743,7 +798,7 @@ const structuredData = {
               >
                 <span class="icon-copy" aria-hidden="true">🔗</span>
                 <span class="icon-check" aria-hidden="true">✓</span>
-                <span data-en="Share my config">Partager ma config</span>
+                <span data-en="Share result">Partager ce test</span>
               </button>
               <span class="copy-tip" role="status"></span>
             </span>
@@ -754,20 +809,20 @@ const structuredData = {
           <div class="flex flex-wrap items-baseline justify-between gap-2">
             <div>
               <span
-                data-en="Total Required VRAM vs OS Usable Ceiling"
-                class="text-xs font-mono text-slate-400"
+                data-en="Memory Used on Your Device"
+                class="text-xs text-slate-400"
               >
-                Empreinte VRAM Totale vs Plafond OS Exploitable
+                Mémoire utilisée sur votre appareil
               </span>
               <p class="text-xl font-bold font-mono text-slate-100 mt-0.5">
                 <span id="live-req-vram">{initialResult.memory.total_required_gb}</span>{" "}
-                <span id="live-req-unit" data-en="GB required">Go requis</span>
+                <span id="live-req-unit" data-en="GB needed">Go nécessaires</span>
                 <span class="text-slate-500 text-base"> / </span>
                 <span id="live-usable-vram" class="text-amber-300">
                   {initialResult.memory.usable_vram_default_gb}
                 </span>
                 <span id="live-usable-suffix" class="text-sm text-slate-400 font-normal">
-                  {" "}Go exploitables ({defaultHardware.vram_gb} Go physiques)
+                  {" "}Go disponibles ({defaultHardware.vram_gb} Go au total)
                 </span>
               </p>
             </div>
@@ -775,7 +830,7 @@ const structuredData = {
               id="live-util-pct"
               class="font-mono text-xs px-2.5 py-1 rounded-md bg-slate-800 text-slate-200"
             >
-              {initialResult.memory.vram_utilization_pct}% VRAM
+              {initialResult.memory.vram_utilization_pct}% occupés
             </span>
           </div>
 
@@ -799,28 +854,28 @@ const structuredData = {
               ></div>
             </div>
 
-            <div class="grid grid-cols-3 gap-2 text-xs font-mono">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
               <div class="flex items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-xs bg-emerald-500 shrink-0"></span>
                 <span class="text-slate-300">
-                  <span data-en="Weights:">Poids:</span>{" "}
-                  <strong id="live-weights-gb">{initialResult.memory.weights_gb}</strong>{" "}
+                  <span data-en="AI Brain:">Cerveau IA :</span>{" "}
+                  <strong id="live-weights-gb" class="font-mono">{initialResult.memory.weights_gb}</strong>{" "}
                   <span data-en="GB">Go</span>
                 </span>
               </div>
               <div class="flex items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-xs bg-amber-400 shrink-0"></span>
                 <span class="text-slate-300">
-                  KV-Cache:{" "}
-                  <strong id="live-kv-gb">{initialResult.memory.kv_cache_gb}</strong>{" "}
+                  <span data-en="Chat Memory:">Mémoire discussion :</span>{" "}
+                  <strong id="live-kv-gb" class="font-mono">{initialResult.memory.kv_cache_gb}</strong>{" "}
                   <span data-en="GB">Go</span>
                 </span>
               </div>
               <div class="flex items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-xs bg-sky-400 shrink-0"></span>
                 <span class="text-slate-300">
-                  Buffer:{" "}
-                  <strong id="live-overhead-gb">{initialResult.memory.runtime_overhead_gb}</strong>{" "}
+                  <span data-en="System Reserve:">Réserve système :</span>{" "}
+                  <strong id="live-overhead-gb" class="font-mono">{initialResult.memory.runtime_overhead_gb}</strong>{" "}
                   <span data-en="GB">Go</span>
                 </span>
               </div>
@@ -843,7 +898,7 @@ const structuredData = {
                 <li class="flex items-start gap-2 text-slate-400">
                   <span class="text-emerald-400">▸</span>
                   <span>
-                    Architecture {defaultModel.architecture.attention_type.toUpperCase()} ({defaultModel.architecture.num_hidden_layers} couches, {defaultModel.architecture.num_key_value_heads} têtes KV × {defaultModel.architecture.head_dim} dim) — 100 % logé en VRAM sans offload système.
+                    Cette IA tient intégralement dans la mémoire rapide de votre appareil, sans aucun ralentissement.
                   </span>
                 </li>
               )
@@ -853,8 +908,13 @@ const structuredData = {
       </div>
     </div>
 
-    <!-- Live CLI Commands & Conditional Monetization -->
-    <CliCommandPanel commands={initialCommands} idPrefix="live-cli" />
+    <!-- Live Launch Guide & Conditional Monetization -->
+    <CliCommandPanel
+      commands={initialCommands}
+      modelName={defaultModel.name}
+      isMobileDevice={defaultHardware.category === "mobile_device"}
+      idPrefix="live-cli"
+    />
     <MonetizationCard
       plan={initialMonetization}
       enPlan={initialMonetizationEn}
@@ -1213,6 +1273,7 @@ const structuredData = {
       buildMonetizationPlan,
       generateRuntimeCommands,
       getStatusPresentation,
+      tokToWordsPerSec,
     } from "../lib/commands.js";
     import {
       type BrowserHardwareMatch,
@@ -1220,7 +1281,7 @@ const structuredData = {
       matchBrowserHardwareProbe,
       probeBrowserHardware,
     } from "../lib/browser-detect.js";
-    import { formatUnitGb, formatUnitGbps, getActiveLocale } from "../lib/i18n.js";
+    import { formatUnitGb, getActiveLocale } from "../lib/i18n.js";
 
     interface ClientPayload {
       hardware: HardwareSpec[];
@@ -1300,6 +1361,7 @@ const structuredData = {
         "detect-variants-wrap"
       );
       const detectVariantsRow = document.getElementById("detect-variants-row");
+      const detectHomePcBar = document.getElementById("detect-home-pc-bar");
 
       const hwUsablePill = document.getElementById("hw-usable-pill");
       const compatCountPill = document.getElementById("compat-count-pill");
@@ -1381,7 +1443,6 @@ const structuredData = {
           }
         }
 
-        // Open expert details automatically if URL encodes non-preset advanced settings
         if (expertDetails && (quantParam || kvParam || ctxParam)) {
           const q = quantSelect?.value ?? "Q4_K_M";
           const k = kvSelect?.value ?? "fp16";
@@ -1397,27 +1458,40 @@ const structuredData = {
 
       function buildHumanVerdict(
         res: CompatibilityResult,
+        hw: HardwareSpec,
         isEn: boolean
       ): string {
-        const speed = res.estimated_tokens_per_sec;
-        if (res.status === "optimal" || (res.fits_in_vram && speed >= 22)) {
+        const words = tokToWordsPerSec(res.estimated_tokens_per_sec);
+        const isPhone = hw.category === "mobile_device";
+        if (
+          res.status === "optimal" ||
+          (res.fits_in_vram && res.estimated_tokens_per_sec >= 22)
+        ) {
           return isEn
-            ? `⚡ Ultra-smooth (~${speed} tokens/s): writes 4× to 8× faster than human reading speed, running 100% inside your GPU.`
-            : `⚡ Ultra-fluide (~${speed} tok/s) : l'IA écrit 4× à 8× plus vite que la lecture humaine, logée à 100 % sur votre puce.`;
+            ? `⚡ Ultra-smooth (~${words} words/sec): writes 4× to 8× faster than human reading speed, with zero lag.`
+            : `⚡ Ultra-fluide (~${words} mots/sec) : écrit 4× à 8× plus vite que la lecture humaine, sans aucun ralentissement.`;
         }
         if (res.status === "playable") {
-          return isEn
-            ? `👍 Comfortable (~${speed} tokens/s): smooth real-time conversational pace for daily chat and coding.`
-            : `👍 Confortable (~${speed} tok/s) : rythme fluide en temps réel, agréable au quotidien pour discuter ou coder.`;
+          return isPhone
+            ? isEn
+              ? `📱 Runs right on your phone (~${words} words/sec): install the free PocketPal AI app below to chat 100% offline!`
+              : `📱 Tourne directement sur votre téléphone (~${words} mots/sec) : installez l'appli gratuite PocketPal AI ci-dessous pour discuter hors-ligne !`
+            : isEn
+              ? `👍 Comfortable (~${words} words/sec): smooth real-time conversational pace for daily chat and work.`
+              : `👍 Confortable (~${words} mots/sec) : rythme fluide en temps réel, agréable au quotidien pour discuter ou travailler.`;
         }
         if (res.status === "slow") {
           return isEn
-            ? `🐢 Slow (~${speed} tokens/s): model spills into slower system RAM. Click the recommended model above for instant speed, or use a Cloud GPU below.`
-            : `🐢 Lent (~${speed} tok/s) : le modèle déborde sur la RAM système. Cliquez sur « ✨ Choisir ce modèle » plus haut pour un modèle fluide, ou passez par le Cloud.`;
+            ? `🐢 Slow (~${words} words/sec): your device is short on fast memory. Tap "✨ Pick this AI" above for a fast alternative, or launch it online below.`
+            : `🐢 Lent (~${words} mots/sec) : votre appareil manque un peu de mémoire rapide. Cliquez sur « ✨ Choisir cette IA » plus haut pour une IA fluide, ou utilisez-la en ligne ci-dessous.`;
         }
-        return isEn
-          ? "⛔ Too large for this machine locally: pick the recommended model above in 1 click, or launch it on an on-demand Cloud GPU below."
-          : "⛔ Trop lourd pour cette machine en local : cliquez sur « ✨ Choisir ce modèle » ci-dessus pour charger le meilleur modèle adapté, ou lancez-le sur le Cloud.";
+        return isPhone
+          ? isEn
+            ? "📱 Too heavy for a smartphone's memory: tap \"✨ Pick this AI\" above for an AI that fits on your phone, or open this big AI in your mobile browser below!"
+            : "📱 Trop lourd pour la mémoire d'un smartphone : cliquez sur « ✨ Choisir cette IA » plus haut pour une IA adaptée à votre mobile, ou utilisez cette grosse IA en ligne dans votre navigateur ci-dessous !"
+          : isEn
+            ? "⛔ Too heavy for this computer locally: tap \"✨ Pick this AI\" above to load the best compatible AI, or use it online in your browser below."
+            : "⛔ Trop lourd pour cet ordinateur en local : cliquez sur « ✨ Choisir cette IA » ci-dessus pour charger la meilleure IA compatible, ou utilisez-la en ligne ci-dessous.";
       }
 
       function renderDetectionBanner(): void {
@@ -1430,13 +1504,17 @@ const structuredData = {
         detectResultBox.hidden = false;
         if (detectResultTitle) {
           detectResultTitle.textContent = isEn
-            ? `Detected: ${activeHw?.name ?? lastDetection.detectedLabel}`
-            : `Config détectée : ${activeHw?.name ?? lastDetection.detectedLabel}`;
+            ? `Device detected: ${activeHw ? activeHw.name.replace(/Go/g, "GB") : lastDetection.detectedLabel}`
+            : `Appareil détecté : ${activeHw?.name ?? lastDetection.detectedLabel}`;
         }
         if (detectResultDesc) {
           detectResultDesc.textContent = isEn
             ? lastDetection.explanationEn
             : lastDetection.explanationFr;
+        }
+
+        if (detectHomePcBar) {
+          detectHomePcBar.hidden = !lastDetection.isMobileDevice;
         }
 
         if (detectVariantsWrap && detectVariantsRow) {
@@ -1450,8 +1528,8 @@ const structuredData = {
               pill.type = "button";
               const isSelected = slug === activeSlug;
               pill.className = isSelected
-                ? "px-3 py-1 rounded-lg text-xs font-mono font-bold bg-amber-500 text-slate-950 cursor-pointer"
-                : "px-3 py-1 rounded-lg text-xs font-mono bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-slate-700 cursor-pointer";
+                ? "px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 cursor-pointer"
+                : "px-3 py-1.5 rounded-lg text-xs bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-slate-700 cursor-pointer";
               pill.textContent = formatShortVariantPill(vHw, locale);
               pill.addEventListener("click", () => {
                 if (hwSelect) {
@@ -1564,7 +1642,6 @@ const structuredData = {
         const locale = getActiveLocale();
         const isEn = locale === "en";
         const unitGb = formatUnitGb(locale);
-        const unitGbps = formatUnitGbps(locale);
 
         syncSliderProgress(ctxRange);
 
@@ -1577,6 +1654,9 @@ const structuredData = {
           modelMap.get(payload.defaultModelSlug) ??
           payload.models[0];
         if (!hw || !model) return;
+
+        const isMobileHw = hw.category === "mobile_device";
+        const hwDisplayName = isEn ? hw.name.replace(/Go/g, "GB") : hw.name;
 
         const quant = quantSelect.value as QuantizationCode;
         const kvPrecision = kvSelect.value as KvCachePrecision;
@@ -1649,31 +1729,36 @@ const structuredData = {
         // Update Step 1 & Step 2 Summary Pills + Best-Fit Advisor
         if (hwUsablePill) {
           hwUsablePill.textContent = isEn
-            ? `${res.memory.usable_vram_default_gb} GB usable · ${hw.bandwidth_gbps} ${unitGbps}`
-            : `${res.memory.usable_vram_default_gb} Go nets · ${hw.bandwidth_gbps} ${unitGbps}`;
+            ? `Available memory: ${res.memory.usable_vram_default_gb} GB`
+            : `Mémoire dispo : ${res.memory.usable_vram_default_gb} Go`;
         }
 
         const { bestModel, bestEval, compatibleCount } =
           findBestRecommendedModel(hw, quant, contextLength, kvPrecision);
+        const bestWordsPerSec = tokToWordsPerSec(
+          bestEval.estimated_tokens_per_sec
+        );
 
         if (compatCountPill) {
           compatCountPill.textContent = isEn
-            ? `${compatibleCount}/${payload.models.length} models fit`
-            : `${compatibleCount}/${payload.models.length} modèles compatibles`;
+            ? `${compatibleCount}/${payload.models.length} AIs work`
+            : `${compatibleCount}/${payload.models.length} IA compatibles`;
         }
         if (bestFitModelName) {
-          bestFitModelName.textContent = `${bestModel.name} (~${bestEval.estimated_tokens_per_sec} tok/s)`;
+          bestFitModelName.textContent = isEn
+            ? `${bestModel.name} (~${bestWordsPerSec} words/sec)`
+            : `${bestModel.name} (~${bestWordsPerSec} mots/sec)`;
         }
         if (pickBestModelBtn) {
           pickBestModelBtn.dataset["bestSlug"] = bestModel.slug;
           const alreadyBest = bestModel.slug === model.slug;
           pickBestModelBtn.textContent = alreadyBest
             ? isEn
-              ? "✓ Selected"
-              : "✓ Déjà sélectionné"
+              ? "✓ Active"
+              : "✓ Déjà choisie"
             : isEn
-              ? "✨ Load recommended"
-              : "✨ Choisir ce modèle";
+              ? "✨ Pick this AI"
+              : "✨ Choisir cette IA";
         }
 
         if (lastDetection) {
@@ -1684,8 +1769,8 @@ const structuredData = {
         const titleEl = document.getElementById("live-verdict-title");
         if (titleEl) {
           titleEl.textContent = isEn
-            ? `${model.name} on ${hw.name}`
-            : `${model.name} sur ${hw.name}`;
+            ? `${model.name} on ${hwDisplayName}`
+            : `${model.name} sur ${hwDisplayName}`;
         }
 
         const badgeEl = document.getElementById("live-status-badge");
@@ -1699,21 +1784,54 @@ const structuredData = {
         }
         if (statusTextEl) statusTextEl.textContent = pres.label;
 
+        const wordsPerSec = tokToWordsPerSec(res.estimated_tokens_per_sec);
         const speedEl = document.getElementById("live-speed-value");
+        const speedSubEl = document.getElementById("live-speed-sub");
         if (speedEl) {
           speedEl.textContent =
+            wordsPerSec > 0
+              ? isEn
+                ? `~${wordsPerSec} words/s`
+                : `~${wordsPerSec} mots/s`
+              : isEn
+                ? "Too heavy"
+                : "Trop lourd";
+        }
+        if (speedSubEl) {
+          speedSubEl.textContent =
             res.estimated_tokens_per_sec > 0
               ? `~${res.estimated_tokens_per_sec} tok/s`
-              : "Swap / 0 tok/s";
+              : isEn
+                ? "Exceeds device memory"
+                : "Mémoire dépassée";
         }
 
         const layersEl = document.getElementById("live-layers-value");
+        const layersSubEl = document.getElementById("live-layers-sub");
+        const accelPct =
+          res.total_layers > 0
+            ? Math.round((res.gpu_offload_layers / res.total_layers) * 100)
+            : 0;
         if (layersEl) {
-          layersEl.textContent = `${res.gpu_offload_layers}/${res.total_layers}`;
+          layersEl.textContent = `${accelPct} %`;
+        }
+        if (layersSubEl) {
+          layersSubEl.textContent =
+            accelPct === 100
+              ? isEn
+                ? "Zero slowdown"
+                : "Sans ralentissement"
+              : accelPct > 0
+                ? isEn
+                  ? "Spills to slower RAM"
+                  : "Déborde (ralenti)"
+                : isEn
+                  ? "Cannot load locally"
+                  : "Ne charge pas en local";
         }
 
         if (humanVerdictEl) {
-          humanVerdictEl.textContent = buildHumanVerdict(res, isEn);
+          humanVerdictEl.textContent = buildHumanVerdict(res, hw, isEn);
         }
 
         const modelLink = document.getElementById(
@@ -1722,8 +1840,8 @@ const structuredData = {
         if (modelLink) {
           modelLink.href = `/models/${model.slug}`;
           modelLink.textContent = isEn
-            ? `Full ${model.name} Specs →`
-            : `Fiche complète ${model.name} →`;
+            ? `${model.name} Details →`
+            : `Détails ${model.name} →`;
         }
 
         const pairSlug = buildCrossPairSlug(model.slug, hw.slug);
@@ -1756,11 +1874,13 @@ const structuredData = {
         }
         if (usableSuffixEl) {
           usableSuffixEl.textContent = isEn
-            ? ` GB usable (${hw.vram_gb} GB physical)`
-            : ` Go exploitables (${hw.vram_gb} Go physiques)`;
+            ? ` GB available (${hw.vram_gb} GB total)`
+            : ` Go disponibles (${hw.vram_gb} Go au total)`;
         }
         if (utilPctEl) {
-          utilPctEl.textContent = `${res.memory.vram_utilization_pct}% VRAM`;
+          utilPctEl.textContent = isEn
+            ? `${res.memory.vram_utilization_pct}% used`
+            : `${res.memory.vram_utilization_pct}% occupés`;
         }
         if (weightsEl) weightsEl.textContent = String(res.memory.weights_gb);
         if (kvEl) kvEl.textContent = String(res.memory.kv_cache_gb);
@@ -1789,8 +1909,8 @@ const structuredData = {
         const notesList = document.getElementById("live-notes-list");
         if (notesList) {
           const defaultNote = isEn
-            ? `${model.architecture.attention_type.toUpperCase()} architecture (${model.architecture.num_hidden_layers} layers, ${model.architecture.num_key_value_heads} KV heads × ${model.architecture.head_dim} dim) — fits 100% in VRAM with zero host RAM offload.`
-            : `Architecture ${model.architecture.attention_type.toUpperCase()} (${model.architecture.num_hidden_layers} couches, ${model.architecture.num_key_value_heads} têtes KV × ${model.architecture.head_dim} dim) — 100 % logé en VRAM sans offload système.`;
+            ? "Fits 100% inside your device's fast memory with zero slowdown."
+            : "Cette IA tient intégralement dans la mémoire rapide de votre appareil, sans aucun ralentissement.";
           const items = res.notes.length > 0 ? res.notes : [defaultNote];
           notesList.replaceChildren();
           for (const note of items) {
@@ -1807,7 +1927,20 @@ const structuredData = {
           }
         }
 
-        // Update CLI Commands
+        // Update Launch Panel (Mobile PocketPal AI box + Desktop Ollama & llama.cpp)
+        const mobileBox = document.getElementById("live-cli-mobile-box");
+        const mobileModelFr = document.getElementById(
+          "live-cli-mobile-model-fr"
+        );
+        const mobileModelEn = document.getElementById(
+          "live-cli-mobile-model-en"
+        );
+        if (mobileBox) {
+          mobileBox.hidden = !isMobileHw;
+        }
+        if (mobileModelFr) mobileModelFr.textContent = model.name;
+        if (mobileModelEn) mobileModelEn.textContent = model.name;
+
         const ollamaCode = document.getElementById("live-cli-ollama-code");
         const llamaCode = document.getElementById("live-cli-llamacpp-code");
         const sysctlBox = document.getElementById("live-cli-sysctl-box");
@@ -1850,11 +1983,11 @@ const structuredData = {
         if (monBadge) {
           monBadge.textContent = isRescue
             ? isEn
-              ? "Anti-VRAM Swap Rescue"
-              : "Solution Anti-Swap VRAM"
+              ? "💡 Solutions to Run This AI"
+              : "💡 Solutions pour utiliser cette IA"
             : isEn
-              ? "Local Setup Optimization"
-              : "Optimisation Setup Local";
+              ? "✅ Compatible With Your Device"
+              : "✅ Compatible avec votre appareil";
           monBadge.className = `inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-mono font-semibold uppercase tracking-wide ${
             isRescue
               ? "bg-amber-500/20 text-amber-300 border border-amber-500/40"
@@ -1865,8 +1998,8 @@ const structuredData = {
         if (monDiag) monDiag.textContent = monetization.diagnosis;
         if (monCloudTitle) {
           monCloudTitle.textContent = isEn
-            ? `${monetization.cloudGpu.name} (${monetization.cloudGpu.vramGb} GB dedicated VRAM)`
-            : `${monetization.cloudGpu.name} (${monetization.cloudGpu.vramGb} Go VRAM dédiée)`;
+            ? `${monetization.cloudGpu.name} (${monetization.cloudGpu.vramGb} GB dedicated memory)`
+            : `${monetization.cloudGpu.name} (${monetization.cloudGpu.vramGb} Go de mémoire dédiée)`;
         }
         if (monRunpodCta) {
           monRunpodCta.href = monetization.runpodUrl;
@@ -1881,7 +2014,7 @@ const structuredData = {
 
         // Update 60-Model Compatibility Matrix
         const matrixHeading = document.getElementById("matrix-hw-heading");
-        if (matrixHeading) matrixHeading.textContent = hw.name;
+        if (matrixHeading) matrixHeading.textContent = hwDisplayName;
 
         const searchTerm = (searchInput?.value ?? "").trim().toLowerCase();
         const familyFilter = familySelect?.value ?? "all";

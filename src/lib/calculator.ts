@@ -374,7 +374,15 @@ export function getUsableHardwareMemory(
     Math.max(0, Math.min(defaultByRatio, defaultByOsReserve))
   );
 
-  if (hardware.vendor === "apple") {
+  if (hardware.category === "mobile_device") {
+    // iOS jetsam & Android lmkd enforce hard per-app memory ceilings with no user sysctl override
+    return {
+      defaultUsableGb,
+      tunedUsableGb: defaultUsableGb,
+    };
+  }
+
+  if (hardware.category === "apple_silicon") {
     const maxSafeRatio =
       hardware.vram_gb >= 64 ? 0.88 : hardware.vram_gb >= 36 ? 0.85 : 0.8;
     const minMacOsHeadroomGb = Math.max(3.8, hardware.os_overhead_gb - 1.0);
@@ -503,14 +511,14 @@ export function evaluateCompatibility(
     // 2. Fits on Unified Memory (Mac / APU) only after raising default GPU wired allocation limit
     fitsInVram = true;
     executionMode = "macos_wired_limit_tweak";
-    requiresMacosSysctlTweak = hardware.vendor === "apple";
+    requiresMacosSysctlTweak = hardware.category === "apple_silicon";
     gpuOffloadLayers = totalLayers;
     estimatedTokensPerSec = round1(
       (hardware.bandwidth_gbps * (hardware.efficiency_factor * 0.96)) /
         effectiveBytesReadPerTokenGb
     );
 
-    if (hardware.vendor === "apple" && usableMem.macosSysctlCommand) {
+    if (hardware.category === "apple_silicon" && usableMem.macosSysctlCommand) {
       notes.push(
         isEn
           ? `Exceeds default macOS GPU wired limit (${usableMem.defaultUsableGb} GB), but fits 100% on Metal by raising the wired cap up to ${usableMem.tunedUsableGb} GB via: ${usableMem.macosSysctlCommand}`
@@ -566,7 +574,7 @@ export function evaluateCompatibility(
       notes.push(
         isEn
           ? `VRAM overflow by ${deficitGb} GB: partial layer offload possible (${gpuOffloadLayers}/${totalLayers} layers on GPU, remainder on DDR4/DDR5 system RAM with heavy PCIe/RAM bottleneck).`
-          : `Débordement VRAM de ${deficitGb} Go : offload partiel possible (${gpuOffloadLayers}/${totalLayers} couches sur GPU, reste sur RAM DDR4/DDR5 avec fort goulot d'étranglement).`
+          : `Débordement mémoire de ${deficitGb} Go : une partie du modèle déborde sur la RAM normale, ce qui ralentit fortement les réponses.`
       );
     } else {
       executionMode = "insufficient_memory";
@@ -577,7 +585,7 @@ export function evaluateCompatibility(
       notes.push(
         isEn
           ? `Insufficient VRAM: short by ${deficitGb} GB compared to ${usableMem.defaultUsableGb} GB usable on this device.`
-          : `VRAM insuffisante : il manque ${deficitGb} Go par rapport aux ${usableMem.defaultUsableGb} Go exploitables sur cette carte.`
+          : `Mémoire insuffisante : il manque ${deficitGb} Go par rapport aux ${usableMem.defaultUsableGb} Go disponibles sur cet appareil.`
       );
     }
   } else {
@@ -590,16 +598,16 @@ export function evaluateCompatibility(
     estimatedTokensPerSec = 0;
     notes.push(
       isEn
-        ? `Insufficient unified memory: exceeding ${usableMem.tunedUsableGb} GB triggers SSD swap thrashing (< 1 tok/s).`
-        : `Mémoire unifiée insuffisante : sur architecture unifiée, dépasser ${usableMem.tunedUsableGb} Go provoque du swap SSD (< 1 tok/s).`
+        ? `Insufficient unified memory: short by ${deficitGb} GB compared to ${usableMem.tunedUsableGb} GB usable on this device.`
+        : `Mémoire insuffisante : il manque ${deficitGb} Go par rapport aux ${usableMem.tunedUsableGb} Go utilisables sur cet appareil.`
     );
   }
 
   if (suggestedKvQuantFix) {
     notes.push(
       isEn
-        ? `r/LocalLLaMA Pro Tip: enabling Q8_0 KV-Cache quantization (-ctk q8_0 -ctv q8_0) fits this model 100% into VRAM!`
-        : `Astuce r/LocalLLaMA : activer la quantization du KV Cache en Q8_0 (-ctk q8_0 -ctv q8_0) fait rentrer ce modèle à 100 % en VRAM !`
+        ? `Tip: switching to "Coding & Long Docs" (Q8_0 memory compression) lets this AI fit 100% on your device!`
+        : `Astuce : passer en profil « Longs documents & Code » (compression mémoire Q8_0) permet de faire rentrer cette IA à 100 % sur votre appareil !`
     );
   }
 
@@ -733,7 +741,7 @@ export function findCheapestCompatibleHardware(
   }> = [];
 
   for (const hw of hardwareCatalog) {
-    if (hw.category === "cpu_only") {
+    if (hw.category === "cpu_only" || hw.category === "mobile_device") {
       continue;
     }
     const res = evaluateCompatibility(model, hw, options);

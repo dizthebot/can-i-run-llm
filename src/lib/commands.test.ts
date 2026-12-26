@@ -13,6 +13,7 @@ import {
   buildMonetizationPlan,
   generateRuntimeCommands,
   getStatusPresentation,
+  tokToWordsPerSec,
 } from "./commands.js";
 import { buildHardwareGuideRows } from "./buying-guides.js";
 import {
@@ -76,19 +77,22 @@ test("2. generateRuntimeCommands emits valid Ollama & llama-cli flags including 
   assert.ok(cmds.llamaCppCommand.includes("-ctk q8_0 -ctv q8_0"));
 });
 
-test("3. buildMonetizationPlan switches between rescue_overflow and pro_local_setup accurately", () => {
+test("3. buildMonetizationPlan switches between rescue_overflow and pro_local_setup accurately (PC & Mobile)", () => {
   const rtx4060 =
     HARDWARE_CATALOG.find((h) => h.slug === "rtx-4060-8gb") ??
     HARDWARE_CATALOG[0]!;
   const rtx5090 =
     HARDWARE_CATALOG.find((h) => h.slug === "rtx-5090-32gb") ??
     HARDWARE_CATALOG[0]!;
+  const iphone8 =
+    HARDWARE_CATALOG.find((h) => h.slug === "iphone-8gb") ??
+    HARDWARE_CATALOG[0]!;
 
   const largeModel =
     MODELS_CATALOG.find((m) => m.total_parameters_b >= 65) ??
     MODELS_CATALOG[0]!;
   const smallModel =
-    MODELS_CATALOG.find((m) => m.total_parameters_b <= 8.5) ??
+    MODELS_CATALOG.find((m) => m.total_parameters_b <= 1.8) ??
     MODELS_CATALOG[0]!;
 
   const overflowEval = evaluateCompatibility(largeModel, rtx4060);
@@ -126,9 +130,24 @@ test("3. buildMonetizationPlan switches between rescue_overflow and pro_local_se
     HARDWARE_CATALOG
   );
   assert.equal(proPlan.mode, "pro_local_setup");
+
+  // Mobile fit recommends PocketPal AI + silent home Apple Mac Mini M4 (never internal PCIe stick)
+  const mobileFitEval = evaluateCompatibility(smallModel, iphone8);
+  const mobileProPlan = buildMonetizationPlan(
+    smallModel,
+    iphone8,
+    mobileFitEval,
+    HARDWARE_CATALOG
+  );
+  assert.equal(mobileProPlan.mode, "pro_local_setup");
+  assert.ok(mobileProPlan.diagnosis.includes("PocketPal AI"));
+  assert.ok(mobileProPlan.hardwareOffer.title.includes("Apple Mac Mini M4"));
 });
 
-test("4. Bilingual FR/EN localization translates status badges, physics notes, and monetization plans", () => {
+test("4. Bilingual FR/EN localization & Zero-Jargon helpers translate badges, words/sec, and monetization plans", () => {
+  assert.equal(tokToWordsPerSec(40), 30);
+  assert.equal(tokToWordsPerSec(0), 0);
+
   const rtx4060 =
     HARDWARE_CATALOG.find((h) => h.slug === "rtx-4060-8gb") ??
     HARDWARE_CATALOG[0]!;
@@ -138,11 +157,14 @@ test("4. Bilingual FR/EN localization translates status badges, physics notes, a
 
   const enEval = evaluateCompatibility(largeModel, rtx4060, { locale: "en" });
   assert.ok(
-    enEval.notes.some((n) => n.includes("Insufficient VRAM") || n.includes("VRAM overflow"))
+    enEval.notes.some(
+      (n) => n.includes("Insufficient VRAM") || n.includes("VRAM overflow")
+    )
   );
 
   const enPres = getStatusPresentation("playable", "en");
   assert.equal(enPres.shortLabel, "Playable");
+  assert.equal(enPres.label, "Smooth / Comfortable");
 
   const enPlan = buildMonetizationPlan(
     largeModel,
@@ -152,8 +174,8 @@ test("4. Bilingual FR/EN localization translates status badges, physics notes, a
     undefined,
     "en"
   );
-  assert.ok(enPlan.headline.includes("VRAM Overflow Detected"));
-  assert.ok(enPlan.runpodCtaLabel.includes("Deploy on"));
+  assert.ok(enPlan.headline.includes("Your device lacks memory for this AI"));
+  assert.ok(enPlan.runpodCtaLabel.includes("Use this AI online now"));
 });
 
 test("5. Hardware buying guides compute live compatibility counts, tok/s per $100, and Amazon.fr/RunPod affiliate links", () => {
@@ -174,13 +196,76 @@ test("5. Hardware buying guides compute live compatibility counts, tok/s per $10
   assert.ok(r3090.tokPer100Usd8b > 0);
 });
 
-test("6. Browser WebGPU/WebGL auto-detector maps NVIDIA, AMD, Apple Silicon, Safari Metal, and Intel HD laptops accurately", () => {
+test("6. Browser WebGPU/WebGL auto-detector maps Smartphones (Android/iPhone/iPad), NVIDIA, Apple Silicon, and Laptops accurately", () => {
   assert.equal(
     cleanRendererLabel(
       "ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 Ti SUPER (0x00002705) Direct3D11 vs_5_0 ps_5_0, D3D11)"
     ),
     "NVIDIA GeForce RTX 4070 Ti SUPER"
   );
+
+  // Android Flagship (Adreno 740) -> never misclassified as laptop!
+  const androidFlagship = matchBrowserHardwareProbe(
+    {
+      renderer: "Adreno (TM) 740",
+      vendor: "Qualcomm",
+      platform: "Linux armv81",
+      userAgent:
+        "Mozilla/5.0 (Linux; Android 14; Pixel 8 Pro) AppleWebKit/537.36 Chrome/131.0.0.0 Mobile Safari/537.36",
+      maxTouchPoints: 5,
+    },
+    HARDWARE_CATALOG
+  );
+  assert.equal(androidFlagship.isMobileDevice, true);
+  assert.equal(androidFlagship.matchedSlug, "android-phone-12gb");
+  assert.ok(androidFlagship.variantSlugs.includes("android-phone-8gb"));
+  assert.ok(androidFlagship.variantSlugs.includes("android-phone-16gb"));
+
+  // Android Midrange (Mali-G615) -> android-phone-8gb
+  const androidMidrange = matchBrowserHardwareProbe(
+    {
+      renderer: "Mali-G615 MC2",
+      vendor: "ARM",
+      platform: "Linux aarch64",
+      userAgent:
+        "Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 Chrome/131.0.0.0 Mobile Safari/537.36",
+      maxTouchPoints: 5,
+    },
+    HARDWARE_CATALOG
+  );
+  assert.equal(androidMidrange.isMobileDevice, true);
+  assert.equal(androidMidrange.matchedSlug, "android-phone-8gb");
+
+  // Apple iPhone -> iphone-8gb
+  const iphoneMatch = matchBrowserHardwareProbe(
+    {
+      renderer: "Apple GPU",
+      vendor: "Apple Inc.",
+      platform: "iPhone",
+      userAgent:
+        "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Mobile/15E148 Safari/604.1",
+      maxTouchPoints: 5,
+    },
+    HARDWARE_CATALOG
+  );
+  assert.equal(iphoneMatch.isMobileDevice, true);
+  assert.equal(iphoneMatch.matchedSlug, "iphone-8gb");
+  assert.ok(iphoneMatch.variantSlugs.includes("iphone-ipad-12gb"));
+
+  // Apple iPadOS with desktop-class MacIntel UA + touch points -> iphone-ipad-12gb
+  const ipadDesktopUaMatch = matchBrowserHardwareProbe(
+    {
+      renderer: "Apple GPU",
+      vendor: "Apple Inc.",
+      platform: "MacIntel",
+      userAgent:
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Safari/605.1.15",
+      maxTouchPoints: 5,
+    },
+    HARDWARE_CATALOG
+  );
+  assert.equal(ipadDesktopUaMatch.isMobileDevice, true);
+  assert.equal(ipadDesktopUaMatch.matchedSlug, "iphone-ipad-12gb");
 
   const nvidiaMatch = matchBrowserHardwareProbe(
     {
@@ -192,6 +277,7 @@ test("6. Browser WebGPU/WebGL auto-detector maps NVIDIA, AMD, Apple Silicon, Saf
     },
     HARDWARE_CATALOG
   );
+  assert.equal(nvidiaMatch.isMobileDevice, false);
   assert.equal(nvidiaMatch.matchedSlug, "rtx-4070-ti-super-16gb");
   assert.equal(nvidiaMatch.confidence, "exact");
 
@@ -205,6 +291,7 @@ test("6. Browser WebGPU/WebGL auto-detector maps NVIDIA, AMD, Apple Silicon, Saf
     },
     HARDWARE_CATALOG
   );
+  assert.equal(appleMaxMatch.isMobileDevice, false);
   assert.equal(appleMaxMatch.matchedSlug, "macbook-pro-m4-max-64gb");
   assert.equal(appleMaxMatch.needsMemoryConfirmation, true);
   assert.ok(appleMaxMatch.variantSlugs.includes("macbook-pro-m4-max-128gb"));
@@ -219,6 +306,7 @@ test("6. Browser WebGPU/WebGL auto-detector maps NVIDIA, AMD, Apple Silicon, Saf
     },
     HARDWARE_CATALOG
   );
+  assert.equal(safariMacMatch.isMobileDevice, false);
   assert.equal(safariMacMatch.matchedSlug, "mac-mini-m4-16gb");
   assert.equal(safariMacMatch.needsMemoryConfirmation, true);
 
@@ -234,6 +322,7 @@ test("6. Browser WebGPU/WebGL auto-detector maps NVIDIA, AMD, Apple Silicon, Saf
     },
     HARDWARE_CATALOG
   );
+  assert.equal(elitebookMatch.isMobileDevice, false);
   assert.equal(elitebookMatch.matchedSlug, "laptop-cpu-8gb");
   assert.ok(elitebookMatch.variantSlugs.includes("laptop-cpu-16gb"));
 });

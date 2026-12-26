@@ -3,10 +3,17 @@ import type { RuntimeCommands } from "../lib/commands.js";
 
 interface Props {
   commands: RuntimeCommands;
+  modelName?: string;
+  isMobileDevice?: boolean;
   idPrefix?: string;
 }
 
-const { commands, idPrefix = "cli" } = Astro.props;
+const {
+  commands,
+  modelName = "ce modèle IA",
+  isMobileDevice = false,
+  idPrefix = "cli",
+} = Astro.props;
 const ollamaId = `${idPrefix}-ollama-code`;
 const llamaId = `${idPrefix}-llamacpp-code`;
 const sysctlId = `${idPrefix}-sysctl-code`;
@@ -16,16 +23,38 @@ const sysctlId = `${idPrefix}-sysctl-code`;
   <div class="flex flex-wrap items-center justify-between gap-2">
     <h2
       class="text-base font-bold text-slate-100"
-      data-en="Optimized Runtime Commands (Ollama & llama.cpp)"
+      data-en="How to Run This AI for Free on Your Device"
     >
-      Commandes d'exécution optimisées (Ollama &amp; llama.cpp)
+      Comment installer et lancer cette IA gratuitement chez vous
     </h2>
     <span
-      class="text-xs font-mono text-slate-400"
-      data-en="Pre-calculated context & GPU layer offload flags"
+      class="text-xs text-slate-400"
+      data-en="100% private & offline once downloaded"
     >
-      Flags contexte &amp; offload GPU pré-calculés
+      100 % gratuit, privé &amp; hors-ligne une fois téléchargé
     </span>
+  </div>
+
+  <!-- Smartphone / Tablet App Guide (Shown automatically when a Mobile device is selected) -->
+  <div
+    id={`${idPrefix}-mobile-box`}
+    hidden={!isMobileDevice}
+    class="rounded-xl bg-emerald-500/10 border border-emerald-500/35 p-4 space-y-2.5"
+  >
+    <p
+      class="text-xs sm:text-sm font-bold text-emerald-300"
+      data-en="📱 Running on iPhone, iPad, or Android (No coding required)"
+    >
+      📱 Lancer sur iPhone, iPad ou Android (Sans aucune ligne de code)
+    </p>
+    <p data-lang-only="fr" class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+      1. Installez l'application gratuite open-source <strong>PocketPal AI</strong> sur l'App Store ou Google Play.<br />
+      2. Ouvrez l'onglet <em>Models → Hugging Face</em>, cherchez <strong id={`${idPrefix}-mobile-model-fr`} class="text-amber-300">{modelName}</strong> (version <code>Q4_K_M</code>) et discutez hors-ligne gratuitement !
+    </p>
+    <p data-lang-only="en" class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+      1. Install the free open-source <strong>PocketPal AI</strong> app from the App Store or Google Play.<br />
+      2. Open <em>Models → Hugging Face</em>, search for <strong id={`${idPrefix}-mobile-model-en`} class="text-amber-300">{modelName}</strong> (<code>Q4_K_M</code> variant), download it once, and chat 100% offline!
+    </p>
   </div>
 
   <div
@@ -36,9 +65,9 @@ const sysctlId = `${idPrefix}-sysctl-code`;
     <div class="flex items-center justify-between gap-2">
       <span
         class="text-xs font-semibold uppercase tracking-wider text-amber-300"
-        data-en="macOS Apple Silicon Prerequisite (Unlock Metal wired cap > 75%)"
+        data-en="Optional Mac Memory Boost (Unlock extra unified RAM before launching)"
       >
-        Pré-requis macOS Apple Silicon (Déblocage plafond Metal &gt; 75 %)
+        Astuce Mac : débloquer un peu plus de mémoire avant de lancer l'IA
       </span>
       <span class="copy-control">
         <button
@@ -51,7 +80,7 @@ const sysctlId = `${idPrefix}-sysctl-code`;
         >
           <span class="icon-copy" aria-hidden="true">⧉</span>
           <span class="icon-check" aria-hidden="true">✓</span>
-          <span data-en="Copy sysctl">Copier sysctl</span>
+          <span data-en="Copy command">Copier la commande</span>
         </button>
         <span class="copy-tip" role="status"></span>
       </span>
@@ -59,42 +88,65 @@ const sysctlId = `${idPrefix}-sysctl-code`;
     <pre class="overflow-x-auto text-xs text-amber-200 bg-[#0b0e11] rounded-lg p-3 border border-amber-500/20"><code id={sysctlId}>{commands.preRunSysctlCommand ?? ""}</code></pre>
   </div>
 
-  <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-    <div class="rounded-xl bg-[#0b0e11] border border-slate-800 p-4 space-y-2.5">
-      <div class="flex items-center justify-between gap-2">
+  <!-- PC & Mac Easy Launch (Ollama) -->
+  <div class="rounded-xl bg-[#0b0e11] border border-slate-800 p-4 space-y-2.5">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="space-y-0.5">
         <span
-          class="text-xs font-semibold text-slate-300 font-mono"
-          data-en="1. Ollama ( Quick Start )"
+          class="text-xs font-bold text-emerald-300 block"
+          data-en="Easy Method on PC & Mac — With Ollama (Recommended)"
         >
-          1. Ollama ( Démarrage rapide )
+          Méthode simple sur PC &amp; Mac — Avec Ollama (Recommandé)
         </span>
-        <span class="copy-control">
-          <button
-            type="button"
-            id={`${idPrefix}-copy-ollama-btn`}
-            class="copy-button"
-            {...({
-              command: "--copy",
-              commandfor: ollamaId,
-            } as Record<string, string>)}
+        <span class="text-[11px] text-slate-400 block">
+          <span data-en="1. Install free app at">1. Installez une fois l'appli gratuite sur</span>{" "}
+          <a
+            href="https://ollama.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-amber-400 hover:text-amber-300 underline"
           >
-            <span class="icon-copy" aria-hidden="true">⧉</span>
-            <span class="icon-check" aria-hidden="true">✓</span>
-            <span data-en="Copy Ollama">Copier Ollama</span>
-          </button>
-          <span class="copy-tip" role="status"></span>
+            ollama.com
+          </a>{" "}
+          <span data-en="· 2. Paste this command into your Terminal / PowerShell:">
+            · 2. Collez cette commande dans votre Terminal / PowerShell :
+          </span>
         </span>
       </div>
-      <pre class="overflow-x-auto text-xs sm:text-[13px] text-emerald-300 py-1.5 leading-relaxed"><code id={ollamaId}>{commands.ollamaCommand}</code></pre>
+      <span class="copy-control">
+        <button
+          type="button"
+          id={`${idPrefix}-copy-ollama-btn`}
+          class="copy-button"
+          {...({
+            command: "--copy",
+            commandfor: ollamaId,
+          } as Record<string, string>)}
+        >
+          <span class="icon-copy" aria-hidden="true">⧉</span>
+          <span class="icon-check" aria-hidden="true">✓</span>
+          <span data-en="Copy command">Copier la commande</span>
+        </button>
+        <span class="copy-tip" role="status"></span>
+      </span>
     </div>
+    <pre class="overflow-x-auto text-xs sm:text-[13px] text-emerald-300 py-1.5 leading-relaxed"><code id={ollamaId}>{commands.ollamaCommand}</code></pre>
+  </div>
 
-    <div class="rounded-xl bg-[#0b0e11] border border-slate-800 p-4 space-y-2.5">
+  <!-- Collapsible Expert Command (llama.cpp) -->
+  <details class="rounded-xl bg-[#0b0e11] border border-slate-800/80 px-4 py-3">
+    <summary class="cursor-pointer select-none text-xs font-mono text-slate-400 hover:text-amber-300">
+      <span data-en="⚙️ Show advanced command for developers (llama.cpp / llama-cli)">
+        ⚙️ Afficher la commande avancée pour développeurs (llama.cpp / llama-cli)
+      </span>
+    </summary>
+    <div class="pt-3 space-y-2">
       <div class="flex items-center justify-between gap-2">
         <span
-          class="text-xs font-semibold text-slate-300 font-mono"
-          data-en="2. llama.cpp ( Granular VRAM Control )"
+          class="text-xs text-slate-400 font-mono"
+          data-en="llama.cpp CLI with exact memory & layer flags:"
         >
-          2. llama.cpp ( Contrôle granulaire VRAM )
+          llama.cpp avec réglages mémoire exacts :
         </span>
         <span class="copy-control">
           <button
@@ -115,5 +167,5 @@ const sysctlId = `${idPrefix}-sysctl-code`;
       </div>
       <pre class="overflow-x-auto text-xs sm:text-[13px] text-amber-300 py-1.5 leading-relaxed"><code id={llamaId}>{commands.llamaCppCommand}</code></pre>
     </div>
-  </div>
+  </details>
 </div>

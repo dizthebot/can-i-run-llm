@@ -1,11 +1,12 @@
-export type HardwareVendor = "nvidia" | "amd" | "apple" | "intel";
+export type HardwareVendor = "nvidia" | "amd" | "apple" | "intel" | "mobile";
 
 export type HardwareCategory =
   | "consumer_gpu"
   | "workstation_gpu"
   | "apple_silicon"
   | "unified_apu"
-  | "cpu_only";
+  | "cpu_only"
+  | "mobile_device";
 
 export type MemoryArchitecture = "dedicated" | "unified";
 

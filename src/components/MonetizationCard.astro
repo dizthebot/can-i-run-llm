@@ -13,8 +13,8 @@ const isRescue = plan.mode === "rescue_overflow";
 
 <aside
   id={`${idPrefix}-card`}
-  aria-label="Options Cloud GPU et Matériel"
-  data-en-aria="Cloud GPU and Local Hardware Options"
+  aria-label="Options pour utiliser cette IA en ligne ou à la maison"
+  data-en-aria="Options to run this AI online or at home"
   class:list={[
     "rounded-2xl p-5 sm:p-6 border transition-colors",
     isRescue
@@ -30,8 +30,8 @@ const isRescue = plan.mode === "rescue_overflow";
           {...(enPlan
             ? {
                 "data-en": isRescue
-                  ? "Anti-VRAM Swap Rescue"
-                  : "Local Setup Optimization",
+                  ? "💡 Solutions to Run This AI"
+                  : "✅ Compatible With Your Device",
               }
             : {})}
           class:list={[
@@ -41,7 +41,7 @@ const isRescue = plan.mode === "rescue_overflow";
               : "bg-emerald-500/15 text-emerald-300 border border-emerald-500/35",
           ]}
         >
-          {isRescue ? "Solution Anti-Swap VRAM" : "Optimisation Setup Local"}
+          {isRescue ? "💡 Solutions pour utiliser cette IA" : "✅ Compatible avec votre appareil"}
         </span>
       </div>
       <h3
@@ -65,26 +65,26 @@ const isRescue = plan.mode === "rescue_overflow";
         <div class="space-y-1">
           <span
             class="text-xs font-mono text-amber-400 font-semibold"
-            data-en="Option A · On-Demand Cloud GPU (Pay-per-second)"
+            data-en="Option 1 · Use Online in Your Browser (PC, Mac & Phone)"
           >
-            Option A · GPU Cloud à la demande (Sans engagement)
+            Option 1 · Utiliser en ligne tout de suite (PC, Mac &amp; Mobile)
           </span>
           <p
             id={`${idPrefix}-cloud-title`}
             {...(enPlan
               ? {
-                  "data-en": `${enPlan.cloudGpu.name} (${enPlan.cloudGpu.vramGb} GB dedicated VRAM)`,
+                  "data-en": `${enPlan.cloudGpu.name} (${enPlan.cloudGpu.vramGb} GB dedicated memory)`,
                 }
               : {})}
             class="text-sm font-bold text-slate-100"
           >
-            {plan.cloudGpu.name} ({plan.cloudGpu.vramGb} Go VRAM dédiée)
+            {plan.cloudGpu.name} ({plan.cloudGpu.vramGb} Go de mémoire dédiée)
           </p>
           <p
             class="text-xs text-slate-400"
-            data-en="Pre-configured Ollama / vLLM template ready in 40 seconds. Billed per second."
+            data-en="Nothing heavy to install: ready in 40 seconds in your browser, billed only for the minutes you use."
           >
-            Template Ollama / vLLM préconfiguré prêt en 40 secondes. Facturation à la seconde.
+            Rien à installer sur votre appareil : prêt en 40 secondes dans votre navigateur, payé uniquement aux minutes utilisées.
           </p>
         </div>
         <a
@@ -103,9 +103,9 @@ const isRescue = plan.mode === "rescue_overflow";
         <div class="space-y-1">
           <span
             class="text-xs font-mono text-emerald-400 font-semibold"
-            data-en="Option B · Recommended Local Hardware"
+            data-en="Option 2 · Recommended Home Hardware (Amazon)"
           >
-            Option B · Matériel Local Recommandé
+            Option 2 · S'équiper pour la maison (Amazon)
           </span>
           <p
             id={`${idPrefix}-hw-title`}

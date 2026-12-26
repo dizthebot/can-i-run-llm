@@ -51,11 +51,11 @@ function test(name: string, fn: () => void): void {
 
 console.log("\n🧪 Running can-i-run-llm Lot 1 Verification Suite...\n");
 
-test("1. data/hardware.json contains 63 valid, unique GPUs/Macs/APUs/CPUs with realistic Apple Silicon caps", () => {
+test("1. data/hardware.json contains 68 valid, unique GPUs/Macs/APUs/CPUs/Mobiles with realistic OS caps", () => {
   assert.equal(
     hardwareCatalog.length,
-    63,
-    `Expected 63 hardware entries, got ${hardwareCatalog.length}`
+    68,
+    `Expected 68 hardware entries, got ${hardwareCatalog.length}`
   );
 
   const slugs = new Set<string>();
@@ -78,7 +78,7 @@ test("1. data/hardware.json contains 63 valid, unique GPUs/Macs/APUs/CPUs with r
     assert.ok(hw.vram_gb > 0, `Invalid vram_gb on ${hw.slug}`);
     assert.ok(hw.bandwidth_gbps > 0, `Invalid bandwidth_gbps on ${hw.slug}`);
 
-    if (hw.vendor === "apple") {
+    if (hw.category === "apple_silicon") {
       assert.equal(hw.memory_type, "unified");
       assert.ok(
         hw.gpu_alloc_ratio >= 0.7 && hw.gpu_alloc_ratio <= 0.75,
@@ -87,6 +87,14 @@ test("1. data/hardware.json contains 63 valid, unique GPUs/Macs/APUs/CPUs with r
       assert.ok(
         hw.os_overhead_gb >= 4.5,
         `Apple Silicon ${hw.slug} os_overhead_gb (${hw.os_overhead_gb}) must reserve >= 4.5 GB for macOS`
+      );
+    }
+
+    if (hw.category === "mobile_device") {
+      assert.equal(hw.memory_type, "unified");
+      assert.ok(
+        hw.gpu_alloc_ratio >= 0.45 && hw.gpu_alloc_ratio <= 0.6,
+        `Mobile device ${hw.slug} gpu_alloc_ratio (${hw.gpu_alloc_ratio}) must reflect iOS/Android per-app RAM ceiling`
       );
     }
   }

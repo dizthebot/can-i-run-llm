@@ -19,6 +19,7 @@ export interface BrowserHardwareMatch {
   detectedLabel: string;
   sourceMethod: "webgpu" | "webgl" | "platform_heuristic";
   confidence: DetectionConfidence;
+  isMobileDevice: boolean;
   needsMemoryConfirmation: boolean;
   variantSlugs: string[];
   explanationFr: string;
@@ -176,7 +177,6 @@ const DISCRETE_AND_APPLE_RULES: readonly GpuRule[] = [
 export function cleanRendererLabel(rawRenderer: string): string {
   const withoutHex = rawRenderer.trim().replace(/\s*\(0x[0-9a-f]+\)/gi, "");
   if (!withoutHex) return "";
-  // Unwrap ANGLE (Vendor, Device Direct3D11..., Version)
   const angleMatch = withoutHex.match(/^ANGLE\s*\([^,]+,\s*([^,)]+)/i);
   const inner = angleMatch?.[1] ? angleMatch[1] : withoutHex;
   return inner
@@ -203,7 +203,7 @@ export function matchBrowserHardwareProbe(
   const cleanedLabel =
     cleanRendererLabel(probe.webgpuDescription || probe.renderer) ||
     probe.vendor ||
-    "Système Local";
+    "Appareil Local";
   const sourceMethod: "webgpu" | "webgl" | "platform_heuristic" =
     probe.webgpuDescription
       ? "webgpu"
@@ -211,11 +211,78 @@ export function matchBrowserHardwareProbe(
         ? "webgl"
         : "platform_heuristic";
 
-  // 1. Check Discrete GPUs & Named Apple Silicon Chips
+  const ua = probe.userAgent ?? "";
+  const isExplicitIphoneOrIpod =
+    /iphone|ipod/i.test(ua) || /iphone|ipod/i.test(probe.platform);
+  const isExplicitIpad =
+    /ipad/i.test(ua) || /ipad/i.test(probe.platform);
+  const isMacDesktopUa =
+    !isExplicitIphoneOrIpod &&
+    !isExplicitIpad &&
+    (/mac/i.test(probe.platform) || /macintosh/i.test(ua));
+  const isIpad =
+    isExplicitIpad || (isMacDesktopUa && (probe.maxTouchPoints ?? 0) > 2);
+  const isTouchAppleMobile = isExplicitIphoneOrIpod || isIpad;
+  const isMacPlatform = isMacDesktopUa && !isIpad;
+  const isAndroidMobile =
+    /android/i.test(ua) ||
+    /\b(adreno|mali-g|immortalis|xclipse|powervr)\b/i.test(combinedGpuText);
+
+  // 1. Mobile First: iPhone / iPad (iOS & iPadOS)
+  if (isTouchAppleMobile) {
+    const defaultSlug = isIpad ? "iphone-ipad-12gb" : "iphone-8gb";
+    const variants = filterVariants(["iphone-8gb", "iphone-ipad-12gb"]);
+    const label = isIpad ? "Apple iPad" : "Apple iPhone";
+
+    return {
+      matchedSlug: ensureSlug(defaultSlug),
+      detectedLabel: label,
+      sourceMethod,
+      confidence: "tier_with_variants",
+      isMobileDevice: true,
+      needsMemoryConfirmation: true,
+      variantSlugs: variants,
+      explanationFr: `${label} détecté ! Voici les IA légères qui tournent directement sur votre appareil (via l'appli gratuite PocketPal AI). Vous pouvez aussi simuler votre PC ou Mac de la maison ci-dessous.`,
+      explanationEn: `${label} detected! Below are the lightweight AI models that run directly offline on your device (via the free PocketPal AI app). You can also test your home PC or Mac below.`,
+    };
+  }
+
+  // 2. Mobile First: Android Smartphones & Tablets
+  if (isAndroidMobile) {
+    const isFlagshipGpu =
+      /adreno\s*\(tm\)\s*(?:740|750|830|[89]\d\d)|immortalis/i.test(
+        combinedGpuText
+      );
+    const defaultAndroidSlug = isFlagshipGpu
+      ? "android-phone-12gb"
+      : "android-phone-8gb";
+    const variants = filterVariants([
+      "android-phone-8gb",
+      "android-phone-12gb",
+      "android-phone-16gb",
+    ]);
+    const gpuTag =
+      cleanedLabel && !/^(webkit|mozilla|google|angle|appareil local)$/i.test(cleanedLabel)
+        ? `Smartphone Android (${cleanedLabel})`
+        : "Smartphone Android";
+
+    return {
+      matchedSlug: ensureSlug(defaultAndroidSlug),
+      detectedLabel: gpuTag,
+      sourceMethod,
+      confidence: "tier_with_variants",
+      isMobileDevice: true,
+      needsMemoryConfirmation: true,
+      variantSlugs: variants,
+      explanationFr: `${gpuTag} détecté ! Voici les IA gratuites capables de tourner hors-ligne sur votre téléphone (via PocketPal AI). Sélectionnez la RAM de votre téléphone ci-dessous — ou testez votre PC / Mac de la maison en 1 tap !`,
+      explanationEn: `${gpuTag} detected! Below are the free AI models that can run offline right on your phone (via PocketPal AI). Confirm your phone's RAM below — or switch to your home PC / Mac in 1 tap!`,
+    };
+  }
+
+  // 3. Check Discrete Desktop/Laptop GPUs & Named Apple Silicon Mac Chips
   for (const rule of DISCRETE_AND_APPLE_RULES) {
     if (rule.pattern.test(combinedGpuText)) {
       let chosenSlug = rule.slug;
-      // Disambiguate 8GB vs 16GB GPU variants when WebGPU maxBufferSize is clearly <= 8.5GB and not capped at 2-4GB default
       if (
         rule.variants &&
         rule.variants.length === 2 &&
@@ -230,7 +297,9 @@ export function matchBrowserHardwareProbe(
 
       const matchedSlug = ensureSlug(chosenSlug);
       const variants = filterVariants(rule.variants ?? []);
-      const needsMem = Boolean(rule.needsMemoryConfirmation && variants.length > 1);
+      const needsMem = Boolean(
+        rule.needsMemoryConfirmation && variants.length > 1
+      );
       const isApple = matchedSlug.startsWith("mac");
 
       return {
@@ -238,31 +307,25 @@ export function matchBrowserHardwareProbe(
         detectedLabel: cleanedLabel,
         sourceMethod,
         confidence: needsMem ? "tier_with_variants" : "exact",
+        isMobileDevice: false,
         needsMemoryConfirmation: needsMem,
         variantSlugs: variants,
         explanationFr: needsMem
           ? isApple
-            ? `Puce détectée (${cleanedLabel}). Par sécurité anti-pistage, les navigateurs masquent la quantité exacte de RAM unifiée Apple : cliquez sur votre taille mémoire ci-dessous pour affiner.`
-            : `Carte détectée (${cleanedLabel}). Ce modèle existe en plusieurs tailles mémoire : vérifiez votre variante ci-dessous.`
-          : `Puce graphique identifiée automatiquement via le navigateur (${cleanedLabel}).`,
+            ? `Mac détecté (${cleanedLabel}). Par confidentialité, les navigateurs masquent la RAM exacte des Mac : cliquez sur votre mémoire ci-dessous.`
+            : `Carte graphique détectée (${cleanedLabel}). Cliquez sur votre capacité mémoire ci-dessous si besoin.`
+          : `Carte graphique identifiée automatiquement (${cleanedLabel}).`,
         explanationEn: needsMem
           ? isApple
-            ? `Chip detected (${cleanedLabel}). Browsers mask exact Apple Unified Memory capacity for anti-fingerprinting privacy — tap your RAM size below to refine.`
-            : `GPU detected (${cleanedLabel}). This card ships in multiple VRAM capacities — confirm your variant below.`
-          : `Graphics processor identified automatically via browser graphics API (${cleanedLabel}).`,
+            ? `Mac detected (${cleanedLabel}). Browsers mask exact Mac RAM capacity for privacy — tap your memory size below.`
+            : `Graphics card detected (${cleanedLabel}). Confirm your memory variant below if needed.`
+          : `Graphics card identified automatically (${cleanedLabel}).`,
       };
     }
   }
 
-  // 2. Safari on macOS (masks renderer as "Apple GPU")
-  const isMacPlatform =
-    /mac/i.test(probe.platform) || /macintosh|mac os x/i.test(probe.userAgent);
-  const isTouchIos =
-    isMacPlatform && (probe.maxTouchPoints ?? 0) > 2;
-  if (
-    (isMacPlatform && !isTouchIos) ||
-    (/apple gpu/i.test(combinedGpuText) && !isTouchIos)
-  ) {
+  // 4. Safari on macOS Desktop (masks renderer as "Apple GPU")
+  if (isMacPlatform || /apple gpu/i.test(combinedGpuText)) {
     const variants = filterVariants([
       "mac-mini-m4-16gb",
       "mac-mini-m4-24gb",
@@ -273,19 +336,20 @@ export function matchBrowserHardwareProbe(
     ]);
     return {
       matchedSlug: ensureSlug("mac-mini-m4-16gb"),
-      detectedLabel: "Mac Apple Silicon (Metal)",
+      detectedLabel: "Mac Apple Silicon",
       sourceMethod,
       confidence: "tier_with_variants",
+      isMobileDevice: false,
       needsMemoryConfirmation: true,
       variantSlugs: variants,
       explanationFr:
-        "Mac Apple Silicon détecté. Safari masque le modèle exact M1/M2/M3/M4 et la taille de RAM unifiée : sélectionnez votre palier mémoire en 1 clic ci-dessous.",
+        "Mac Apple Silicon détecté. Safari masque le modèle exact et la RAM : cliquez sur la mémoire de votre Mac ci-dessous.",
       explanationEn:
-        "Apple Silicon Mac detected. Safari masks the exact M-series tier and Unified RAM size — select your memory tier in 1 click below.",
+        "Apple Silicon Mac detected. Safari masks the exact chip and RAM size — tap your Mac's memory size below.",
     };
   }
 
-  // 3. Integrated Graphics (Intel HD/UHD/Iris, AMD Radeon iGPU) or CPU-only laptops/desktops
+  // 5. Desktop / Office Laptop without Dedicated GPU (Windows / Linux iGPU or CPU)
   const cores = probe.hardwareConcurrency ?? 4;
   const devMem = probe.deviceMemoryGb ?? 8;
   const defaultCpuSlug =
@@ -301,19 +365,20 @@ export function matchBrowserHardwareProbe(
   ]);
 
   const igpuLabel =
-    cleanedLabel && !/^(webkit|mozilla|google|angle)$/i.test(cleanedLabel)
-      ? `${cleanedLabel} (${cores} threads)`
-      : `PC / Ultrabook sans GPU dédié (${cores} threads)`;
+    cleanedLabel && !/^(webkit|mozilla|google|angle|appareil local)$/i.test(cleanedLabel)
+      ? `${cleanedLabel} (${cores} cœurs)`
+      : `PC sans carte graphique dédiée (${cores} cœurs)`;
 
   return {
     matchedSlug: ensureSlug(defaultCpuSlug),
     detectedLabel: igpuLabel,
     sourceMethod,
     confidence: "tier_with_variants",
+    isMobileDevice: false,
     needsMemoryConfirmation: true,
     variantSlugs: cpuVariants,
-    explanationFr: `Graphiques intégrés / CPU détectés (${igpuLabel}). Les navigateurs plafonnent la RAM lisible à 8 Go : confirmez votre RAM réelle (8 Go, 16 Go ou 32 Go) ci-dessous.`,
-    explanationEn: `Integrated graphics / CPU detected (${igpuLabel}). Browsers cap reported RAM at 8 GB — confirm your actual system RAM (8 GB, 16 GB, or 32 GB) below.`,
+    explanationFr: `PC avec puce graphique intégrée détecté (${igpuLabel}). Les navigateurs limitent l'affichage à 8 Go : cliquez sur votre vraie mémoire RAM (8, 16 ou 32 Go) ci-dessous.`,
+    explanationEn: `PC with integrated graphics detected (${igpuLabel}). Browsers cap reported RAM at 8 GB — tap your actual RAM size (8, 16, or 32 GB) below.`,
   };
 }
 
@@ -360,7 +425,6 @@ export async function probeBrowserHardware(): Promise<BrowserHardwareProbe> {
       probe.maxTouchPoints = nav.maxTouchPoints;
     }
 
-    // 1. Try WebGPU high-performance adapter
     if (extNav.gpu && typeof extNav.gpu.requestAdapter === "function") {
       try {
         const adapter = await extNav.gpu.requestAdapter({
@@ -388,7 +452,6 @@ export async function probeBrowserHardware(): Promise<BrowserHardwareProbe> {
     }
   }
 
-  // 2. Query WebGL UNMASKED_RENDERER_WEBGL with high-performance preference
   if (typeof document !== "undefined") {
     try {
       const canvas = document.createElement("canvas");
@@ -421,7 +484,6 @@ export async function probeBrowserHardware(): Promise<BrowserHardwareProbe> {
             probe.renderer = fallbackRenderer;
           }
         }
-        // Release WebGL context immediately to avoid lingering GPU context allocation
         const loseCtx = gl.getExtension("WEBGL_lose_context");
         loseCtx?.loseContext();
       }
@@ -438,15 +500,23 @@ export function formatShortVariantPill(
   locale: SiteLocale
 ): string {
   const unit = locale === "en" ? "GB" : "Go";
+  if (hw.category === "mobile_device") {
+    if (hw.slug.startsWith("iphone")) {
+      return hw.vram_gb >= 12
+        ? `📱 iPhone Pro / iPad (12 ${unit}+)`
+        : `📱 iPhone (8 ${unit})`;
+    }
+    return `📱 Android (${hw.vram_gb} ${unit} RAM)`;
+  }
   if (hw.category === "apple_silicon") {
     const chipMatch = hw.name.match(/M\d(?:\s+(?:Pro|Max|Ultra))?/i);
     const chip = chipMatch?.[0] ?? "Mac";
-    return `${chip} · ${hw.vram_gb} ${unit}`;
+    return `🍎 ${chip} · ${hw.vram_gb} ${unit}`;
   }
   if (hw.category === "cpu_only") {
     return locale === "en"
-      ? `${hw.vram_gb} GB System RAM`
-      : `${hw.vram_gb} Go RAM`;
+      ? `💻 ${hw.vram_gb} GB RAM`
+      : `💻 ${hw.vram_gb} Go RAM`;
   }
   return `${hw.vram_gb} ${unit} VRAM`;
 }

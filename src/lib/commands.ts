@@ -58,6 +58,11 @@ export function buildCrossPairSlug(
   return `${modelSlug}-on-${hardwareSlug}`;
 }
 
+export function tokToWordsPerSec(tokPerSec: number): number {
+  if (tokPerSec <= 0) return 0;
+  return Math.max(1, Math.round(tokPerSec * 0.75));
+}
+
 export function getStatusPresentation(
   status: CompatibilityStatus,
   locale: SiteLocale = "fr"
@@ -71,31 +76,31 @@ export function getStatusPresentation(
   switch (status) {
     case "optimal":
       return {
-        label: "Optimal (100% GPU)",
-        shortLabel: "Optimal",
+        label: isEn ? "Ultra-Smooth" : "Ultra-fluide",
+        shortLabel: isEn ? "Ultra-Smooth" : "Ultra-fluide",
         badgeClass:
           "bg-emerald-500/15 text-emerald-300 border border-emerald-500/40",
         dotClass: "bg-emerald-400",
       };
     case "playable":
       return {
-        label: isEn ? "Smooth / Playable" : "Fluide / Jouable",
-        shortLabel: isEn ? "Playable" : "Jouable",
+        label: isEn ? "Smooth / Comfortable" : "Fluide / Confortable",
+        shortLabel: isEn ? "Playable" : "Fluide",
         badgeClass:
           "bg-amber-500/15 text-amber-300 border border-amber-500/40",
         dotClass: "bg-amber-400",
       };
     case "slow":
       return {
-        label: isEn ? "Slow (RAM Offload)" : "Lent (Offload RAM)",
-        shortLabel: isEn ? "Slow Offload" : "Offload Lent",
+        label: isEn ? "Slow (Low Memory)" : "Lent (Mémoire juste)",
+        shortLabel: isEn ? "Slow" : "Lent",
         badgeClass: "bg-rose-500/15 text-rose-300 border border-rose-500/40",
         dotClass: "bg-rose-400",
       };
     case "incompatible":
       return {
-        label: isEn ? "Insufficient VRAM" : "VRAM Insuffisante",
-        shortLabel: "Incompatible",
+        label: isEn ? "Too Heavy for Device" : "Trop lourd en local",
+        shortLabel: isEn ? "Too heavy" : "Trop lourd",
         badgeClass: "bg-red-500/15 text-red-300 border border-red-500/40",
         dotClass: "bg-red-500",
       };
@@ -232,10 +237,7 @@ export function buildRunpodAffiliateUrl(partners: PartnerIds): string {
 }
 
 /**
- * Computes context-sensitive monetization offers:
- * - When VRAM is insufficient or execution is bottlenecked (`slow` / `incompatible`),
- *   offers immediate 1-click Cloud GPU deployment + cheapest compatible local GPU/Mac upgrade.
- * - When compatible locally, offers fast NVMe Gen4/Thunderbolt model-storage hardware + cloud burst option.
+ * Computes beginner-friendly, context-sensitive Cloud & Hardware recommendations.
  */
 export function buildMonetizationPlan(
   model: LlmModelSpec,
@@ -246,8 +248,10 @@ export function buildMonetizationPlan(
   locale: SiteLocale = "fr"
 ): MonetizationPlan {
   const isEn = locale === "en";
+  const isMobile = hardware.category === "mobile_device";
   const cloudGpu = selectCloudGpuTier(result.memory.total_required_gb);
   const runpodUrl = buildRunpodAffiliateUrl(partners);
+  const wordsPerSec = tokToWordsPerSec(result.estimated_tokens_per_sec);
 
   const needsRescue =
     !result.fits_in_vram ||
@@ -265,21 +269,28 @@ export function buildMonetizationPlan(
       }
     );
 
-    const deficitText =
-      result.memory.vram_deficit_gb > 0
+    const upgradeWordsPerSec = cheapestUpgrade
+      ? tokToWordsPerSec(cheapestUpgrade.result.estimated_tokens_per_sec)
+      : 0;
+
+    const deficitText = isMobile
+      ? isEn
+        ? `Large AI models like ${model.name} (${result.memory.total_required_gb} GB) exceed smartphone app memory limits (${result.memory.usable_vram_default_gb} GB usable).`
+        : `Les grandes IA comme ${model.name} (${result.memory.total_required_gb} Go) dépassent la mémoire autorisée sur un téléphone (${result.memory.usable_vram_default_gb} Go utilisables).`
+      : result.memory.vram_deficit_gb > 0
         ? isEn
-          ? `${hardware.name} is short by ${result.memory.vram_deficit_gb} GB of usable VRAM.`
-          : `Il manque ${result.memory.vram_deficit_gb} Go de VRAM sur ${hardware.name}.`
+          ? `Your device is short by ${result.memory.vram_deficit_gb} GB of memory to run ${model.name} smoothly.`
+          : `Il manque ${result.memory.vram_deficit_gb} Go de mémoire sur ${hardware.name} pour lancer ${model.name} confortablement.`
         : isEn
-          ? `Memory bandwidth bottlenecks ${model.name} to ~${result.estimated_tokens_per_sec} tok/s.`
-          : `La bande passante mémoire limite ${model.name} à ${result.estimated_tokens_per_sec} tok/s.`;
+          ? `${hardware.name} runs ${model.name} too slowly (~${wordsPerSec} words/sec).`
+          : `${hardware.name} fait tourner ${model.name} trop lentement (~${wordsPerSec} mots/sec).`;
 
     const hardwareOffer: HardwareAffiliateOffer = cheapestUpgrade
       ? {
           title: cheapestUpgrade.hardware.name,
           subtitle: isEn
-            ? `Most affordable local hardware running ${model.name} (${result.quant}) 100% in VRAM (~${cheapestUpgrade.result.estimated_tokens_per_sec} tok/s).`
-            : `Matériel local le plus abordable faisant tourner ${model.name} (${result.quant}) à 100 % en VRAM (~${cheapestUpgrade.result.estimated_tokens_per_sec} tok/s).`,
+            ? `Most affordable home machine able to run ${model.name} locally with full speed (~${upgradeWordsPerSec} words/sec).`
+            : `Le matériel le plus abordable pour faire tourner ${model.name} chez vous en toute fluidité (~${upgradeWordsPerSec} mots/sec).`,
           priceEstimateUsd: cheapestUpgrade.hardware.approx_price_usd,
           estimatedTokPerSec:
             cheapestUpgrade.result.estimated_tokens_per_sec,
@@ -289,16 +300,16 @@ export function buildMonetizationPlan(
             partners.amazonDomain
           ),
           ctaLabel: isEn
-            ? `Check ${cheapestUpgrade.hardware.name} (~$${cheapestUpgrade.hardware.approx_price_usd})`
-            : `Voir ${cheapestUpgrade.hardware.name} (~$${cheapestUpgrade.hardware.approx_price_usd})`,
+            ? `See ${cheapestUpgrade.hardware.name} on Amazon (~$${cheapestUpgrade.hardware.approx_price_usd})`
+            : `Voir ${cheapestUpgrade.hardware.name} sur Amazon (~$${cheapestUpgrade.hardware.approx_price_usd})`,
         }
       : {
           title: isEn
-            ? "Apple Mac Studio Ultra 256GB / Multi-GPU Server"
-            : "Apple Mac Studio Ultra 256GB / Serveur Multi-GPU",
+            ? "Apple Mac Studio Ultra (192GB–256GB)"
+            : "Apple Mac Studio Ultra (192 Go – 256 Go)",
           subtitle: isEn
-            ? `Frontier scale model (${result.memory.total_required_gb} GB required) exceeding single consumer GPUs.`
-            : `Modèle géant (${result.memory.total_required_gb} Go requis) dépassant les cartes grand public mono-GPU.`,
+            ? `Giant AI model (${result.memory.total_required_gb} GB) requiring a high-memory workstation.`
+            : `IA géante (${result.memory.total_required_gb} Go) nécessitant une station haute mémoire.`,
           priceEstimateUsd: 5599,
           url: buildAmazonAffiliateUrl(
             "Apple Mac Studio Ultra 192GB 256GB",
@@ -306,28 +317,62 @@ export function buildMonetizationPlan(
             partners.amazonDomain
           ),
           ctaLabel: isEn
-            ? "Explore high-VRAM local workstations"
-            : "Voir stations locales haute capacité",
+            ? "Explore high-memory workstations on Amazon"
+            : "Voir les stations haute mémoire sur Amazon",
         };
 
     return {
       mode: "rescue_overflow",
       headline: isEn
-        ? `VRAM Overflow Detected (${result.memory.total_required_gb} GB required vs ${result.memory.usable_vram_default_gb} GB usable)`
-        : `Débordement VRAM détecté (${result.memory.total_required_gb} Go requis vs ${result.memory.usable_vram_default_gb} Go disponibles)`,
+        ? `Your device lacks memory for this AI (${result.memory.total_required_gb} GB needed vs ${result.memory.usable_vram_default_gb} GB available)`
+        : `Votre appareil manque de mémoire pour cette IA (${result.memory.total_required_gb} Go requis pour ${result.memory.usable_vram_default_gb} Go disponibles)`,
       diagnosis: isEn
-        ? `${deficitText} Avoid SSD swap thrashing or PCIe bottlenecks by spinning up an on-demand Cloud GPU or upgrading to the next local VRAM tier.`
-        : `${deficitText} Évitez le swap disque ou le ralentissement PCIe en déployant une instance GPU Cloud à l'heure ou en passant au palier matériel supérieur.`,
+        ? `${deficitText} You can either use it online right now in your browser (nothing heavy to install, even from a phone), or check compatible home hardware.`
+        : `${deficitText} Vous pouvez soit l'utiliser tout de suite en ligne dans votre navigateur (sans rien installer, même sur mobile), soit voir le matériel compatible pour la maison.`,
       cloudGpu,
       runpodUrl,
       runpodCtaLabel: isEn
-        ? `Deploy on ${cloudGpu.name} ($${cloudGpu.pricePerHourUsd}/hr)`
-        : `Lancer sur ${cloudGpu.name} ($${cloudGpu.pricePerHourUsd}/h)`,
+        ? `☁️ Use this AI online now ($${cloudGpu.pricePerHourUsd}/hr)`
+        : `☁️ Utiliser cette IA en ligne maintenant ($${cloudGpu.pricePerHourUsd}/h)`,
       hardwareOffer,
     };
   }
 
-  // Compatible locally -> non-intrusive storage / workstation optimization offer
+  // Compatible locally -> offer smart home mini-PC (if on mobile) or fast SSD storage (if on PC/Mac)
+  if (isMobile) {
+    return {
+      mode: "pro_local_setup",
+      headline: isEn
+        ? `Great news: ${model.name} can run offline on your phone (~${wordsPerSec} words/sec)`
+        : `Bonne nouvelle : ${model.name} peut tourner hors-ligne sur votre téléphone (~${wordsPerSec} mots/sec)`,
+      diagnosis: isEn
+        ? `Install the free PocketPal AI app to chat offline! Want to run 10× smarter AI models (14B–32B) silently at home without draining your phone battery?`
+        : `Utilisez l'appli gratuite PocketPal AI pour discuter hors-ligne ! Et si vous voulez faire tourner des IA 10× plus puissantes à la maison sans vider votre batterie :`,
+      cloudGpu,
+      runpodUrl,
+      runpodCtaLabel: isEn
+        ? `☁️ Run big AI models in mobile browser ($${cloudGpu.pricePerHourUsd}/hr)`
+        : `☁️ Lancer une grosse IA dans le navigateur ($${cloudGpu.pricePerHourUsd}/h)`,
+      hardwareOffer: {
+        title: isEn
+          ? "Apple Mac Mini M4 (Silent Home AI Box)"
+          : "Apple Mac Mini M4 (Mini-PC IA silencieux pour la maison)",
+        subtitle: isEn
+          ? "Compact, silent 25W desktop able to host local ChatGPT-class AIs 24/7 on your home Wi-Fi."
+          : "Compact et silencieux (25 W), idéal pour héberger vos IA privées 24h/24 sur le Wi-Fi de la maison.",
+        priceEstimateUsd: 599,
+        url: buildAmazonAffiliateUrl(
+          "Apple Mac Mini M4 16GB 24GB",
+          partners.amazonTag,
+          partners.amazonDomain
+        ),
+        ctaLabel: isEn
+          ? "See Apple Mac Mini M4 on Amazon (~$599)"
+          : "Voir l'Apple Mac Mini M4 sur Amazon (~599 $)",
+      },
+    };
+  }
+
   const isApple = hardware.vendor === "apple";
   const storageQuery = isApple
     ? "Thunderbolt 4 NVMe SSD 2TB External Enclosure"
@@ -336,27 +381,27 @@ export function buildMonetizationPlan(
   return {
     mode: "pro_local_setup",
     headline: isEn
-      ? `${hardware.name} runs ${model.name} natively at ~${result.estimated_tokens_per_sec} tok/s`
-      : `${hardware.name} exécute ${model.name} nativement à ~${result.estimated_tokens_per_sec} tok/s`,
+      ? `Good news: ${hardware.name} runs ${model.name} smoothly (~${wordsPerSec} words/sec)`
+      : `Bonne nouvelle : ${hardware.name} fait tourner ${model.name} avec fluidité (~${wordsPerSec} mots/sec)`,
     diagnosis: isEn
-      ? `Loading ${result.memory.weights_gb} GB of GGUF weights from disk happens on every cold start. A Gen4 NVMe SSD (7,450 MB/s) cuts model load time under 2 seconds.`
-      : `Les ${result.memory.weights_gb} Go de poids GGUF doivent être chargés depuis votre SSD à chaque démarrage à froid. Un SSD NVMe Gen4 (7 450 Mo/s) réduit le chargement initial à moins de 2 secondes.`,
+      ? `This AI takes ${result.memory.weights_gb} GB of disk space. A fast 2TB NVMe SSD lets you keep multiple AI models ready to launch in under 2 seconds without filling up your main drive.`
+      : `Cette IA occupe ${result.memory.weights_gb} Go sur votre disque. Un SSD rapide de 2 To permet de garder plusieurs IA prêtes à démarrer en 2 secondes sans saturer votre disque principal.`,
     cloudGpu,
     runpodUrl,
     runpodCtaLabel: isEn
-      ? `Need batch API throughput? Deploy ${cloudGpu.name} ($${cloudGpu.pricePerHourUsd}/hr)`
-      : `Besoin de batch API ? Déployer sur ${cloudGpu.name} ($${cloudGpu.pricePerHourUsd}/h)`,
+      ? `☁️ Need more power? Run in Cloud ($${cloudGpu.pricePerHourUsd}/hr)`
+      : `☁️ Besoin de plus gros modèles ? Lancer en ligne ($${cloudGpu.pricePerHourUsd}/h)`,
     hardwareOffer: {
       title: isApple
         ? isEn
-          ? "External Thunderbolt NVMe SSD 2TB (3,800 MB/s)"
-          : "SSD Externe NVMe Thunderbolt 2 To (3 800 Mo/s)"
+          ? "External Thunderbolt NVMe SSD 2TB"
+          : "SSD Externe Rapide Thunderbolt 2 To"
         : isEn
-          ? "PCIe 4.0 NVMe SSD 2TB (7,450 MB/s)"
-          : "SSD NVMe PCIe 4.0 2 To (7 450 Mo/s)",
+          ? "Fast NVMe SSD 2TB (7,450 MB/s)"
+          : "SSD Rapide NVMe 2 To (7 450 Mo/s)",
       subtitle: isEn
-        ? `Ideal dedicated drive for storing multiple GGUF quantizations (${model.name}, Qwen, Llama, DeepSeek) without filling your OS disk.`
-        : `Idéal pour stocker plusieurs quantizations GGUF (${model.name}, Qwen, Llama, DeepSeek) sans saturer votre disque système.`,
+        ? `Store dozens of local AI models (${model.name}, Qwen, Llama, DeepSeek) without slowing down your computer.`
+        : `Stockez des dizaines d'IA locales (${model.name}, Qwen, Llama, DeepSeek) sans encombrer votre ordinateur.`,
       priceEstimateUsd: 159,
       url: buildAmazonAffiliateUrl(
         storageQuery,
@@ -364,8 +409,8 @@ export function buildMonetizationPlan(
         partners.amazonDomain
       ),
       ctaLabel: isEn
-        ? "Upgrade GGUF NVMe Storage (~$159)"
-        : "Optimiser le stockage GGUF (~$159)",
+        ? "See 2TB Fast SSD on Amazon (~$159)"
+        : "Voir les SSD 2 To sur Amazon (~159 $)",
     },
   };
 }

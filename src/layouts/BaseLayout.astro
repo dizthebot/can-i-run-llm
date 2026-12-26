@@ -125,8 +125,11 @@ const canonicalUrl = `${siteOrigin}${cleanPath || "/"}`;
             <span class="font-bold text-sm sm:text-base tracking-tight text-slate-100 leading-none truncate">
               Can I Run This <span class="text-amber-400">LLM</span>?
             </span>
-            <span class="hidden sm:block text-[11px] font-mono text-slate-400 mt-1">
-              VRAM · GQA/MLA KV-Cache · tok/s
+            <span
+              data-en="Test which AI runs on your PC, Mac or Phone"
+              class="hidden sm:block text-[11px] text-slate-400 mt-1"
+            >
+              Testez quelles IA tournent sur votre PC, Mac ou Mobile
             </span>
           </span>
         </a>
@@ -139,26 +142,26 @@ const canonicalUrl = `${siteOrigin}${cleanPath || "/"}`;
           <a
             href="/#calculator"
             id="nav-calc-link"
-            data-en="Calculator"
+            data-en="Test my device"
             class="px-2 sm:px-2.5 py-1.5 rounded-md text-slate-300 hover:text-amber-400 hover:bg-slate-800/50 transition-colors"
           >
-            Calculateur
+            Faire le test
           </a>
           <a
             href="/#models-matrix"
             id="nav-models-link"
-            data-en="Models (60)"
+            data-en="All 60 AIs"
             class="hidden sm:inline-block px-2 sm:px-2.5 py-1.5 rounded-md text-slate-300 hover:text-amber-400 hover:bg-slate-800/50 transition-colors"
           >
-            Modèles (60)
+            Les 60 IA
           </a>
           <a
             href="/guides/best-gpu-for-local-llm"
             id="nav-guides-link"
-            data-en="Buying Guides"
+            data-en="Which PC / Mac to buy?"
             class="px-2 sm:px-2.5 py-1.5 rounded-md text-amber-300 hover:text-amber-200 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 transition-colors"
           >
-            Guides Matériel
+            Quel PC / Mac choisir ?
           </a>
           <code class="hidden lg:inline-flex items-center px-3 py-1 rounded-md bg-[#13181e] border border-slate-700/80 text-xs text-amber-300">
             npx can-i-run-this-llm
