@@ -12,6 +12,9 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
 concurrency:
   group: sync-hf-space
   cancel-in-progress: true
@@ -70,11 +73,12 @@ jobs:
             exit 1
           fi
 
+          PAYLOAD=$(jq -nc --arg name "$SPACE_NAME" '{type:"space",name:$name,sdk:"static",private:false}')
           CREATE_HTTP=$(curl -s -o /tmp/hf-create.json -w "%{http_code}" \
             -X POST "https://huggingface.co/api/repos/create" \
             -H "Authorization: Bearer ${HF_TOKEN}" \
             -H "Content-Type: application/json" \
-            -d "{\"type\":\"space\",\"name\":\"${SPACE_NAME}\",\"sdk\":\"static\",\"private\":false}")
+            -d "$PAYLOAD")
 
           if [ "$CREATE_HTTP" != "200" ] && [ "$CREATE_HTTP" != "201" ] && [ "$CREATE_HTTP" != "409" ]; then
             echo "::warning::Space create returned HTTP ${CREATE_HTTP}"

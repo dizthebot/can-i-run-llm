@@ -45,8 +45,18 @@ jobs:
       - name: Optional version bump
         if: inputs.version_bump != 'none'
         working-directory: cli
+        env:
+          VERSION_BUMP: ${{ inputs.version_bump }}
         run: |
-          npm version "${{ inputs.version_bump }}" --no-git-tag-version
+          case "$VERSION_BUMP" in
+            patch|minor|major)
+              npm version "$VERSION_BUMP" --no-git-tag-version
+              ;;
+            *)
+              echo "::error::Invalid version_bump value"
+              exit 1
+              ;;
+          esac
 
       - name: Build CLI & Run Full Test Gate
         run: |
