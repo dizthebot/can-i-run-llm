@@ -135,26 +135,40 @@ async function main(): Promise<void> {
     );
   }
 
-  const response = await fetch(INDEXNOW_ENDPOINT, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json; charset=utf-8",
-      "User-Agent": `can-i-run-llm-indexnow/1.0 (+${parsedSite.origin})`,
-    },
-    body: JSON.stringify(payload),
-  });
+  for (let postAttempt = 1; postAttempt <= 4; postAttempt++) {
+    const response = await fetch(INDEXNOW_ENDPOINT, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json; charset=utf-8",
+        "User-Agent": `can-i-run-llm-indexnow/1.0 (+${parsedSite.origin})`,
+      },
+      body: JSON.stringify(payload),
+    });
 
-  const responseText = (await response.text()).trim();
-  if (response.status === 200 || response.status === 202) {
-    console.log(
-      `✅ IndexNow accepted all ${payload.urlList.length} URLs! (HTTP ${response.status}${responseText ? `: ${responseText}` : ""})`
+    const responseText = (await response.text()).trim();
+    if (response.status === 200 || response.status === 202) {
+      console.log(
+        `✅ IndexNow accepted all ${payload.urlList.length} URLs! (HTTP ${response.status}${responseText ? `: ${responseText}` : ""})`
+      );
+      return;
+    }
+
+    if (
+      response.status === 403 &&
+      responseText.includes("SiteVerificationNotCompleted") &&
+      postAttempt < 4
+    ) {
+      console.log(
+        `  ⏳ IndexNow verifying domain ownership (attempt ${postAttempt}/4), retrying in 10s...`
+      );
+      await sleep(10_000);
+      continue;
+    }
+
+    throw new Error(
+      `IndexNow returned HTTP ${response.status}: ${responseText || response.statusText}`
     );
-    return;
   }
-
-  throw new Error(
-    `IndexNow returned HTTP ${response.status}: ${responseText || response.statusText}`
-  );
 }
 
 main().catch((err: unknown) => {
