@@ -174,14 +174,13 @@ const DISCRETE_AND_APPLE_RULES: readonly GpuRule[] = [
 ];
 
 export function cleanRendererLabel(rawRenderer: string): string {
-  const trimmed = rawRenderer.trim();
-  if (!trimmed) return "";
+  const withoutHex = rawRenderer.trim().replace(/\s*\(0x[0-9a-f]+\)/gi, "");
+  if (!withoutHex) return "";
   // Unwrap ANGLE (Vendor, Device Direct3D11..., Version)
-  const angleMatch = trimmed.match(/^ANGLE\s*\([^,]+,\s*([^,)]+)/i);
-  const inner = angleMatch?.[1] ? angleMatch[1] : trimmed;
+  const angleMatch = withoutHex.match(/^ANGLE\s*\([^,]+,\s*([^,)]+)/i);
+  const inner = angleMatch?.[1] ? angleMatch[1] : withoutHex;
   return inner
     .replace(/^ANGLE Metal Renderer:\s*/i, "")
-    .replace(/\s*\(0x[0-9a-f]+\)/gi, "")
     .replace(/\s*Direct3D\d+.*$/i, "")
     .replace(/\s*\/PCIe\/SSE2$/i, "")
     .replace(/\s*vs_\d+_\d+.*$/i, "")
