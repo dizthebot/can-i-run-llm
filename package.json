@@ -1,0 +1,26 @@
+{
+  "name": "can-i-run-llm",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Programmatic VRAM, GQA/MLA KV-Cache & Memory Bandwidth LLM Compatibility Matrix",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "typecheck": "tsc --noEmit",
+    "test:calc": "tsx src/lib/calculator.test.ts",
+    "sync:models": "tsx scripts/sync-models.ts"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.5.3",
+    "tailwindcss": "^4.3.5"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3"
+  }
+}
