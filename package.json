@@ -10,6 +10,7 @@
     "preview": "astro preview",
     "typecheck": "tsc --noEmit",
     "test:calc": "tsx src/lib/calculator.test.ts",
+    "test:sync": "tsx scripts/sync-models.test.ts",
     "sync:models": "tsx scripts/sync-models.ts"
   },
   "dependencies": {
