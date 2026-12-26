@@ -8,7 +8,7 @@ Matrice programmatique et calculateur physique de compatibilité **VRAM, KV-Cach
 - **`scripts/sync-models.ts`** : Pipeline ETL interrogeant l'API Hugging Face Hub (validation stricte des identifiants `owner/repo` et fallback automatique sur miroirs publics pour les `config.json` *gated* sans besoin de `HF_TOKEN`).
 - **`src/` & `public/_headers`** : Site statique Astro + Tailwind CSS v4 générant 862 pages statiques (`/` simulateur temps réel, `/404`, 60 fiches `/models/[slug]`, top `MAX_CROSS_PAGES = 800` `/run/[model]-on-[hardware]`, `sitemap-index.xml`) protégées par en-têtes Edge **CSP, HSTS, X-Frame-Options et échappement anti-XSS JSON-in-HTML**.
 - **`.github/workflows/daily-update.yml`** : Cron quotidien (03h17 UTC) synchronisant les nouveaux modèles Hugging Face, validant les 5 suites de tests + intégrité des liens internes avant tout commit.
-- **`cli/`** : Package autonome zéro dépendance (`npx can-i-run-llm`) détectant le GPU, Mac ou processeur local (`execFileSync` sans shell) sous Windows, macOS et Linux.
+- **`cli/`** : Package autonome zéro dépendance (`npx can-i-run-this-llm`) détectant le GPU, Mac ou processeur local (`execFileSync` sans shell) sous Windows, macOS et Linux.
 
 ## Commandes Locales
 

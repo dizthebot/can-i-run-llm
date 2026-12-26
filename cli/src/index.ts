@@ -100,10 +100,10 @@ function padEndVisible(str: string, width: number): string {
 
 function printHelp(): void {
   process.stdout.write(`
-can-i-run-llm — Physics-based Local LLM VRAM, KV-Cache & Speed Detector
+can-i-run-this-llm — Physics-based Local LLM VRAM, KV-Cache & Speed Detector
 
 USAGE:
-  npx can-i-run-llm [options]
+  npx can-i-run-this-llm [options]
 
 OPTIONS:
   --gpu=<slug|name>     Simulate a specific GPU or Mac (e.g. --gpu=rtx-4090-24gb, --gpu="m4 max")

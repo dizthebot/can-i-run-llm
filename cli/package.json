@@ -1,10 +1,10 @@
 {
-  "name": "can-i-run-llm",
+  "name": "can-i-run-this-llm",
   "version": "1.0.0",
-  "description": "Detect your local GPU or Apple Silicon Mac and instantly see which open-weights LLMs (Llama, Qwen, DeepSeek, Gemma, Mistral) run at 30+ tok/s.",
+  "description": "Detect your local GPU, Apple Silicon Mac, or CPU and instantly see which open-weights LLMs (Llama, Qwen, DeepSeek, Gemma, Mistral) run at 30+ tok/s.",
   "type": "module",
   "bin": {
-    "can-i-run-llm": "./dist/index.js"
+    "can-i-run-this-llm": "./dist/index.js"
   },
   "files": [
     "dist",

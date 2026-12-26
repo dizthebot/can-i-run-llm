@@ -1,0 +1,74 @@
+name: Publish CLI to npm (100% Cloud)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_bump:
+        description: "Optional version bump before publishing (use 'none' for initial 1.0.0 release)"
+        required: true
+        default: "none"
+        type: choice
+        options:
+          - none
+          - patch
+          - minor
+          - major
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: publish-cli-npm
+  cancel-in-progress: false
+
+jobs:
+  publish-npm:
+    name: Build, Test & Publish can-i-run-this-llm
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22 LTS & npm Registry
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          registry-url: "https://registry.npmjs.org"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Optional version bump
+        if: inputs.version_bump != 'none'
+        working-directory: cli
+        run: |
+          npm version "${{ inputs.version_bump }}" --no-git-tag-version
+
+      - name: Build CLI & Run Full Test Gate
+        run: |
+          npm run build:cli
+          npm run typecheck
+          npm run test:cli
+
+      - name: Publish can-i-run-this-llm to npm with SLSA Provenance
+        working-directory: cli
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          npm publish --provenance --access public
+
+      - name: Commit bumped cli/package.json back to main
+        if: inputs.version_bump != 'none'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add cli/package.json
+          if ! git diff --staged --quiet; then
+            NEW_VER=$(node -e 'console.log(JSON.parse(require("node:fs").readFileSync("cli/package.json","utf8")).version)')
+            git commit -m "chore(cli): release can-i-run-this-llm v${NEW_VER}"
+            git push origin HEAD:main
+          fi
