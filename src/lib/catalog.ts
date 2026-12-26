@@ -43,23 +43,38 @@ export function getPairHref(modelSlug: string, hardwareSlug: string): string {
 export function getPartnerIdsFromEnv(): PartnerIds {
   const metaEnv = (
     import.meta as unknown as {
-      env?: Record<string, string | undefined>;
+      env?: {
+        PUBLIC_RUNPOD_REF_ID?: string;
+        PUBLIC_RUNPOD_TEMPLATE_ID?: string;
+        PUBLIC_AMAZON_TAG?: string;
+        PUBLIC_AMAZON_DOMAIN?: string;
+      };
     }
   ).env;
   const nodeEnv =
     typeof process !== "undefined" && process.env ? process.env : undefined;
 
-  const readVar = (key: string): string | undefined =>
-    nodeEnv?.[key]?.trim() || metaEnv?.[key]?.trim() || undefined;
-
-  const amazonDomain = readVar("PUBLIC_AMAZON_DOMAIN");
+  const runpodRef =
+    nodeEnv?.["PUBLIC_RUNPOD_REF_ID"]?.trim() ||
+    metaEnv?.PUBLIC_RUNPOD_REF_ID?.trim() ||
+    DEFAULT_PARTNER_IDS.runpodRef;
+  const runpodTemplateId =
+    nodeEnv?.["PUBLIC_RUNPOD_TEMPLATE_ID"]?.trim() ||
+    metaEnv?.PUBLIC_RUNPOD_TEMPLATE_ID?.trim() ||
+    DEFAULT_PARTNER_IDS.runpodTemplateId;
+  const amazonTag =
+    nodeEnv?.["PUBLIC_AMAZON_TAG"]?.trim() ||
+    metaEnv?.PUBLIC_AMAZON_TAG?.trim() ||
+    DEFAULT_PARTNER_IDS.amazonTag;
+  const amazonDomain =
+    nodeEnv?.["PUBLIC_AMAZON_DOMAIN"]?.trim() ||
+    metaEnv?.PUBLIC_AMAZON_DOMAIN?.trim() ||
+    undefined;
 
   return {
-    runpodRef: readVar("PUBLIC_RUNPOD_REF_ID") ?? DEFAULT_PARTNER_IDS.runpodRef,
-    runpodTemplateId:
-      readVar("PUBLIC_RUNPOD_TEMPLATE_ID") ??
-      DEFAULT_PARTNER_IDS.runpodTemplateId,
-    amazonTag: readVar("PUBLIC_AMAZON_TAG") ?? DEFAULT_PARTNER_IDS.amazonTag,
+    runpodRef,
+    runpodTemplateId,
+    amazonTag,
     ...(amazonDomain ? { amazonDomain } : {}),
   };
 }
