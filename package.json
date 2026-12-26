@@ -1,5 +1,5 @@
 {
-  "name": "can-i-run-llm",
+  "name": "can-i-run-llm-monorepo",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -8,10 +8,14 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc -p cli/tsconfig.json --noEmit",
+    "build:cli": "tsc -p cli/tsconfig.json && node cli/scripts/sync-data.mjs",
+    "cli": "node cli/dist/index.js",
     "test:calc": "tsx src/lib/calculator.test.ts",
     "test:sync": "tsx scripts/sync-models.test.ts",
     "test:ui": "tsx src/lib/commands.test.ts",
+    "test:cli": "tsx cli/src/cli.test.ts",
+    "test:all": "npm run test:calc && npm run test:sync && npm run test:ui && npm run test:cli",
     "sync:models": "tsx scripts/sync-models.ts"
   },
   "dependencies": {

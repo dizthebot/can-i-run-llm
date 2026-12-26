@@ -1,0 +1,102 @@
+name: Daily Hugging Face Models Sync
+
+on:
+  schedule:
+    # Runs every day at 03:17 UTC (avoids 03:00 sharp GitHub Actions queue congestion)
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+    inputs:
+      max_models:
+        description: "Maximum number of LLM specifications to retain in data/models.json"
+        required: false
+        default: "60"
+        type: string
+      force_commit:
+        description: "Force commit even if only updated_at timestamps changed"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-hf-models-sync
+  cancel-in-progress: false
+
+jobs:
+  sync-and-verify:
+    name: Sync Hugging Face Hub & Validate Astro Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22 LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Snapshot semantic model fingerprint before sync
+        id: pre_hash
+        run: |
+          HASH=$(node -e '
+            const fs = require("node:fs");
+            if (!fs.existsSync("data/models.json")) { console.log("empty"); process.exit(0); }
+            const raw = JSON.parse(fs.readFileSync("data/models.json", "utf8"));
+            const normalized = raw.map(({ updated_at, downloads_30d, likes, popularity_score, ...rest }) => ({
+              ...rest,
+              popularity_bucket: Math.round((popularity_score || 0) / 25)
+            }));
+            const crypto = require("node:crypto");
+            console.log(crypto.createHash("sha256").update(JSON.stringify(normalized)).digest("hex"));
+          ')
+          echo "fingerprint=$HASH" >> "$GITHUB_OUTPUT"
+
+      - name: Execute Hugging Face ETL Pipeline
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          SYNC_MAX_MODELS: ${{ inputs.max_models || '60' }}
+        run: npm run sync:models
+
+      - name: Build standalone CLI & run full verification gate
+        run: |
+          npm run build:cli
+          npm run typecheck
+          npm run test:all
+          npm run build
+
+      - name: Snapshot semantic model fingerprint after sync
+        id: post_hash
+        run: |
+          HASH=$(node -e '
+            const fs = require("node:fs");
+            const raw = JSON.parse(fs.readFileSync("data/models.json", "utf8"));
+            const normalized = raw.map(({ updated_at, downloads_30d, likes, popularity_score, ...rest }) => ({
+              ...rest,
+              popularity_bucket: Math.round((popularity_score || 0) / 25)
+            }));
+            const crypto = require("node:crypto");
+            console.log(crypto.createHash("sha256").update(JSON.stringify(normalized)).digest("hex"));
+          ')
+          echo "fingerprint=$HASH" >> "$GITHUB_OUTPUT"
+
+      - name: Commit & push updated catalog (triggers Cloudflare Pages deploy)
+        if: steps.pre_hash.outputs.fingerprint != steps.post_hash.outputs.fingerprint || inputs.force_commit == true
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/models.json
+          if git diff --staged --quiet; then
+            echo "No staged changes in data/models.json."
+            exit 0
+          fi
+          MODEL_COUNT=$(node -e 'console.log(JSON.parse(require("node:fs").readFileSync("data/models.json","utf8")).length)')
+          git commit -m "chore(data): auto-sync ${MODEL_COUNT} Hugging Face LLM specs [skip ci]"
+          git push origin HEAD:main

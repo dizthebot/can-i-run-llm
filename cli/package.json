@@ -1,0 +1,46 @@
+{
+  "name": "can-i-run-llm",
+  "version": "1.0.0",
+  "description": "Detect your local GPU or Apple Silicon Mac and instantly see which open-weights LLMs (Llama, Qwen, DeepSeek, Gemma, Mistral) run at 30+ tok/s.",
+  "type": "module",
+  "bin": {
+    "can-i-run-llm": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node scripts/sync-data.mjs",
+    "test": "tsx src/cli.test.ts",
+    "start": "node dist/index.js"
+  },
+  "keywords": [
+    "llm",
+    "vram",
+    "ollama",
+    "llama.cpp",
+    "gguf",
+    "gpu",
+    "apple-silicon",
+    "localllama",
+    "deepseek",
+    "qwen"
+  ],
+  "author": "can-i-run-llm",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Jybzer/can-i-run-llm.git",
+    "directory": "cli"
+  },
+  "homepage": "https://can-i-run-llm.pages.dev",
+  "engines": {
+    "node": ">=18.18.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3"
+  }
+}
