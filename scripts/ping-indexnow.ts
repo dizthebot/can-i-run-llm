@@ -135,40 +135,50 @@ async function main(): Promise<void> {
     );
   }
 
-  for (let postAttempt = 1; postAttempt <= 4; postAttempt++) {
-    const response = await fetch(INDEXNOW_ENDPOINT, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json; charset=utf-8",
-        "User-Agent": `can-i-run-llm-indexnow/1.0 (+${parsedSite.origin})`,
-      },
-      body: JSON.stringify(payload),
-    });
+  const endpoints = [
+    INDEXNOW_ENDPOINT,
+    "https://yandex.com/indexnow",
+  ];
 
-    const responseText = (await response.text()).trim();
-    if (response.status === 200 || response.status === 202) {
-      console.log(
-        `✅ IndexNow accepted all ${payload.urlList.length} URLs! (HTTP ${response.status}${responseText ? `: ${responseText}` : ""})`
+  for (const endpoint of endpoints) {
+    for (let postAttempt = 1; postAttempt <= 3; postAttempt++) {
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json; charset=utf-8",
+          "User-Agent": `can-i-run-llm-indexnow/1.0 (+${parsedSite.origin})`,
+        },
+        body: JSON.stringify(payload),
+      });
+
+      const responseText = (await response.text()).trim();
+      if (response.status === 200 || response.status === 202) {
+        console.log(
+          `✅ IndexNow (${endpoint}) accepted all ${payload.urlList.length} URLs! (HTTP ${response.status}${responseText ? `: ${responseText}` : ""})`
+        );
+        return;
+      }
+
+      if (
+        response.status === 403 &&
+        responseText.includes("SiteVerificationNotCompleted") &&
+        postAttempt < 3
+      ) {
+        console.log(
+          `  ⏳ IndexNow (${endpoint}) verifying domain ownership (attempt ${postAttempt}/3), retrying in 6s...`
+        );
+        await sleep(6_000);
+        continue;
+      }
+
+      console.warn(
+        `  ⚠️ IndexNow (${endpoint}) returned HTTP ${response.status}: ${responseText || response.statusText}`
       );
-      return;
+      break;
     }
-
-    if (
-      response.status === 403 &&
-      responseText.includes("SiteVerificationNotCompleted") &&
-      postAttempt < 4
-    ) {
-      console.log(
-        `  ⏳ IndexNow verifying domain ownership (attempt ${postAttempt}/4), retrying in 10s...`
-      );
-      await sleep(10_000);
-      continue;
-    }
-
-    throw new Error(
-      `IndexNow returned HTTP ${response.status}: ${responseText || response.statusText}`
-    );
   }
+
+  throw new Error("All IndexNow consortium endpoints failed verification.");
 }
 
 main().catch((err: unknown) => {
