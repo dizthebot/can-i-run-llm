@@ -30,7 +30,7 @@ npm run test:all        # Exécute les 5 suites de tests (Math, Sync, UI, CLI, S
    - **Cloudflare Workers (Static Assets — recommandé)** : `Build command` = `npm run build` et `Deploy command` = `npx wrangler deploy` (piloté par `wrangler.jsonc` en mode 100 % statique, zéro invocation CPU facturée).
    - **Cloudflare Pages** : `Build command` = `npm run build` et `Build output directory` = `dist`.
 3. Variables d'environnement optionnelles (monétisation affiliée) :
-   - `PUBLIC_SITE_URL` : `https://can-i-run-llm.pages.dev` (ou votre domaine personnalisé)
+   - `PUBLIC_SITE_URL` : `https://can-i-run-llm.j-regnier3107.workers.dev` (ou votre domaine personnalisé)
    - `PUBLIC_RUNPOD_REF_ID` : votre identifiant affilié RunPod
    - `PUBLIC_RUNPOD_TEMPLATE_ID` : identifiant de votre template RunPod Ollama/vLLM
    - `PUBLIC_AMAZON_TAG` : votre tag Amazon Partenaires (ex. `votresite-20`)
