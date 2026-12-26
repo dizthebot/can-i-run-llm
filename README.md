@@ -23,12 +23,12 @@ npm run build           # Génère les 862 pages statiques dans dist/
 npm run test:all        # Exécute les 5 suites de tests (Math, Sync, UI, CLI, Sécurité & Liens)
 ```
 
-## Déploiement Gratuit (Cloudflare Pages — 0 €)
+## Déploiement Gratuit (Cloudflare Workers Static Assets / Pages — 0 €)
 
-1. Connectez votre dépôt GitHub `can-i-run-llm` sur **Cloudflare Pages**.
+1. Connectez votre dépôt GitHub `can-i-run-llm` sur **Cloudflare Workers & Pages**.
 2. Paramètres de build :
-   - **Build command** : `npm run build`
-   - **Build output directory** : `dist`
+   - **Cloudflare Workers (Static Assets — recommandé)** : `Build command` = `npm run build` et `Deploy command` = `npx wrangler deploy` (piloté par `wrangler.jsonc` en mode 100 % statique, zéro invocation CPU facturée).
+   - **Cloudflare Pages** : `Build command` = `npm run build` et `Build output directory` = `dist`.
 3. Variables d'environnement optionnelles (monétisation affiliée) :
    - `PUBLIC_SITE_URL` : `https://can-i-run-llm.pages.dev` (ou votre domaine personnalisé)
    - `PUBLIC_RUNPOD_REF_ID` : votre identifiant affilié RunPod
