@@ -21,6 +21,7 @@ npm run cli             # Détecte votre GPU/Mac/CPU local et affiche les LLMs c
 npm run typecheck       # Vérification TypeScript stricte (Web + CLI)
 npm run build           # Génère les 862 pages statiques dans dist/
 npm run test:all        # Exécute les 5 suites de tests (Math, Sync, UI, CLI, Sécurité & Liens)
+npm run seo:indexnow    # Pousse instantanément les 861 URLs vers Bing, DuckDuckGo & ChatGPT Search
 ```
 
 ## Déploiement Gratuit (Cloudflare Workers Static Assets / Pages — 0 €)
