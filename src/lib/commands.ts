@@ -46,9 +46,9 @@ export interface MonetizationPlan {
 }
 
 export const DEFAULT_PARTNER_IDS: PartnerIds = {
-  runpodRef: "canirunllm",
+  runpodRef: "rxs6yigy",
   runpodTemplateId: "runpod-ollama-vllm",
-  amazonTag: "canirunllm-20",
+  amazonTag: "jybze-21",
 };
 
 export function buildCrossPairSlug(

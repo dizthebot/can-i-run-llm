@@ -18,7 +18,8 @@
     "test:security": "tsx scripts/preprod-audit.test.ts",
     "test:all": "npm run test:calc && npm run test:sync && npm run test:ui && npm run test:cli && npm run test:security",
     "sync:models": "tsx scripts/sync-models.ts",
-    "seo:indexnow": "tsx scripts/ping-indexnow.ts"
+    "seo:indexnow": "tsx scripts/ping-indexnow.ts",
+    "build:hf-space": "npm run build && tsx scripts/prepare-hf-space.ts"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",

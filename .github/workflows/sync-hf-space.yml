@@ -1,0 +1,106 @@
+name: Sync Mirror to Hugging Face Space (100% Cloud)
+
+on:
+  workflow_dispatch:
+    inputs:
+      space_name:
+        description: "Target Hugging Face Space name (created automatically if missing)"
+        required: true
+        default: "can-i-run-this-llm"
+        type: string
+  push:
+    branches:
+      - main
+
+concurrency:
+  group: sync-hf-space
+  cancel-in-progress: true
+
+jobs:
+  deploy-hf-space:
+    name: Build & Push Static Space to Hugging Face Hub
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Check if HF_TOKEN secret is configured
+        id: check_secret
+        env:
+          HAS_TOKEN: ${{ secrets.HF_TOKEN != '' }}
+        run: |
+          if [ "$HAS_TOKEN" != "true" ]; then
+            echo "HF_TOKEN secret not set yet — skipping Hugging Face Space sync."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout repository
+        if: steps.check_secret.outputs.ready == 'true'
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22 LTS
+        if: steps.check_secret.outputs.ready == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies & Build Static Space Bundle
+        if: steps.check_secret.outputs.ready == 'true'
+        run: |
+          npm ci
+          npm run build:hf-space
+
+      - name: Resolve Hugging Face Username & Ensure Public Static Space Exists
+        if: steps.check_secret.outputs.ready == 'true'
+        id: hf_init
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          RAW_SPACE_NAME: ${{ inputs.space_name || 'can-i-run-this-llm' }}
+        run: |
+          SPACE_NAME=$(echo "$RAW_SPACE_NAME" | tr -cd 'a-zA-Z0-9-_')
+          if [ -z "$SPACE_NAME" ]; then
+            SPACE_NAME="can-i-run-this-llm"
+          fi
+
+          HF_USER=$(curl -sf -H "Authorization: Bearer ${HF_TOKEN}" https://huggingface.co/api/whoami-v2 | jq -r '.name')
+          if [ -z "$HF_USER" ] || [ "$HF_USER" = "null" ]; then
+            echo "::error::Failed to authenticate HF_TOKEN against https://huggingface.co/api/whoami-v2 (verify token has Write permission)."
+            exit 1
+          fi
+
+          CREATE_HTTP=$(curl -s -o /tmp/hf-create.json -w "%{http_code}" \
+            -X POST "https://huggingface.co/api/repos/create" \
+            -H "Authorization: Bearer ${HF_TOKEN}" \
+            -H "Content-Type: application/json" \
+            -d "{\"type\":\"space\",\"name\":\"${SPACE_NAME}\",\"sdk\":\"static\",\"private\":false}")
+
+          if [ "$CREATE_HTTP" != "200" ] && [ "$CREATE_HTTP" != "201" ] && [ "$CREATE_HTTP" != "409" ]; then
+            echo "::warning::Space create returned HTTP ${CREATE_HTTP}"
+          fi
+
+          echo "hf_user=${HF_USER}" >> "$GITHUB_OUTPUT"
+          echo "space_name=${SPACE_NAME}" >> "$GITHUB_OUTPUT"
+          echo "✅ Target Hugging Face Space: https://huggingface.co/spaces/${HF_USER}/${SPACE_NAME}"
+
+      - name: Push Static Bundle via Git LFS to Hugging Face Space
+        if: steps.check_secret.outputs.ready == 'true'
+        working-directory: .hf-space-dist
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_USER: ${{ steps.hf_init.outputs.hf_user }}
+          SPACE_NAME: ${{ steps.hf_init.outputs.space_name }}
+        run: |
+          trap 'rm -f /tmp/hf-git-creds' EXIT
+          umask 077
+          printf 'https://%s:%s@huggingface.co\n' "${HF_USER}" "${HF_TOKEN}" > /tmp/hf-git-creds
+          git init -b main
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config credential.helper 'store --file=/tmp/hf-git-creds'
+          git lfs install --local
+          git add -A
+          git commit -m "chore(space): sync Can I Run This LLM? static matrix"
+          git push --force "https://huggingface.co/spaces/${HF_USER}/${SPACE_NAME}" main
+          echo "🚀 Live Hugging Face Space URL: https://huggingface.co/spaces/${HF_USER}/${SPACE_NAME}"

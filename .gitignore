@@ -6,6 +6,7 @@ cli/node_modules/
 dist/
 cli/dist/
 .astro/
+.hf-space-dist/
 
 # Environment & OS
 .env
