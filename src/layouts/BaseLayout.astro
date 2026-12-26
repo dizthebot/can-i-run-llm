@@ -48,9 +48,13 @@ const canonicalUrl = `${siteOrigin}${cleanPath || "/"}`;
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:site_name" content="Can I Run This LLM?" />
+    <meta property="og:image" content={`${siteOrigin}/og-banner.jpg`} />
+    <meta property="og:image:width" content="1376" />
+    <meta property="og:image:height" content="768" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={`${siteOrigin}/og-banner.jpg`} />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -145,19 +149,57 @@ const canonicalUrl = `${siteOrigin}${cleanPath || "/"}`;
             Transparence : certains liens vers du matériel ou des instances GPU Cloud (RunPod / Amazon) sont affiliés et financent l'hébergement gratuit sans publicité intrusive. En tant que Partenaire Amazon, je réalise un bénéfice sur les achats remplissant les conditions requises.
           </p>
         </div>
-        <div class="flex flex-wrap items-center gap-4 font-mono text-slate-400">
-          <a href="/" class="hover:text-amber-400 transition-colors">Accueil</a>
-          <span>·</span>
-          <a href="/sitemap-index.xml" class="hover:text-amber-400 transition-colors">Sitemap XML</a>
-          <span>·</span>
-          <a
-            href="https://github.com/Jybzer/can-i-run-llm"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="hover:text-amber-400 transition-colors"
-          >
-            GitHub Open-Source
-          </a>
+        <div class="flex flex-col items-start md:items-end gap-3">
+          <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+            <span class="text-slate-500">Partager ce benchmark :</span>
+            <a
+              href={`https://www.reddit.com/submit?url=${encodeURIComponent(canonicalUrl)}&title=${encodeURIComponent(title)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="px-2.5 py-1 rounded-md bg-slate-800/80 hover:bg-amber-500/20 text-slate-200 hover:text-amber-300 border border-slate-700 transition-colors"
+            >
+              Reddit
+            </a>
+            <a
+              href={`https://news.ycombinator.com/submitlink?u=${encodeURIComponent(canonicalUrl)}&t=${encodeURIComponent(title)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="px-2.5 py-1 rounded-md bg-slate-800/80 hover:bg-amber-500/20 text-slate-200 hover:text-amber-300 border border-slate-700 transition-colors"
+            >
+              Hacker News
+            </a>
+            <a
+              href={`https://x.com/intent/tweet?url=${encodeURIComponent(canonicalUrl)}&text=${encodeURIComponent(title)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="px-2.5 py-1 rounded-md bg-slate-800/80 hover:bg-amber-500/20 text-slate-200 hover:text-amber-300 border border-slate-700 transition-colors"
+            >
+              X / Post
+            </a>
+          </div>
+          <div class="flex flex-wrap items-center gap-4 font-mono text-slate-400">
+            <a href="/" class="hover:text-amber-400 transition-colors">Accueil</a>
+            <span>·</span>
+            <a href="/sitemap-index.xml" class="hover:text-amber-400 transition-colors">Sitemap XML</a>
+            <span>·</span>
+            <a
+              href="https://www.npmjs.com/package/can-i-run-this-llm"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="hover:text-amber-400 transition-colors"
+            >
+              CLI npm
+            </a>
+            <span>·</span>
+            <a
+              href="https://github.com/Jybzer/can-i-run-llm"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="hover:text-amber-400 transition-colors"
+            >
+              GitHub Open-Source
+            </a>
+          </div>
         </div>
       </div>
     </footer>
