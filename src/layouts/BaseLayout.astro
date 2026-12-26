@@ -37,6 +37,10 @@ const canonicalUrl = `${siteOrigin}${cleanPath || "/"}`;
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
+    <meta
+      name="google-site-verification"
+      content="8Ivxz4xCz_nqefz5ivpFkv14SphPLcjXDkFMjDh19KE"
+    />
     {noindex && <meta name="robots" content="noindex, follow" />}
 
     <meta property="og:type" content="website" />
