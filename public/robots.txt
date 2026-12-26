@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://can-i-run-llm.j-regnier3107.workers.dev/sitemap-index.xml
+Sitemap: https://can-i-run-llm.jybzer.workers.dev/sitemap-index.xml

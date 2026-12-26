@@ -3,7 +3,7 @@ import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
-  site: process.env.PUBLIC_SITE_URL ?? "https://can-i-run-llm.j-regnier3107.workers.dev",
+  site: process.env.PUBLIC_SITE_URL ?? "https://can-i-run-llm.jybzer.workers.dev",
   output: "static",
   trailingSlash: "never",
   build: {

@@ -165,7 +165,7 @@ function round2(value: number): number {
 function buildAuthHeaders(): Record<string, string> {
   const headers: Record<string, string> = {
     Accept: "application/json",
-    "User-Agent": "can-i-run-llm-sync/1.0 (+https://can-i-run-llm.j-regnier3107.workers.dev)",
+    "User-Agent": "can-i-run-llm-sync/1.0 (+https://can-i-run-llm.jybzer.workers.dev)",
   };
   const token = process.env["HF_TOKEN"]?.trim();
   if (token) {

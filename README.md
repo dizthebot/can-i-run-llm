@@ -1,13 +1,13 @@
 # ⚡ Can I Run This LLM? (`can-i-run-this-llm`)
 
 <p align="center">
-  <a href="https://can-i-run-llm.j-regnier3107.workers.dev">
+  <a href="https://can-i-run-llm.jybzer.workers.dev">
     <img src="public/og-banner.jpg" alt="Can I Run This LLM? — VRAM, GQA/MLA KV-Cache & Memory Bandwidth Matrix" width="100%" />
   </a>
 </p>
 
 <p align="center">
-  <a href="https://can-i-run-llm.j-regnier3107.workers.dev"><img src="https://img.shields.io/badge/Live_Simulator-4K_%E2%86%92_128K_Matrix-f59e0b?style=flat-square" alt="Live Simulator" /></a>
+  <a href="https://can-i-run-llm.jybzer.workers.dev"><img src="https://img.shields.io/badge/Live_Simulator-4K_%E2%86%92_128K_Matrix-f59e0b?style=flat-square" alt="Live Simulator" /></a>
   <a href="https://huggingface.co/spaces/Jybze/can-i-run-this-llm"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Space-ffd21e?style=flat-square&labelColor=1e293b" alt="Hugging Face Space" /></a>
   <a href="https://www.npmjs.com/package/can-i-run-this-llm"><img src="https://img.shields.io/npm/v/can-i-run-this-llm?style=flat-square&color=10b981&label=npx%20can-i-run-this-llm" alt="npm version" /></a>
   <a href="https://github.com/Jybzer/can-i-run-llm/actions/workflows/daily-update.yml"><img src="https://github.com/Jybzer/can-i-run-llm/actions/workflows/daily-update.yml/badge.svg" alt="Daily Hugging Face Sync" /></a>
@@ -16,7 +16,7 @@
 
 Deterministic physics-based **VRAM, GQA / DeepSeek MLA KV-Cache & Memory Bandwidth (`tok/s`)** calculator for **60 open-weights LLMs × 63 GPUs / Apple Silicon Macs / CPUs** across **8 GGUF quantizations** — paired with a zero-dependency local hardware CLI detector (Bilingual **EN / FR**).
 
-👉 **Interactive Web Matrix (4K → 128K Context):** **[https://can-i-run-llm.j-regnier3107.workers.dev](https://can-i-run-llm.j-regnier3107.workers.dev)** · **🤗 Hugging Face Space Mirror:** **[https://huggingface.co/spaces/Jybze/can-i-run-this-llm](https://huggingface.co/spaces/Jybze/can-i-run-this-llm)**
+👉 **Interactive Web Matrix (4K → 128K Context):** **[https://can-i-run-llm.jybzer.workers.dev](https://can-i-run-llm.jybzer.workers.dev)** · **🤗 Hugging Face Space Mirror:** **[https://huggingface.co/spaces/Jybze/can-i-run-this-llm](https://huggingface.co/spaces/Jybze/can-i-run-this-llm)**
 
 ---
 
@@ -57,11 +57,11 @@ Naive `params × bits / 8` calculators break badly at `32K–128K` context lengt
 
 ## 📊 Popular Direct Hardware × Model Benchmarks
 
-- [Llama 3.1 8B Instruct on NVIDIA RTX 3060 12GB](https://can-i-run-llm.j-regnier3107.workers.dev/run/llama-3-1-8b-instruct-on-rtx-3060-12gb)
-- [Qwen3 32B on NVIDIA RTX 4090 24GB](https://can-i-run-llm.j-regnier3107.workers.dev/run/qwen3-32b-on-rtx-4090-24gb)
-- [Qwen3 30B-A3B (MoE) on Apple Mac Mini M4 16GB](https://can-i-run-llm.j-regnier3107.workers.dev/run/qwen3-30b-a3b-on-mac-mini-m4-16gb)
-- [Llama 3.3 70B Instruct on MacBook Pro M4 Max 64GB](https://can-i-run-llm.j-regnier3107.workers.dev/run/llama-3-3-70b-instruct-on-macbook-pro-m4-max-64gb)
-- [DeepSeek R1 Distill Qwen 32B on NVIDIA RTX 5090 32GB](https://can-i-run-llm.j-regnier3107.workers.dev/run/deepseek-r1-distill-qwen-32b-on-rtx-5090-32gb)
+- [Llama 3.1 8B Instruct on NVIDIA RTX 3060 12GB](https://can-i-run-llm.jybzer.workers.dev/run/llama-3-1-8b-instruct-on-rtx-3060-12gb)
+- [Qwen3 32B on NVIDIA RTX 4090 24GB](https://can-i-run-llm.jybzer.workers.dev/run/qwen3-32b-on-rtx-4090-24gb)
+- [Qwen3 30B-A3B (MoE) on Apple Mac Mini M4 16GB](https://can-i-run-llm.jybzer.workers.dev/run/qwen3-30b-a3b-on-mac-mini-m4-16gb)
+- [Llama 3.3 70B Instruct on MacBook Pro M4 Max 64GB](https://can-i-run-llm.jybzer.workers.dev/run/llama-3-3-70b-instruct-on-macbook-pro-m4-max-64gb)
+- [DeepSeek R1 Distill Qwen 32B on NVIDIA RTX 5090 32GB](https://can-i-run-llm.jybzer.workers.dev/run/deepseek-r1-distill-qwen-32b-on-rtx-5090-32gb)
 
 ---
 

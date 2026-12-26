@@ -20,7 +20,7 @@ export const SEO_CONFIG: ProgrammaticSeoConfig = {
   max_cross_pages: MAX_CROSS_PAGES,
   default_quant: "Q4_K_M",
   default_context: 8192,
-  site_url: "https://can-i-run-llm.j-regnier3107.workers.dev",
+  site_url: "https://can-i-run-llm.jybzer.workers.dev",
 };
 
 export const QUANTIZATION_ORDER: readonly QuantizationCode[] = [

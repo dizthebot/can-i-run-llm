@@ -27,4 +27,4 @@ npx can-i-run-this-llm --json
 ## Full Interactive 4K–128K Simulator
 
 Explore all **63 GPUs/Macs/CPUs × 60 LLMs × 8 GGUF Quantizations** online:
-👉 **[https://can-i-run-llm.j-regnier3107.workers.dev](https://can-i-run-llm.j-regnier3107.workers.dev)**
+👉 **[https://can-i-run-llm.jybzer.workers.dev](https://can-i-run-llm.jybzer.workers.dev)**

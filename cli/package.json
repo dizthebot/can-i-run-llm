@@ -34,7 +34,7 @@
     "url": "https://github.com/Jybzer/can-i-run-llm.git",
     "directory": "cli"
   },
-  "homepage": "https://can-i-run-llm.j-regnier3107.workers.dev",
+  "homepage": "https://can-i-run-llm.jybzer.workers.dev",
   "engines": {
     "node": ">=18.18.0"
   },

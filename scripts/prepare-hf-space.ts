@@ -94,7 +94,7 @@ tags:
 Deterministic physics-based **VRAM, GQA / DeepSeek MLA KV-Cache & Memory Bandwidth (\`tok/s\`)** simulator for **60 open-weights LLMs × 63 GPUs / Apple Silicon Macs / CPUs** across **8 GGUF quantizations** (Bilingual **EN / FR**).
 
 - **Zero-Install Local Hardware Detector CLI:** \`npx can-i-run-this-llm\`
-- **Full Web Matrix:** [https://can-i-run-llm.j-regnier3107.workers.dev](https://can-i-run-llm.j-regnier3107.workers.dev)
+- **Full Web Matrix:** [https://can-i-run-llm.jybzer.workers.dev](https://can-i-run-llm.jybzer.workers.dev)
 - **Open-Source Repository (MIT):** [https://github.com/Jybzer/can-i-run-llm](https://github.com/Jybzer/can-i-run-llm)
 `;
   writeFileSync(join(OUT_DIR, "README.md"), spaceReadme, "utf8");

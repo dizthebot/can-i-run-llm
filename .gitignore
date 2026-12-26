@@ -8,6 +8,10 @@ cli/dist/
 .astro/
 .hf-space-dist/
 
+# Paid Digital Product Vault (NEVER commit to public repo — lives only in can-i-run-llm-private)
+private-product-pack/
+*.zip
+
 # Environment & OS
 .env
 .env.*

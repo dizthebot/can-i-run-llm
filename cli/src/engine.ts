@@ -91,7 +91,7 @@ export const QUANT_BITS: Readonly<Record<QuantizationCode, number>> = {
   IQ2_XXS: 2.38,
 };
 
-export const SITE_BASE_URL = "https://can-i-run-llm.j-regnier3107.workers.dev";
+export const SITE_BASE_URL = "https://can-i-run-llm.jybzer.workers.dev";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
