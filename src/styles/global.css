@@ -264,6 +264,12 @@ h3 {
     color: var(--text-secondary);
     font-size: 0.75rem;
   }
+
+  .data-matrix tbody td:nth-child(7)::before {
+    content: var(--col-7, "Offre") ": ";
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+  }
 }
 
 /* Accessible Copy Button & Live Status Bubble */

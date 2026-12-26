@@ -1,0 +1,504 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import {
+  HARDWARE_CATALOG,
+  MODELS_CATALOG,
+  getPartnerIdsFromEnv,
+} from "../../lib/catalog.js";
+import { buildHardwareGuideRows } from "../../lib/buying-guides.js";
+import { getStatusPresentation } from "../../lib/commands.js";
+
+const partners = getPartnerIdsFromEnv();
+
+const GPU_GUIDE_SLUGS = [
+  "intel-arc-b580-12gb",
+  "rtx-3060-12gb",
+  "rtx-5060-ti-16gb",
+  "rtx-4060-ti-16gb",
+  "rx-7800-xt-16gb",
+  "rx-9070-xt-16gb",
+  "rtx-5070-ti-16gb",
+  "rtx-4070-ti-super-16gb",
+  "rtx-3090-24gb",
+  "rx-7900-xtx-24gb",
+  "rtx-5080-16gb",
+  "dual-rtx-3090-48gb",
+  "rtx-4090-24gb",
+  "rtx-5090-32gb",
+] as const;
+
+const { benchmarks, rows, runpodUrl } = buildHardwareGuideRows(
+  GPU_GUIDE_SLUGS,
+  HARDWARE_CATALOG,
+  MODELS_CATALOG,
+  partners
+);
+
+const rowBySlug = new Map(rows.map((r) => [r.hardware.slug, r]));
+const pickBudget = rowBySlug.get("rtx-3060-12gb") ?? rows[0]!;
+const pickMid16 = rowBySlug.get("rtx-5060-ti-16gb") ?? rows[0]!;
+const pickKing24 = rowBySlug.get("rtx-3090-24gb") ?? rows[0]!;
+const pickFlagship32 = rowBySlug.get("rtx-5090-32gb") ?? rows[0]!;
+
+const structuredData = [
+  {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: "Meilleurs GPU pour LLM Local & Ollama (Comparatif VRAM & tok/s)",
+    description:
+      "Comparatif déterministe des meilleures cartes graphiques NVIDIA, AMD et Intel Arc pour faire tourner Llama, Qwen, DeepSeek et Mistral en local.",
+    itemListElement: rows.map((r, idx) => ({
+      "@type": "ListItem",
+      position: idx + 1,
+      name: `${r.hardware.name} (${r.hardware.vram_gb}GB VRAM · ${r.hardware.bandwidth_gbps} GB/s)`,
+    })),
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: [
+      {
+        "@type": "Question",
+        name: "Quelle quantité de VRAM faut-il pour faire tourner un LLM local en 2026-2027 ?",
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: "12 Go (RTX 3060) suffisent pour les modèles 7B à 14B en Q4_K_M. 16 Go (RTX 5060 Ti / 5070 Ti) permettent un contexte 32K confortable sur 14B et les MoE 20B. 24 Go (RTX 3090 / RX 7900 XTX / RTX 4090) sont indispensables pour les modèles 32B (Qwen3-32B, DeepSeek-R1-32B) 100 % en VRAM.",
+        },
+      },
+      {
+        "@type": "Question",
+        name: "Pourquoi la bande passante mémoire (Go/s) est-elle plus importante que les TFLOPS pour Ollama ?",
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: "La génération de texte (token generation) lit l'intégralité des poids actifs du modèle depuis la VRAM à chaque nouveau token généré. Une RTX 3090 (936 Go/s) génère ainsi plus de deux fois plus de tokens/s qu'une RTX 4060 Ti 16 Go (288 Go/s).",
+        },
+      },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title="Meilleur GPU pour LLM Local & Ollama (Comparatif 12 Go, 16 Go, 24 Go, 32 Go)"
+  enTitle="Best GPU for Local LLMs & Ollama (12GB, 16GB, 24GB & 32GB VRAM Buying Guide)"
+  description="Comparatif physique des meilleures cartes graphiques pour LLM local (RTX 3060 12 Go, RTX 5060 Ti 16 Go, RTX 3090 24 Go, RX 7900 XTX, RTX 4090, RTX 5090) : bande passante, vitesse tokens/s en Q4_K_M et ratio prix/performance."
+  canonicalPath="/guides/best-gpu-for-local-llm"
+  structuredData={structuredData}
+>
+  <article class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
+    <!-- Breadcrumbs & Cross-Guide Switcher -->
+    <div class="flex flex-wrap items-center justify-between gap-3 text-xs font-mono text-slate-400">
+      <nav aria-label="Fil d'Ariane" data-en-aria="Breadcrumb" class="flex items-center gap-2">
+        <a href="/" data-en="← Calculator" class="hover:text-amber-400 transition-colors">
+          ← Calculateur
+        </a>
+        <span>/</span>
+        <span class="text-amber-300" data-en="GPU Buying Guide">Guide d'Achat GPU</span>
+      </nav>
+      <a
+        href="/guides/apple-silicon-mac-llm-guide"
+        data-en="Prefer macOS? See Apple Silicon Mac M4 / Studio Guide →"
+        class="px-3 py-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/35 transition-colors"
+      >
+        Plutôt macOS ? Voir le Guide Mac M4 / Mac Studio →
+      </a>
+    </div>
+
+    <!-- Hero -->
+    <header class="max-w-4xl space-y-4">
+      <span
+        data-en="Deterministic Hardware Matrix · Q4_K_M @ 8K Context"
+        class="inline-flex items-center px-3 py-1 rounded-md text-xs font-mono font-semibold uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-500/35"
+      >
+        Matrice Matérielle Déterministe · Q4_K_M @ Contexte 8K
+      </span>
+      <h1
+        data-en="Best GPUs for Local LLMs & Ollama: Real VRAM & Bandwidth Guide"
+        class="text-3xl sm:text-4xl font-bold text-slate-50 leading-tight"
+      >
+        Meilleur GPU pour LLM Local &amp; Ollama : Comparatif VRAM &amp; Bande Passante
+      </h1>
+      <p data-lang-only="fr" class="text-base sm:text-lg text-slate-300 leading-relaxed">
+        Pour l'inférence LLM locale, oubliez les benchmarks gaming : seules <strong>deux lois physiques</strong> comptent — la <strong>capacité VRAM exploitable</strong> (qui détermine si le modèle + son KV-Cache tiennent sans swap PCIe) et la <strong>bande passante mémoire en Go/s</strong> (qui dicte directement votre vitesse en <code class="text-amber-300">tokens/s</code>).
+      </p>
+      <p data-lang-only="en" class="text-base sm:text-lg text-slate-300 leading-relaxed">
+        For local LLM inference, gaming FPS benchmarks are irrelevant: only <strong>two physical laws</strong> matter — <strong>usable VRAM capacity</strong> (whether weights + KV-Cache fit without PCIe host-RAM thrashing) and <strong>memory bandwidth in GB/s</strong> (which directly dictates generation speed in <code class="text-amber-300">tokens/s</code>).
+      </p>
+    </header>
+
+    <!-- 4 High-Intent Budget Picks -->
+    <section aria-labelledby="top-picks-heading" class="space-y-4">
+      <h2
+        id="top-picks-heading"
+        data-en="4 Winning Choices by Budget (New, Used & Cloud Alternative)"
+        class="text-2xl font-bold text-slate-100"
+      >
+        Les 4 meilleurs choix par budget (Neuf, Occasion &amp; Alternative Cloud)
+      </h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Tier 1: Entry 12GB -->
+        <div class="surface-panel p-5 flex flex-col justify-between gap-4 border-l-4 border-l-emerald-500">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span
+                data-en="1. Best Entry Budget (~$279)"
+                class="text-xs font-mono font-semibold text-emerald-400 uppercase"
+              >
+                1. Meilleur Petit Budget (~280 €)
+              </span>
+              <span class="text-xs font-mono text-slate-400">
+                12 GB · {pickBudget.hardware.bandwidth_gbps} GB/s
+              </span>
+            </div>
+            <h3 class="text-lg font-bold text-slate-100">{pickBudget.hardware.name}</h3>
+            <p data-lang-only="fr" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Évitez absolument les cartes 8 Go. Avec <strong>12 Go de VRAM</strong> et 360 Go/s, la RTX 3060 12 Go fait tourner <strong>{pickBudget.compatibleCount}/{pickBudget.totalCatalogModels} modèles</strong> du catalogue, dont {benchmarks.model8b.name} à <strong>~{pickBudget.eval8b.estimated_tokens_per_sec} tok/s</strong> et {benchmarks.model14b.name} en Q4_K_M.
+            </p>
+            <p data-lang-only="en" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Skip 8GB cards entirely. With <strong>12 GB VRAM</strong> and 360 GB/s bandwidth, the RTX 3060 12GB runs <strong>{pickBudget.compatibleCount}/{pickBudget.totalCatalogModels} catalog models</strong> natively, hitting <strong>~{pickBudget.eval8b.estimated_tokens_per_sec} tok/s</strong> on {benchmarks.model8b.name} and fitting {benchmarks.model14b.name} in Q4_K_M.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5 pt-1">
+            <a
+              href={pickBudget.amazonUrl}
+              target="_blank"
+              rel="noopener noreferrer sponsored"
+              data-en="Check RTX 3060 12GB price on Amazon →"
+              class="px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs transition-colors"
+            >
+              Voir le prix RTX 3060 12 Go sur Amazon →
+            </a>
+            <a
+              href={pickBudget.simulateHref}
+              data-en="Simulate in calculator"
+              class="px-3 py-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 font-mono text-xs transition-colors"
+            >
+              Simuler dans le calculateur
+            </a>
+          </div>
+        </div>
+
+        <!-- Tier 2: Best New 16GB -->
+        <div class="surface-panel p-5 flex flex-col justify-between gap-4 border-l-4 border-l-sky-400">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span
+                data-en="2. Best New 16GB Card (~$429)"
+                class="text-xs font-mono font-semibold text-sky-400 uppercase"
+              >
+                2. Meilleur 16 Go Neuf (~430 €)
+              </span>
+              <span class="text-xs font-mono text-slate-400">
+                16 GB · {pickMid16.hardware.bandwidth_gbps} GB/s
+              </span>
+            </div>
+            <h3 class="text-lg font-bold text-slate-100">{pickMid16.hardware.name}</h3>
+            <p data-lang-only="fr" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Grâce à la mémoire GDDR7 (<strong>448 Go/s</strong>, +55 % vs RTX 4060 Ti 16 Go), elle encaisse les modèles 14B avec grand contexte 32K et les architectures MoE 20B ({benchmarks.model8b.name} à <strong>~{pickMid16.eval8b.estimated_tokens_per_sec} tok/s</strong>, <strong>{pickMid16.compatibleCount}/{pickMid16.totalCatalogModels} modèles</strong> compatibles).
+            </p>
+            <p data-lang-only="en" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Upgraded with GDDR7 memory (<strong>448 GB/s</strong>, +55% over the RTX 4060 Ti 16GB), it handles 14B models at 32K context and 20B MoEs smoothly ({benchmarks.model8b.name} at <strong>~{pickMid16.eval8b.estimated_tokens_per_sec} tok/s</strong>, <strong>{pickMid16.compatibleCount}/{pickMid16.totalCatalogModels} compatible models</strong>).
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5 pt-1">
+            <a
+              href={pickMid16.amazonUrl}
+              target="_blank"
+              rel="noopener noreferrer sponsored"
+              data-en="Check RTX 5060 Ti 16GB on Amazon →"
+              class="px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs transition-colors"
+            >
+              Voir la RTX 5060 Ti 16 Go sur Amazon →
+            </a>
+            <a
+              href={pickMid16.simulateHref}
+              data-en="Simulate in calculator"
+              class="px-3 py-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 font-mono text-xs transition-colors"
+            >
+              Simuler dans le calculateur
+            </a>
+          </div>
+        </div>
+
+        <!-- Tier 3: Value King 24GB -->
+        <div class="surface-panel p-5 flex flex-col justify-between gap-4 border-l-4 border-l-amber-400">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span
+                data-en="3. 24GB Price/Perf King (~$799)"
+                class="text-xs font-mono font-semibold text-amber-400 uppercase"
+              >
+                3. Reine du 24 Go Qualité/Prix (~800 €)
+              </span>
+              <span class="text-xs font-mono text-slate-400">
+                24 GB · {pickKing24.hardware.bandwidth_gbps} GB/s
+              </span>
+            </div>
+            <h3 class="text-lg font-bold text-slate-100">{pickKing24.hardware.name}</h3>
+            <p data-lang-only="fr" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              La légende de <code class="text-amber-300">r/LocalLLaMA</code> : ses <strong>24 Go à 936 Go/s</strong> débloquent le palier critique des <strong>modèles 30B–32B</strong> ({benchmarks.model32b.name} à <strong>~{pickKing24.eval32b.estimated_tokens_per_sec} tok/s</strong> et {benchmarks.modelMoe30b.name} à <strong>~{pickKing24.evalMoe30b.estimated_tokens_per_sec} tok/s</strong>) pour moitié moins cher qu'une 4090.
+            </p>
+            <p data-lang-only="en" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              The undisputed <code class="text-amber-300">r/LocalLLaMA</code> value champion: <strong>24 GB at 936 GB/s</strong> unlocks the critical <strong>30B–32B coding &amp; reasoning tier</strong> ({benchmarks.model32b.name} at <strong>~{pickKing24.eval32b.estimated_tokens_per_sec} tok/s</strong>, {benchmarks.modelMoe30b.name} at <strong>~{pickKing24.evalMoe30b.estimated_tokens_per_sec} tok/s</strong>) at half the cost of a 4090.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5 pt-1">
+            <a
+              href={pickKing24.amazonUrl}
+              target="_blank"
+              rel="noopener noreferrer sponsored"
+              data-en="Check RTX 3090 / RX 7900 XTX 24GB on Amazon →"
+              class="px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs transition-colors"
+            >
+              Voir RTX 3090 / 24 Go sur Amazon →
+            </a>
+            <a
+              href={pickKing24.simulateHref}
+              data-en="Simulate in calculator"
+              class="px-3 py-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 font-mono text-xs transition-colors"
+            >
+              Simuler dans le calculateur
+            </a>
+          </div>
+        </div>
+
+        <!-- Tier 4: 32GB Flagship vs Cloud GPU -->
+        <div class="surface-panel p-5 flex flex-col justify-between gap-4 border-l-4 border-l-rose-400">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span
+                data-en="4. Ultimate 32GB vs Cloud 48–80GB"
+                class="text-xs font-mono font-semibold text-rose-300 uppercase"
+              >
+                4. Ultime 32 Go vs Cloud 48–80 Go
+              </span>
+              <span class="text-xs font-mono text-slate-400">
+                32 GB · {pickFlagship32.hardware.bandwidth_gbps} GB/s
+              </span>
+            </div>
+            <h3 class="text-lg font-bold text-slate-100">{pickFlagship32.hardware.name}</h3>
+            <p data-lang-only="fr" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Avec <strong>1 792 Go/s</strong> et 32 Go, la RTX 5090 propulse {benchmarks.model32b.name} à <strong>~{pickFlagship32.eval32b.estimated_tokens_per_sec} tok/s</strong>. Mais pour les <strong>modèles 70B+</strong> (~43 Go requis), louer une <strong>NVIDIA A40 48 Go à $0.44/h</strong> sur RunPod équivaut à <strong>4 500 heures d'usage</strong> avant d'atteindre 2 000 € !
+            </p>
+            <p data-lang-only="en" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              At <strong>1,792 GB/s</strong> and 32 GB VRAM, the RTX 5090 drives {benchmarks.model32b.name} at <strong>~{pickFlagship32.eval32b.estimated_tokens_per_sec} tok/s</strong>. However, for <strong>70B+ models</strong> (~43 GB required), renting an on-demand <strong>NVIDIA A40 48GB at $0.44/hr</strong> buys <strong>4,500+ hours</strong> before matching a $2,000 GPU!
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5 pt-1">
+            <a
+              href={pickFlagship32.amazonUrl}
+              target="_blank"
+              rel="noopener noreferrer sponsored"
+              data-en="Check RTX 5090 32GB on Amazon →"
+              class="px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs transition-colors"
+            >
+              Voir RTX 5090 32 Go sur Amazon →
+            </a>
+            <a
+              href={runpodUrl}
+              target="_blank"
+              rel="noopener noreferrer sponsored"
+              data-en="Rent 48GB/80GB Cloud GPU ($0.44/hr) →"
+              class="px-3.5 py-2 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 font-semibold text-xs transition-colors"
+            >
+              Louer GPU Cloud 48 Go ($0.44/h) →
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Full Responsive Physics Comparison Table -->
+    <section aria-labelledby="gpu-matrix-heading" class="space-y-4">
+      <div class="space-y-1">
+        <h2
+          id="gpu-matrix-heading"
+          data-en={`Complete GPU Benchmark Table (${rows.length} Cards · Q4_K_M @ 8,192 Tokens)`}
+          class="text-2xl font-bold text-slate-100"
+        >
+          Tableau comparatif complet des {rows.length} GPU (Q4_K_M · Contexte 8 192 tokens)
+        </h2>
+        <p
+          data-en={`Speeds computed deterministically on ${benchmarks.model8b.name} (8B), ${benchmarks.model32b.name} (32B), ${benchmarks.modelMoe30b.name} (MoE), and ${benchmarks.model70b.name} (70B).`}
+          class="text-sm text-slate-400"
+        >
+          Vitesses calculées physiquement sur {benchmarks.model8b.name} (8B), {benchmarks.model32b.name} (32B), {benchmarks.modelMoe30b.name} (MoE) et {benchmarks.model70b.name} (70B).
+        </p>
+      </div>
+
+      <div
+        tabindex="0"
+        role="region"
+        aria-labelledby="gpu-guide-caption"
+        class="table-wrapper"
+      >
+        <table
+          class="data-matrix"
+          style="--col-2: 'VRAM / Bande passante'; --col-3: 'Modèles OK'; --col-4: '8B (Q4_K_M)'; --col-5: '32B (Q4_K_M)'; --col-6: 'MoE 30B-A3B'; --col-7: 'Prix & Achat';"
+          data-en-style="--col-2: 'VRAM / Bandwidth'; --col-3: 'Models Fit'; --col-4: '8B (Q4_K_M)'; --col-5: '32B (Q4_K_M)'; --col-6: 'MoE 30B-A3B'; --col-7: 'Price & Offer';"
+        >
+          <caption
+            id="gpu-guide-caption"
+            data-en="GPU comparison ordered from entry-level 12GB cards to 32GB/48GB enthusiast setups."
+          >
+            Comparatif ordonné des cartes 12 Go abordables jusqu'aux configurations 32 Go / Dual-GPU 48 Go.
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col" data-en="Graphics Card">Carte Graphique</th>
+              <th scope="col" data-en="VRAM & Bandwidth">VRAM &amp; Bande Passante</th>
+              <th scope="col" data-en="Compatible LLMs">LLMs Compatibles</th>
+              <th scope="col">{benchmarks.model8b.name}</th>
+              <th scope="col">{benchmarks.model32b.name}</th>
+              <th scope="col">{benchmarks.modelMoe30b.name}</th>
+              <th scope="col" data-en="Offer & Simulator">Offre &amp; Simulateur</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              rows.map((r) => {
+                const pres32 = getStatusPresentation(r.eval32b.status, "fr");
+                const pres32En = getStatusPresentation(r.eval32b.status, "en");
+                return (
+                  <tr>
+                    <th scope="row">
+                      <div class="flex flex-col">
+                        <a
+                          href={r.simulateHref}
+                          class="font-semibold hover:text-amber-400 transition-colors"
+                        >
+                          {r.hardware.name}
+                        </a>
+                        <span class="text-[11px] font-mono text-slate-400 font-normal">
+                          ~${r.hardware.approx_price_usd} · {r.tokPer100Usd8b} tok/s / $100
+                        </span>
+                      </div>
+                    </th>
+                    <td class="font-mono text-xs text-slate-200">
+                      <strong>{r.hardware.vram_gb} GB</strong> ({r.usableVramGb}G net)
+                      <span class="block text-[11px] text-slate-400">
+                        {r.hardware.bandwidth_gbps} GB/s
+                      </span>
+                    </td>
+                    <td class="font-mono text-xs text-slate-200">
+                      <strong class="text-emerald-400">
+                        {r.compatibleCount}/{r.totalCatalogModels}
+                      </strong>{" "}
+                      <span data-en="100% GPU">100% GPU</span>
+                    </td>
+                    <td class="font-mono text-xs text-emerald-300 font-semibold">
+                      {r.eval8b.fits_in_vram
+                        ? `~${r.eval8b.estimated_tokens_per_sec} tok/s`
+                        : `Offload (~${r.eval8b.estimated_tokens_per_sec} t/s)`}
+                    </td>
+                    <td class="font-mono text-xs">
+                      {r.eval32b.fits_in_vram ? (
+                        <span class="text-emerald-300 font-semibold">
+                          ~{r.eval32b.estimated_tokens_per_sec} tok/s
+                        </span>
+                      ) : (
+                        <span
+                          data-en={pres32En.shortLabel}
+                          class="text-rose-300"
+                        >
+                          {pres32.shortLabel}
+                        </span>
+                      )}
+                    </td>
+                    <td class="font-mono text-xs">
+                      {r.evalMoe30b.fits_in_vram ? (
+                        <span class="text-amber-300 font-semibold">
+                          ~{r.evalMoe30b.estimated_tokens_per_sec} tok/s
+                        </span>
+                      ) : (
+                        <span class="text-slate-500" data-en="Overflow">
+                          Débordement
+                        </span>
+                      )}
+                    </td>
+                    <td class="text-xs font-mono">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <a
+                          href={r.amazonUrl}
+                          target="_blank"
+                          rel="noopener noreferrer sponsored"
+                          class="px-2.5 py-1 rounded bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 border border-amber-500/40 font-semibold transition-colors"
+                        >
+                          Amazon ↗
+                        </a>
+                        <a
+                          href={r.simulateHref}
+                          data-en="Test"
+                          class="text-slate-300 hover:text-amber-300 underline underline-offset-2"
+                        >
+                          Tester
+                        </a>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Golden Rules Section -->
+    <section class="surface-panel p-6 sm:p-8 space-y-5">
+      <h2
+        data-en="3 Golden Rules Before Buying a GPU for Local AI"
+        class="text-xl sm:text-2xl font-bold text-slate-100"
+      >
+        3 règles d'or avant d'acheter une carte graphique pour l'IA locale
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5 text-sm text-slate-300">
+        <div class="space-y-1.5">
+          <h3
+            data-en="1. Never buy 8GB VRAM for LLMs"
+            class="font-bold text-amber-300"
+          >
+            1. N'achetez jamais 8 Go de VRAM pour les LLM
+          </h3>
+          <p data-lang-only="fr" class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+            Windows/Linux réserve déjà ~0.8 Go d'affichage. Sur 8 Go, dès que vous poussez la fenêtre de contexte d'un modèle 8B à 16K ou 32K tokens, le KV-Cache déborde sur la RAM DDR4/DDR5 et divise votre vitesse par 5. Visez <strong>12 Go minimum</strong>.
+          </p>
+          <p data-lang-only="en" class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+            Your OS display compositor reserves ~0.8 GB out of the box. On an 8GB GPU, pushing an 8B model to 16K–32K context spills the KV-Cache over PCIe into DDR4/DDR5 RAM, slashing speed 5×. Target <strong>12 GB minimum</strong>.
+          </p>
+        </div>
+
+        <div class="space-y-1.5">
+          <h3
+            data-en="2. MoE models change the 16GB–24GB game"
+            class="font-bold text-emerald-300"
+          >
+            2. Les modèles MoE transforment les cartes 16–24 Go
+          </h3>
+          <p data-lang-only="fr" class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+            Un modèle Mixture-of-Experts comme <strong>{benchmarks.modelMoe30b.name}</strong> stocke 30B de poids en VRAM (~18.5 Go en Q4_K_M), mais n'active que <strong>{benchmarks.modelMoe30b.active_parameters_b}B de paramètres par token</strong> : sur une carte 24 Go, il tourne aussi vite qu'un petit modèle 3B !
+          </p>
+          <p data-lang-only="en" class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+            Mixture-of-Experts architectures like <strong>{benchmarks.modelMoe30b.name}</strong> store 30B weights in VRAM (~18.5 GB at Q4_K_M) yet read only <strong>{benchmarks.modelMoe30b.active_parameters_b}B active parameters per token</strong>: on a 24GB card, you get 30B intelligence at 3B token speeds!
+          </p>
+        </div>
+
+        <div class="space-y-1.5">
+          <h3
+            data-en="3. Hybrid Local + Cloud beats $4,000 rigs"
+            class="font-bold text-sky-300"
+          >
+            3. L'hybride Local + Cloud bat les PC à 4 000 €
+          </h3>
+          <p data-lang-only="fr" class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+            Gardez une carte locale 16 Go ou 24 Go silencieuse pour 90 % de votre code et chat quotidien, et louez une A40/A100 sur <a href={runpodUrl} target="_blank" rel="noopener noreferrer sponsored" class="text-amber-400 underline">RunPod à $0.44/h</a> uniquement les heures où vous avez besoin d'un 70B ou DeepSeek géant.
+          </p>
+          <p data-lang-only="en" class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+            Run a quiet 16GB or 24GB local GPU for 90% of daily coding and privacy-sensitive prompts, then spin up an on-demand A40/A100 on <a href={runpodUrl} target="_blank" rel="noopener noreferrer sponsored" class="text-amber-400 underline">RunPod from $0.44/hr</a> only for heavy 70B+ sessions.
+          </p>
+        </div>
+      </div>
+    </section>
+  </article>
+</BaseLayout>

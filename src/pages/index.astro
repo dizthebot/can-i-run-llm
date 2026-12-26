@@ -391,21 +391,48 @@ const structuredData = {
           </div>
 
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
-            <a
-              id="live-model-link"
-              href={`/models/${defaultModel.slug}`}
-              class="font-semibold text-amber-400 hover:text-amber-300 underline underline-offset-4"
-            >
-              Fiche complète {defaultModel.name} →
-            </a>
-            <a
-              id="live-pair-link"
-              href={getPairHref(defaultModel.slug, defaultHardware.slug)}
-              data-en="GPU Report Permalink ↗"
-              class="font-mono text-slate-300 hover:text-amber-300"
-            >
-              Permalien rapport GPU ↗
-            </a>
+            <div class="flex flex-wrap items-center gap-3">
+              <a
+                id="live-model-link"
+                href={`/models/${defaultModel.slug}`}
+                class="font-semibold text-amber-400 hover:text-amber-300 underline underline-offset-4"
+              >
+                Fiche complète {defaultModel.name} →
+              </a>
+              <a
+                id="live-pair-link"
+                href={getPairHref(defaultModel.slug, defaultHardware.slug)}
+                data-en="GPU Report ↗"
+                class="font-mono text-slate-300 hover:text-amber-300"
+              >
+                Rapport GPU ↗
+              </a>
+            </div>
+            <span class="copy-control">
+              <input
+                id="live-share-url-input"
+                type="text"
+                readonly
+                tabindex="-1"
+                aria-hidden="true"
+                class="sr-only"
+                value={`${SEO_CONFIG.site_url}/#hw=${defaultHardware.slug}&model=${defaultModel.slug}&quant=${SEO_CONFIG.default_quant}&kv=fp16&ctx=${SEO_CONFIG.default_context}`}
+              />
+              <button
+                type="button"
+                id="live-share-config-btn"
+                class="copy-button"
+                {...({
+                  command: "--copy",
+                  commandfor: "live-share-url-input",
+                } as Record<string, string>)}
+              >
+                <span class="icon-copy" aria-hidden="true">🔗</span>
+                <span class="icon-check" aria-hidden="true">✓</span>
+                <span data-en="Share my config">Partager ma config</span>
+              </button>
+              <span class="copy-tip" role="status"></span>
+            </span>
           </div>
         </div>
 
@@ -519,6 +546,73 @@ const structuredData = {
       enPlan={initialMonetizationEn}
       idPrefix="live-monetize"
     />
+
+    <!-- High-Intent Hardware Buying Guides Hub -->
+    <div id="buying-guides" class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+      <a
+        href="/guides/best-gpu-for-local-llm"
+        class="surface-panel p-5 hover:border-amber-500/60 transition-colors flex flex-col justify-between gap-3 group"
+      >
+        <div class="space-y-1.5">
+          <span
+            data-en="GPU Buying Guide · VRAM & tok/s per Dollar"
+            class="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-mono font-semibold uppercase tracking-wide bg-amber-500/15 text-amber-300 border border-amber-500/35"
+          >
+            Guide d'Achat GPU · VRAM &amp; tok/s par Euro
+          </span>
+          <h3
+            data-en="Best GPUs for Local LLMs & Ollama (12GB, 16GB, 24GB & 32GB Compared)"
+            class="text-base sm:text-lg font-bold text-slate-100 group-hover:text-amber-400 transition-colors"
+          >
+            Meilleurs GPU pour LLM Local &amp; Ollama (Comparatif 12 Go, 16 Go, 24 Go &amp; 32 Go)
+          </h3>
+          <p
+            data-en="Real bandwidth & Q4_K_M throughput across RTX 3060 12GB, RTX 5060 Ti 16GB, RTX 3090 24GB, RX 7900 XTX, RTX 4090 & RTX 5090 — plus when Cloud GPUs cost 10× less."
+            class="text-xs sm:text-sm text-slate-400 leading-relaxed"
+          >
+            Bande passante réelle et débits Q4_K_M mesurés de la RTX 3060 12 Go aux RTX 3090 / RX 7900 XTX 24 Go et RTX 5090 32 Go — et quand le GPU Cloud revient 10× moins cher.
+          </p>
+        </div>
+        <span
+          data-en="Open GPU Buying Matrix →"
+          class="text-xs font-mono font-semibold text-amber-400 group-hover:text-amber-300"
+        >
+          Consulter le comparatif GPU par budget →
+        </span>
+      </a>
+
+      <a
+        href="/guides/apple-silicon-mac-llm-guide"
+        class="surface-panel p-5 hover:border-emerald-500/60 transition-colors flex flex-col justify-between gap-3 group"
+      >
+        <div class="space-y-1.5">
+          <span
+            data-en="Apple Silicon Guide · Unified Memory & Metal Ceilings"
+            class="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-mono font-semibold uppercase tracking-wide bg-emerald-500/15 text-emerald-300 border border-emerald-500/35"
+          >
+            Guide Apple Silicon · Mémoire Unifiée &amp; Plafond Metal
+          </span>
+          <h3
+            data-en="Which Mac M4 / M4 Pro / M4 Max / Mac Studio for Local LLMs (16GB to 256GB)?"
+            class="text-base sm:text-lg font-bold text-slate-100 group-hover:text-emerald-300 transition-colors"
+          >
+            Quel Mac M4, M4 Pro, M4 Max ou Mac Studio choisir pour l'IA locale (16 Go à 256 Go) ?
+          </h3>
+          <p
+            data-en="Avoid the 120 GB/s bandwidth trap and the 72–75% macOS Metal wired cap: compare real 8B, 32B, 70B & MoE speeds across every Apple Silicon configuration."
+            class="text-xs sm:text-sm text-slate-400 leading-relaxed"
+          >
+            Évitez le piège des 120 Go/s et de la limite Metal macOS (~72-75 %) : débits réels sur 8B, 32B, 70B et architectures MoE pour chaque Mac Mini, MacBook Pro et Mac Studio.
+          </p>
+        </div>
+        <span
+          data-en="Open Apple Silicon LLM Guide →"
+          class="text-xs font-mono font-semibold text-emerald-400 group-hover:text-emerald-300"
+        >
+          Consulter le guide Mac Apple Silicon →
+        </span>
+      </a>
+    </div>
   </section>
 
   <!-- Full 60-Model Compatibility Matrix for Selected Hardware -->
@@ -877,6 +971,10 @@ const structuredData = {
         slider.style.setProperty("--progress", `${pct}%`);
       }
 
+      const shareUrlInput = document.getElementById(
+        "live-share-url-input"
+      ) as HTMLInputElement | null;
+
       function applyHashParams(): void {
         const rawHash = window.location.hash.replace(/^#/, "");
         if (!rawHash.includes("=")) return;
@@ -884,6 +982,8 @@ const structuredData = {
         const hwParam = params.get("hw");
         const modelParam = params.get("model");
         const quantParam = params.get("quant");
+        const kvParam = params.get("kv");
+        const ctxParam = params.get("ctx");
 
         if (hwParam && hwMap.has(hwParam) && hwSelect) {
           hwSelect.value = hwParam;
@@ -892,7 +992,26 @@ const structuredData = {
           modelSelect.value = modelParam;
         }
         if (quantParam && quantSelect) {
-          quantSelect.value = quantParam;
+          const validQuants = Array.from(quantSelect.options).map((o) => o.value);
+          if (validQuants.includes(quantParam)) {
+            quantSelect.value = quantParam;
+          }
+        }
+        if (
+          kvParam &&
+          (kvParam === "fp16" || kvParam === "q8_0" || kvParam === "q4_0") &&
+          kvSelect
+        ) {
+          kvSelect.value = kvParam;
+        }
+        if (ctxParam && ctxRange) {
+          const parsedCtx = Number(ctxParam);
+          const idx = CONTEXT_STEPS.indexOf(
+            parsedCtx as (typeof CONTEXT_STEPS)[number]
+          );
+          if (idx >= 0) {
+            ctxRange.value = String(idx);
+          }
         }
       }
 
@@ -928,6 +1047,17 @@ const structuredData = {
         if (ctxOutput) {
           const labels = isEn ? CONTEXT_LABELS_EN : CONTEXT_LABELS_FR;
           ctxOutput.textContent = labels[stepIdx] ?? `${contextLength} tokens`;
+        }
+
+        if (shareUrlInput) {
+          const shareParams = new URLSearchParams({
+            hw: hw.slug,
+            model: model.slug,
+            quant,
+            kv: kvPrecision,
+            ctx: String(contextLength),
+          });
+          shareUrlInput.value = `${window.location.origin}/#${shareParams.toString()}`;
         }
 
         const res = evaluateCompatibility(model, hw, {

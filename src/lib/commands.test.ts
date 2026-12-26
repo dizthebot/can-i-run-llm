@@ -14,6 +14,7 @@ import {
   generateRuntimeCommands,
   getStatusPresentation,
 } from "./commands.js";
+import { buildHardwareGuideRows } from "./buying-guides.js";
 
 let passed = 0;
 function test(name: string, fn: () => void): void {
@@ -149,6 +150,24 @@ test("4. Bilingual FR/EN localization translates status badges, physics notes, a
   );
   assert.ok(enPlan.headline.includes("VRAM Overflow Detected"));
   assert.ok(enPlan.runpodCtaLabel.includes("Deploy on"));
+});
+
+test("5. Hardware buying guides compute live compatibility counts, tok/s per $100, and Amazon.fr/RunPod affiliate links", () => {
+  const gpuGuide = buildHardwareGuideRows(
+    ["rtx-3060-12gb", "rtx-3090-24gb", "rtx-5090-32gb"],
+    HARDWARE_CATALOG,
+    MODELS_CATALOG
+  );
+  assert.equal(gpuGuide.rows.length, 3);
+  assert.ok(gpuGuide.runpodUrl.includes("ref=rxs6yigy"));
+
+  const [r3060, r3090, r5090] = gpuGuide.rows;
+  assert.ok(r3060 && r3090 && r5090);
+  assert.ok(r5090.compatibleCount >= r3090.compatibleCount);
+  assert.ok(r3090.compatibleCount >= r3060.compatibleCount);
+  assert.ok(r3090.amazonUrl.includes("www.amazon.fr"));
+  assert.ok(r3090.amazonUrl.includes("tag=jybze-21"));
+  assert.ok(r3090.tokPer100Usd8b > 0);
 });
 
 console.log(`\n✅ All ${passed} Lot 3 logic tests passed!\n`);
