@@ -106,3 +106,4 @@ jobs:
           MODEL_COUNT=$(node -e 'console.log(JSON.parse(require("node:fs").readFileSync("data/models.json","utf8")).length)')
           git commit -m "chore(data): auto-sync ${MODEL_COUNT} Hugging Face LLM specs"
           git push origin HEAD:main
+          npm run seo:indexnow -- --wait-for-key || echo "IndexNow ping skipped or deferred"

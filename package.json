@@ -17,7 +17,8 @@
     "test:cli": "tsx cli/src/cli.test.ts",
     "test:security": "tsx scripts/preprod-audit.test.ts",
     "test:all": "npm run test:calc && npm run test:sync && npm run test:ui && npm run test:cli && npm run test:security",
-    "sync:models": "tsx scripts/sync-models.ts"
+    "sync:models": "tsx scripts/sync-models.ts",
+    "seo:indexnow": "tsx scripts/ping-indexnow.ts"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",
