@@ -78,44 +78,51 @@ const initialMatrixRows = MODELS_CATALOG.map((model) => {
   };
 });
 
+function toEnHardwareName(name: string): string {
+  return name
+    .replace(/^PC Standard/i, "Standard PC")
+    .replace(/^Smartphone Android/i, "Android Phone")
+    .replace(/Go/g, "GB");
+}
+
 const hardwareGroups = [
   {
-    label: "📱 Smartphones & Tablettes (iPhone, iPad & Android)",
-    enLabel: "📱 Smartphones & Tablets (iPhone, iPad & Android)",
+    label: "📱 Smartphones & Tablettes",
+    enLabel: "📱 Phones & Tablets",
     items: HARDWARE_CATALOG.filter((h) => h.category === "mobile_device"),
   },
   {
-    label: "💻 PC sans carte graphique dédiée (PC Portable / Bureau)",
-    enLabel: "💻 Laptops & Desktops without Dedicated GPU",
+    label: "💻 PC Standards",
+    enLabel: "💻 Standard PCs",
     items: HARDWARE_CATALOG.filter((h) => h.category === "cpu_only"),
   },
   {
-    label: "🍎 Mac Apple Silicon (M4 / M3 / M2)",
-    enLabel: "🍎 Apple Silicon Macs (M4 / M3 / M2)",
+    label: "🍎 Mac (Apple)",
+    enLabel: "🍎 Mac (Apple)",
     items: HARDWARE_CATALOG.filter((h) => h.category === "apple_silicon"),
   },
   {
-    label: "🎮 Cartes NVIDIA GeForce (RTX 50 / 40 / 30)",
-    enLabel: "🎮 NVIDIA GeForce GPUs (RTX 50 / 40 / 30)",
+    label: "⚡ PC avec carte graphique NVIDIA",
+    enLabel: "⚡ PCs with NVIDIA Graphics",
     items: HARDWARE_CATALOG.filter(
       (h) => h.vendor === "nvidia" && h.category === "consumer_gpu"
     ),
   },
   {
-    label: "🔴 Cartes AMD Radeon RX",
-    enLabel: "🔴 AMD Radeon RX GPUs",
+    label: "⚡ PC avec carte graphique AMD",
+    enLabel: "⚡ PCs with AMD Graphics",
     items: HARDWARE_CATALOG.filter(
       (h) => h.vendor === "amd" && h.category === "consumer_gpu"
     ),
   },
   {
-    label: "⚡ Mini-PC IA Unifiés (AMD Strix Halo / DGX Spark)",
-    enLabel: "⚡ Unified AI Mini-PCs (AMD Strix Halo / DGX Spark)",
+    label: "🖥️ Mini-PC IA",
+    enLabel: "🖥️ Compact AI PCs",
     items: HARDWARE_CATALOG.filter((h) => h.category === "unified_apu"),
   },
   {
-    label: "🏢 Intel Arc & Stations Pro / Serveurs",
-    enLabel: "🏢 Intel Arc & Workstation / Server GPUs",
+    label: "🏢 Stations Pro & Serveurs",
+    enLabel: "🏢 Pro Workstations & Servers",
     items: HARDWARE_CATALOG.filter(
       (h) =>
         (h.vendor === "intel" && h.category === "consumer_gpu") ||
@@ -270,35 +277,27 @@ const structuredData = {
           class="rounded-lg bg-slate-900/85 border border-amber-500/35 p-3 space-y-2"
         >
           <span
-            data-en="🏠 Browsing on your phone to check your home computer instead? Tap it here:"
+            data-en="🏠 Want to check your home computer instead? Tap it here:"
             class="block text-xs font-semibold text-amber-300"
           >
-            🏠 Vous naviguez sur mobile mais voulez tester votre ordinateur à la maison ? Choisissez-le ici :
+            🏠 Vous voulez plutôt tester votre ordinateur à la maison ?
           </span>
           <div class="flex flex-wrap gap-2">
             <button
               type="button"
               data-quick-hw="laptop-cpu-16gb"
-              data-en="💻 My Home Laptop (No GPU)"
-              class="quick-hw-chip px-2.5 py-1.5 rounded-md text-xs bg-[#131920] hover:bg-slate-800 text-slate-200 border border-slate-700 cursor-pointer"
+              data-en="💻 My PC"
+              class="quick-hw-chip px-3 py-1.5 rounded-md text-xs bg-[#131920] hover:bg-slate-800 text-slate-200 border border-slate-700 cursor-pointer"
             >
-              💻 Mon PC Portable
-            </button>
-            <button
-              type="button"
-              data-quick-hw="rtx-3060-12gb"
-              data-en="🎮 My Gaming PC (RTX)"
-              class="quick-hw-chip px-2.5 py-1.5 rounded-md text-xs bg-[#131920] hover:bg-slate-800 text-slate-200 border border-slate-700 cursor-pointer"
-            >
-              🎮 Mon PC Gamer RTX
+              💻 Mon PC
             </button>
             <button
               type="button"
               data-quick-hw="mac-mini-m4-16gb"
-              data-en="🍎 My Mac (M1/M2/M3/M4)"
-              class="quick-hw-chip px-2.5 py-1.5 rounded-md text-xs bg-[#131920] hover:bg-slate-800 text-slate-200 border border-slate-700 cursor-pointer"
+              data-en="🍎 My Mac"
+              class="quick-hw-chip px-3 py-1.5 rounded-md text-xs bg-[#131920] hover:bg-slate-800 text-slate-200 border border-slate-700 cursor-pointer"
             >
-              🍎 Mon Mac Apple
+              🍎 Mon Mac
             </button>
           </div>
         </div>
@@ -335,7 +334,7 @@ const structuredData = {
                     <option
                       value={hw.slug}
                       selected={hw.slug === defaultHardware.slug}
-                      data-en={hw.name.replace(/Go/g, "GB")}
+                      data-en={toEnHardwareName(hw.name)}
                     >
                       {hw.name}
                     </option>
@@ -345,66 +344,46 @@ const structuredData = {
             }
           </select>
 
-          <!-- Quick Popular Hardware Chips -->
+          <!-- Universal Device Quick Choice -->
           <div class="space-y-1.5">
             <span
-              data-en="Quick device presets:"
+              data-en="Quick choice:"
               class="block text-[11px] text-slate-400"
             >
-              Exemples d'appareils courants :
+              Choix rapide :
             </span>
             <div class="flex flex-wrap gap-1.5">
               <button
                 type="button"
                 data-quick-hw="android-phone-8gb"
-                data-en="📱 Android Phone"
-                class="quick-hw-chip px-2.5 py-1 rounded-md text-xs bg-[#131920] hover:bg-slate-800 text-slate-300 border border-slate-700/80 transition-colors cursor-pointer"
+                data-en="📱 Android"
+                class="quick-hw-chip px-3 py-1 rounded-md text-xs bg-[#131920] hover:bg-slate-800 text-slate-300 border border-slate-700/80 transition-colors cursor-pointer"
               >
-                📱 Smartphone Android
+                📱 Android
               </button>
               <button
                 type="button"
                 data-quick-hw="iphone-8gb"
                 data-en="📱 iPhone"
-                class="quick-hw-chip px-2.5 py-1 rounded-md text-xs bg-[#131920] hover:bg-slate-800 text-slate-300 border border-slate-700/80 transition-colors cursor-pointer"
+                class="quick-hw-chip px-3 py-1 rounded-md text-xs bg-[#131920] hover:bg-slate-800 text-slate-300 border border-slate-700/80 transition-colors cursor-pointer"
               >
                 📱 iPhone
               </button>
               <button
                 type="button"
-                data-quick-hw="laptop-cpu-8gb"
-                data-en="💻 Office Laptop (8GB)"
-                class="quick-hw-chip px-2.5 py-1 rounded-md text-xs bg-[#131920] hover:bg-slate-800 text-slate-300 border border-slate-700/80 transition-colors cursor-pointer"
+                data-quick-hw="laptop-cpu-16gb"
+                data-en="💻 PC"
+                class="quick-hw-chip px-3 py-1 rounded-md text-xs bg-[#131920] hover:bg-slate-800 text-slate-300 border border-slate-700/80 transition-colors cursor-pointer"
               >
-                💻 PC Portable (8 Go)
-              </button>
-              <button
-                type="button"
-                data-quick-hw="rtx-3060-12gb"
-                class="quick-hw-chip px-2.5 py-1 rounded-md text-xs bg-[#131920] hover:bg-slate-800 text-slate-300 border border-slate-700/80 transition-colors cursor-pointer"
-              >
-                🎮 PC Gamer RTX 3060
-              </button>
-              <button
-                type="button"
-                data-quick-hw="rtx-3090-24gb"
-                class="quick-hw-chip px-2.5 py-1 rounded-md text-xs bg-[#131920] hover:bg-slate-800 text-slate-300 border border-slate-700/80 transition-colors cursor-pointer"
-              >
-                🔥 RTX 3090 / 4090
+                💻 PC
               </button>
               <button
                 type="button"
                 data-quick-hw="mac-mini-m4-16gb"
-                class="quick-hw-chip px-2.5 py-1 rounded-md text-xs bg-[#131920] hover:bg-slate-800 text-slate-300 border border-slate-700/80 transition-colors cursor-pointer"
+                data-en="🍎 Mac"
+                class="quick-hw-chip px-3 py-1 rounded-md text-xs bg-[#131920] hover:bg-slate-800 text-slate-300 border border-slate-700/80 transition-colors cursor-pointer"
               >
-                🍎 Mac M4 (16 Go)
-              </button>
-              <button
-                type="button"
-                data-quick-hw="mac-mini-m4-pro-48gb"
-                class="quick-hw-chip px-2.5 py-1 rounded-md text-xs bg-[#131920] hover:bg-slate-800 text-slate-300 border border-slate-700/80 transition-colors cursor-pointer"
-              >
-                🍎 Mac M4 Pro (48 Go)
+                🍎 Mac
               </button>
             </div>
           </div>

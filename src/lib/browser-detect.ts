@@ -367,7 +367,7 @@ export function matchBrowserHardwareProbe(
   const igpuLabel =
     cleanedLabel && !/^(webkit|mozilla|google|angle|appareil local)$/i.test(cleanedLabel)
       ? `${cleanedLabel} (${cores} cœurs)`
-      : `PC sans carte graphique dédiée (${cores} cœurs)`;
+      : `PC (${cores} cœurs)`;
 
   return {
     matchedSlug: ensureSlug(defaultCpuSlug),
@@ -377,8 +377,8 @@ export function matchBrowserHardwareProbe(
     isMobileDevice: false,
     needsMemoryConfirmation: true,
     variantSlugs: cpuVariants,
-    explanationFr: `PC avec puce graphique intégrée détecté (${igpuLabel}). Les navigateurs limitent l'affichage à 8 Go : cliquez sur votre vraie mémoire RAM (8, 16 ou 32 Go) ci-dessous.`,
-    explanationEn: `PC with integrated graphics detected (${igpuLabel}). Browsers cap reported RAM at 8 GB — tap your actual RAM size (8, 16, or 32 GB) below.`,
+    explanationFr: `PC détecté (${igpuLabel}). Les navigateurs limitent l'affichage à 8 Go : cliquez sur votre mémoire RAM (8, 16 ou 32 Go) ci-dessous.`,
+    explanationEn: `PC detected (${igpuLabel}). Browsers cap reported RAM at 8 GB — tap your RAM size (8, 16, or 32 GB) below.`,
   };
 }
 
