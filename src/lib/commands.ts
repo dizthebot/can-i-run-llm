@@ -16,6 +16,7 @@ export interface PartnerIds {
   runpodRef: string;
   runpodTemplateId: string;
   amazonTag: string;
+  amazonDomain?: string;
 }
 
 export interface CloudGpuTier {
@@ -191,11 +192,32 @@ export function selectCloudGpuTier(requiredVramGb: number): CloudGpuTier {
   };
 }
 
+export function resolveAmazonHost(
+  amazonTag: string,
+  explicitDomain?: string
+): string {
+  const cleaned = explicitDomain
+    ?.trim()
+    .toLowerCase()
+    .replace(/^https?:\/\//, "")
+    .replace(/\/.*$/, "");
+  if (cleaned && /^[a-z0-9.-]+\.[a-z]{2,}$/.test(cleaned)) {
+    return cleaned.startsWith("www.") ? cleaned : `www.${cleaned}`;
+  }
+  const tag = amazonTag.trim().toLowerCase();
+  if (tag.endsWith("-21")) return "www.amazon.fr";
+  if (tag.endsWith("-03")) return "www.amazon.de";
+  if (tag.endsWith("-22")) return "www.amazon.ca";
+  return "www.amazon.com";
+}
+
 export function buildAmazonAffiliateUrl(
   searchQuery: string,
-  amazonTag: string
+  amazonTag: string,
+  amazonDomain?: string
 ): string {
-  const raw = `https://www.amazon.com/s?k=${encodeURIComponent(searchQuery)}&tag=${encodeURIComponent(amazonTag)}`;
+  const host = resolveAmazonHost(amazonTag, amazonDomain);
+  const raw = `https://${host}/s?k=${encodeURIComponent(searchQuery)}&tag=${encodeURIComponent(amazonTag)}`;
   return new URL(raw).toString();
 }
 
@@ -250,7 +272,8 @@ export function buildMonetizationPlan(
             cheapestUpgrade.result.estimated_tokens_per_sec,
           url: buildAmazonAffiliateUrl(
             cheapestUpgrade.hardware.affiliate_query,
-            partners.amazonTag
+            partners.amazonTag,
+            partners.amazonDomain
           ),
           ctaLabel: `Voir ${cheapestUpgrade.hardware.name} (~$${cheapestUpgrade.hardware.approx_price_usd})`,
         }
@@ -260,7 +283,8 @@ export function buildMonetizationPlan(
           priceEstimateUsd: 5599,
           url: buildAmazonAffiliateUrl(
             "Apple Mac Studio Ultra 192GB 256GB",
-            partners.amazonTag
+            partners.amazonTag,
+            partners.amazonDomain
           ),
           ctaLabel: "Voir stations locales haute capacité",
         };
@@ -295,7 +319,11 @@ export function buildMonetizationPlan(
         : "SSD NVMe PCIe 4.0 2 To (7 450 Mo/s)",
       subtitle: `Idéal pour stocker plusieurs quantizations GGUF (${model.name}, Qwen, Llama, DeepSeek) sans saturer votre disque système.`,
       priceEstimateUsd: 159,
-      url: buildAmazonAffiliateUrl(storageQuery, partners.amazonTag),
+      url: buildAmazonAffiliateUrl(
+        storageQuery,
+        partners.amazonTag,
+        partners.amazonDomain
+      ),
       ctaLabel: "Optimiser le stockage GGUF (~$159)",
     },
   };

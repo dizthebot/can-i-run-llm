@@ -96,6 +96,21 @@ test("3. buildMonetizationPlan switches between rescue_overflow and pro_local_se
   assert.ok(rescuePlan.runpodUrl.includes("runpod.io/console/deploy"));
   assert.ok(rescuePlan.hardwareOffer.url.includes("amazon.com"));
 
+  const frRescuePlan = buildMonetizationPlan(
+    largeModel,
+    rtx4060,
+    overflowEval,
+    HARDWARE_CATALOG,
+    {
+      runpodRef: "jybzer",
+      runpodTemplateId: "runpod-ollama-vllm",
+      amazonTag: "jybzer-21",
+    }
+  );
+  assert.ok(frRescuePlan.hardwareOffer.url.includes("www.amazon.fr"));
+  assert.ok(frRescuePlan.hardwareOffer.url.includes("tag=jybzer-21"));
+  assert.ok(frRescuePlan.runpodUrl.includes("ref=jybzer"));
+
   const fitEval = evaluateCompatibility(smallModel, rtx5090);
   const proPlan = buildMonetizationPlan(
     smallModel,

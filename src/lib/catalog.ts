@@ -41,18 +41,25 @@ export function getPairHref(modelSlug: string, hardwareSlug: string): string {
 }
 
 export function getPartnerIdsFromEnv(): PartnerIds {
-  const env = (
+  const metaEnv = (
     import.meta as unknown as {
       env?: Record<string, string | undefined>;
     }
   ).env;
+  const nodeEnv =
+    typeof process !== "undefined" && process.env ? process.env : undefined;
+
+  const readVar = (key: string): string | undefined =>
+    nodeEnv?.[key]?.trim() || metaEnv?.[key]?.trim() || undefined;
+
+  const amazonDomain = readVar("PUBLIC_AMAZON_DOMAIN");
 
   return {
-    runpodRef: env?.["PUBLIC_RUNPOD_REF_ID"]?.trim() || DEFAULT_PARTNER_IDS.runpodRef,
+    runpodRef: readVar("PUBLIC_RUNPOD_REF_ID") ?? DEFAULT_PARTNER_IDS.runpodRef,
     runpodTemplateId:
-      env?.["PUBLIC_RUNPOD_TEMPLATE_ID"]?.trim() ||
+      readVar("PUBLIC_RUNPOD_TEMPLATE_ID") ??
       DEFAULT_PARTNER_IDS.runpodTemplateId,
-    amazonTag:
-      env?.["PUBLIC_AMAZON_TAG"]?.trim() || DEFAULT_PARTNER_IDS.amazonTag,
+    amazonTag: readVar("PUBLIC_AMAZON_TAG") ?? DEFAULT_PARTNER_IDS.amazonTag,
+    ...(amazonDomain ? { amazonDomain } : {}),
   };
 }
