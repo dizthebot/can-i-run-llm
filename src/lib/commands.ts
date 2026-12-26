@@ -195,11 +195,13 @@ export function buildAmazonAffiliateUrl(
   searchQuery: string,
   amazonTag: string
 ): string {
-  return `https://www.amazon.com/s?k=${encodeURIComponent(searchQuery)}&tag=${encodeURIComponent(amazonTag)}`;
+  const raw = `https://www.amazon.com/s?k=${encodeURIComponent(searchQuery)}&tag=${encodeURIComponent(amazonTag)}`;
+  return new URL(raw).toString();
 }
 
 export function buildRunpodAffiliateUrl(partners: PartnerIds): string {
-  return `https://www.runpod.io/console/deploy?ref=${encodeURIComponent(partners.runpodRef)}&template=${encodeURIComponent(partners.runpodTemplateId)}`;
+  const raw = `https://www.runpod.io/console/deploy?ref=${encodeURIComponent(partners.runpodRef)}&template=${encodeURIComponent(partners.runpodTemplateId)}`;
+  return new URL(raw).toString();
 }
 
 /**

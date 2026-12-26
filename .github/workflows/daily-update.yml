@@ -62,15 +62,21 @@ jobs:
       - name: Execute Hugging Face ETL Pipeline
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
-          SYNC_MAX_MODELS: ${{ inputs.max_models || '60' }}
-        run: npm run sync:models
+          RAW_MAX_MODELS: ${{ inputs.max_models || '60' }}
+        run: |
+          if [[ "$RAW_MAX_MODELS" =~ ^[0-9]+$ ]] && [ "$RAW_MAX_MODELS" -ge 10 ] && [ "$RAW_MAX_MODELS" -le 250 ]; then
+            export SYNC_MAX_MODELS="$RAW_MAX_MODELS"
+          else
+            export SYNC_MAX_MODELS="60"
+          fi
+          npm run sync:models
 
-      - name: Build standalone CLI & run full verification gate
+      - name: Build standalone CLI, Astro site & run full security/link gate
         run: |
           npm run build:cli
           npm run typecheck
-          npm run test:all
           npm run build
+          npm run test:all
 
       - name: Snapshot semantic model fingerprint after sync
         id: post_hash

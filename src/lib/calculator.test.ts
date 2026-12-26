@@ -51,11 +51,11 @@ function test(name: string, fn: () => void): void {
 
 console.log("\n🧪 Running can-i-run-llm Lot 1 Verification Suite...\n");
 
-test("1. data/hardware.json contains 60 valid, unique GPUs/Macs/APUs with realistic Apple Silicon caps", () => {
+test("1. data/hardware.json contains 63 valid, unique GPUs/Macs/APUs/CPUs with realistic Apple Silicon caps", () => {
   assert.equal(
     hardwareCatalog.length,
-    60,
-    `Expected 60 hardware entries, got ${hardwareCatalog.length}`
+    63,
+    `Expected 63 hardware entries, got ${hardwareCatalog.length}`
   );
 
   const slugs = new Set<string>();
@@ -66,7 +66,7 @@ test("1. data/hardware.json contains 60 valid, unique GPUs/Macs/APUs with realis
     slugs.add(hw.slug);
 
     assert.ok(
-      hw.popularity_rank >= 1 && hw.popularity_rank <= 60,
+      hw.popularity_rank >= 1 && hw.popularity_rank <= hardwareCatalog.length,
       `Invalid popularity_rank ${hw.popularity_rank} on ${hw.slug}`
     );
     assert.ok(

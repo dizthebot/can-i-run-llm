@@ -4,22 +4,23 @@ Matrice programmatique et calculateur physique de compatibilité **VRAM, KV-Cach
 
 ## Architecture
 
-- **`data/hardware.json`** : 60 GPU dédiés (NVIDIA RTX 50/40/30, AMD Radeon, Intel Arc, Workstation) et architectures unifiées (Apple Silicon M2/M3/M4 avec limite macOS `iogpu.wired_limit_mb` ~72-75 %, AMD Strix Halo, NVIDIA DGX Spark).
-- **`scripts/sync-models.ts`** : Pipeline ETL interrogeant l'API Hugging Face Hub (avec fallback automatique sur miroirs publics pour les `config.json` *gated* sans besoin de `HF_TOKEN`).
-- **`src/`** : Site statique Astro + Tailwind CSS v4 générant le simulateur temps réel (`/`), les 60 fiches modèles (`/models/[slug]`), le top `MAX_CROSS_PAGES = 800` des rapports croisés (`/run/[model]-on-[hardware]`) et le `sitemap-index.xml`.
-- **`.github/workflows/daily-update.yml`** : Cron quotidien (03h17 UTC) synchronisant les nouveaux modèles Hugging Face et déclenchant le redéploiement Cloudflare Pages uniquement lors de changements sémantiques.
-- **`cli/`** : Package autonome zéro dépendance (`npx can-i-run-llm`) détectant le GPU ou Mac local sous Windows, macOS et Linux.
+- **`data/hardware.json`** : 63 profils matériels couvrant les GPU dédiés (NVIDIA RTX 50/40/30, AMD Radeon, Intel Arc, Workstation), les architectures unifiées (Apple Silicon M2/M3/M4 avec limite macOS `iogpu.wired_limit_mb` ~72-75 %, AMD Strix Halo, NVIDIA DGX Spark) **et les PC portables / fixes sans GPU dédié** (`8 Go`, `16 Go`, `32 Go` en mode CPU / iGPU partagé).
+- **`scripts/sync-models.ts`** : Pipeline ETL interrogeant l'API Hugging Face Hub (validation stricte des identifiants `owner/repo` et fallback automatique sur miroirs publics pour les `config.json` *gated* sans besoin de `HF_TOKEN`).
+- **`src/` & `public/_headers`** : Site statique Astro + Tailwind CSS v4 générant 862 pages statiques (`/` simulateur temps réel, `/404`, 60 fiches `/models/[slug]`, top `MAX_CROSS_PAGES = 800` `/run/[model]-on-[hardware]`, `sitemap-index.xml`) protégées par en-têtes Edge **CSP, HSTS, X-Frame-Options et échappement anti-XSS JSON-in-HTML**.
+- **`.github/workflows/daily-update.yml`** : Cron quotidien (03h17 UTC) synchronisant les nouveaux modèles Hugging Face, validant les 5 suites de tests + intégrité des liens internes avant tout commit.
+- **`cli/`** : Package autonome zéro dépendance (`npx can-i-run-llm`) détectant le GPU, Mac ou processeur local (`execFileSync` sans shell) sous Windows, macOS et Linux.
 
 ## Commandes Locales
 
 ```bash
 npm install
+npm audit               # 0 vulnérabilité (overrides de sécurité verrouillés)
 npm run sync:models     # Met à jour data/models.json depuis Hugging Face
 npm run build:cli       # Compile le CLI autonome dans cli/dist/
-npm run cli             # Détecte votre GPU/Mac local et affiche les LLMs compatibles
+npm run cli             # Détecte votre GPU/Mac/CPU local et affiche les LLMs compatibles
 npm run typecheck       # Vérification TypeScript stricte (Web + CLI)
-npm run test:all        # Exécute les 4 suites de tests (Lot 1 à Lot 4)
-npm run build           # Génère les 861 pages statiques dans dist/
+npm run build           # Génère les 862 pages statiques dans dist/
+npm run test:all        # Exécute les 5 suites de tests (Math, Sync, UI, CLI, Sécurité & Liens)
 ```
 
 ## Déploiement Gratuit (Cloudflare Pages — 0 €)

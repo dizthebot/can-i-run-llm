@@ -174,7 +174,7 @@ export function runCli(argv: readonly string[] = process.argv.slice(2)): number 
 
   // Sort compatible high-capability models first (largest parameter count that still runs fast >= 18 tok/s)
   const compatibleFast = evaluations
-    .filter((e) => e.fitsInVram && e.estimatedTokPerSec >= 15)
+    .filter((e) => e.fitsInVram && e.estimatedTokPerSec >= 8)
     .sort((a, b) => {
       if (b.model.total_parameters_b !== a.model.total_parameters_b) {
         return b.model.total_parameters_b - a.model.total_parameters_b;
@@ -271,7 +271,7 @@ export function runCli(argv: readonly string[] = process.argv.slice(2)): number 
         : item.status === "playable"
           ? c.amber("● Jouable")
           : item.status === "slow"
-            ? c.amber("◐ Offload RAM")
+            ? c.amber(item.fitsInVram ? "◐ Lent (<10t/s)" : "◐ Offload RAM")
             : c.red("✕ VRAM Insuff.");
 
     const line =

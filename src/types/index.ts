@@ -4,7 +4,8 @@ export type HardwareCategory =
   | "consumer_gpu"
   | "workstation_gpu"
   | "apple_silicon"
-  | "unified_apu";
+  | "unified_apu"
+  | "cpu_only";
 
 export type MemoryArchitecture = "dedicated" | "unified";
 

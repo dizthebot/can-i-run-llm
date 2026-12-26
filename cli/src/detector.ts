@@ -1,4 +1,4 @@
-import { execSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import os from "node:os";
 
@@ -21,11 +21,20 @@ export interface DetectedHostHardware {
   liveMacWiredLimitGb?: number;
 }
 
-function safeExec(command: string, timeoutMs = 3500): string | null {
+/**
+ * Executes a binary with an explicit argument array (`execFileSync`) without spawning
+ * an intermediate shell (`/bin/sh` or `cmd.exe`), eliminating shell injection vectors.
+ */
+function safeExecFile(
+  file: string,
+  args: readonly string[],
+  timeoutMs = 3500
+): string | null {
   try {
-    const out = execSync(command, {
+    const out = execFileSync(file, args, {
       encoding: "utf-8",
       timeout: timeoutMs,
+      windowsHide: true,
       stdio: ["ignore", "pipe", "ignore"],
     });
     return out.trim() || null;
@@ -36,6 +45,57 @@ function safeExec(command: string, timeoutMs = 3500): string | null {
 
 function round1(val: number): number {
   return Math.round(val * 10) / 10;
+}
+
+/**
+ * Estimates realistic CPU system-RAM memory bandwidth (GB/s) from CPU brand & thread count:
+ * - Legacy dual-core / 4-thread U-series laptops (e.g. Core i5-7200U DDR4-2133): ~22 GB/s
+ * - Modern 6-12 thread laptops / mainstream desktops (DDR4-3200 / LPDDR4x): ~36 GB/s
+ * - Modern 14+ thread desktops / workstations (Dual-channel DDR5): ~52 GB/s
+ */
+export function estimateCpuRamBandwidthGbps(
+  cpuModel: string,
+  logicalThreads: number
+): number {
+  const lower = cpuModel.toLowerCase();
+  const isLowPowerLegacyU =
+    /i[357]-[45678]\d{3}u\b/.test(lower) || logicalThreads <= 4;
+  if (isLowPowerLegacyU) {
+    return 22;
+  }
+  if (logicalThreads <= 8) {
+    return 32;
+  }
+  if (logicalThreads <= 12) {
+    return 38;
+  }
+  return 52;
+}
+
+export function pickCpuCatalogSlug(systemRamGb: number): string {
+  if (systemRamGb <= 11) return "laptop-cpu-8gb";
+  if (systemRamGb <= 22) return "laptop-cpu-16gb";
+  return "desktop-cpu-32gb";
+}
+
+/**
+ * Identifies integrated laptop/desktop iGPUs that share host system RAM
+ * (excluding high-bandwidth unified AI APUs like Ryzen AI Max+ Strix Halo).
+ */
+export function isIntegratedGraphicsName(name: string): boolean {
+  const lower = name.toLowerCase();
+  if (lower.includes("ryzen ai max") || lower.includes("8060s")) {
+    return false;
+  }
+  const igpuPatterns = [
+    /\bhd graphics\b/,
+    /\buhd graphics\b/,
+    /\biris\b/,
+    /^amd radeon\(tm\) graphics$/i,
+    /\bradeon\(tm\) vega\b/,
+    /\bradeon [678]\d0m\b/,
+  ];
+  return igpuPatterns.some((rx) => rx.test(lower));
 }
 
 /**
@@ -128,7 +188,7 @@ export function parseWindowsAdapterJson(
 }
 
 /**
- * Matches a raw GPU/SoC name & VRAM size against the 60-entry catalog,
+ * Matches a raw GPU/SoC name & VRAM size against the hardware catalog,
  * or synthesizes a realistic custom hardware profile when unlisted.
  */
 export function matchHardwareToCatalog(
@@ -144,7 +204,6 @@ export function matchHardwareToCatalog(
     .replace(/[^a-z0-9+]+/g, " ")
     .trim();
 
-  // Direct slug check first
   const bySlug = catalog.find(
     (h) => h.slug === rawName.toLowerCase().trim()
   );
@@ -152,7 +211,6 @@ export function matchHardwareToCatalog(
     return { spec: bySlug, isExact: true };
   }
 
-  // Dual RTX 3090 check
   if (norm.includes("2x") && norm.includes("3090") && vramGb >= 46) {
     const dual = catalog.find((h) => h.slug === "dual-rtx-3090-48gb");
     if (dual) return { spec: dual, isExact: true };
@@ -162,6 +220,8 @@ export function matchHardwareToCatalog(
   let bestItem: CliHardwareSpec | null = null;
 
   for (const item of catalog) {
+    if (item.category === "cpu_only") continue;
+
     let score = 0;
     if (item.vendor === vendorHint) score += 20;
     if (item.memory_type === (isUnified ? "unified" : "dedicated")) score += 15;
@@ -179,7 +239,6 @@ export function matchHardwareToCatalog(
       }
     }
 
-    // Penalize mismatched Ti / Super / Max / Pro / Ultra modifiers
     for (const mod of ["ti", "super", "max", "ultra", "pro", "xtx", "xt", "gre", "laptop"]) {
       const inRaw = new RegExp(`\\b${mod}\\b`, "i").test(norm);
       const inItem = item.slug.split("-").includes(mod);
@@ -207,10 +266,10 @@ export function matchHardwareToCatalog(
     return { spec: bestItem, isExact: true };
   }
 
-  // Synthesize realistic profile for older/unlisted GPUs or CPU/iGPU fallback
   const fallbackSlug =
     catalog.find(
       (h) =>
+        h.category !== "cpu_only" &&
         h.vendor === vendorHint &&
         Math.abs(h.vram_gb - vramGb) <= 4
     )?.slug ?? "rtx-3060-12gb";
@@ -265,6 +324,47 @@ function inferVendor(name: string): HardwareVendor {
   return "intel";
 }
 
+function buildCpuSharedFallback(
+  systemRamGb: number,
+  platform: NodeJS.Platform,
+  labelOverride?: string
+): DetectedHostHardware {
+  const cpus = os.cpus();
+  const cpuModel = cpus[0]?.model?.trim() || "x86_64 CPU";
+  const threadCount = Math.max(1, cpus.length);
+  const bwGbps = estimateCpuRamBandwidthGbps(cpuModel, threadCount);
+  const targetSlug = pickCpuCatalogSlug(systemRamGb);
+  const displayLabel = labelOverride
+    ? `CPU / iGPU Partagé (${cpuModel} · ${labelOverride})`
+    : `CPU / RAM Système (${cpuModel})`;
+
+  const fallbackSpec: CliHardwareSpec = {
+    slug: targetSlug,
+    name: displayLabel,
+    vendor: inferVendor(cpuModel),
+    category: "cpu_only",
+    memory_type: "unified",
+    vram_gb: systemRamGb,
+    bandwidth_gbps: bwGbps,
+    gpu_alloc_ratio: 0.72,
+    os_overhead_gb: Math.min(4.5, Math.max(2.0, systemRamGb * 0.28)),
+    efficiency_factor: 0.62,
+    popularity_rank: 61,
+    approx_price_usd: 0,
+    affiliate_query: "Apple Mac Mini M4 16GB",
+  };
+
+  return {
+    rawGpuName: labelOverride ?? cpuModel,
+    detectedVramGb: systemRamGb,
+    systemRamGb,
+    platform,
+    detectionSource: "cpu_fallback",
+    matchedSpec: fallbackSpec,
+    isExactCatalogMatch: false,
+  };
+}
+
 export function detectLocalHardware(
   catalog: readonly CliHardwareSpec[],
   gpuOverride?: string
@@ -272,7 +372,6 @@ export function detectLocalHardware(
   const platform = os.platform();
   const systemRamGb = Math.max(4, Math.round(os.totalmem() / 1024 ** 3));
 
-  // 0. Explicit CLI --gpu override
   if (gpuOverride) {
     const query = gpuOverride.trim().toLowerCase();
     const direct =
@@ -292,10 +391,11 @@ export function detectLocalHardware(
     }
   }
 
-  // 1. Probe NVIDIA GPU via nvidia-smi (works identically on Windows & Linux)
-  const nvidiaCsv = safeExec(
-    "nvidia-smi --query-gpu=name,memory.total --format=csv,noheader,nounits"
-  );
+  // 1. NVIDIA GPU via execFileSync("nvidia-smi", [...]) — no shell spawned
+  const nvidiaCsv = safeExecFile("nvidia-smi", [
+    "--query-gpu=name,memory.total",
+    "--format=csv,noheader,nounits",
+  ]);
   if (nvidiaCsv) {
     const nv = parseNvidiaSmiCsv(nvidiaCsv);
     if (nv) {
@@ -318,16 +418,20 @@ export function detectLocalHardware(
     }
   }
 
-  // 2. macOS Apple Silicon probe via sysctl
+  // 2. macOS Apple Silicon via execFileSync("sysctl", [...])
   if (platform === "darwin" && os.arch() === "arm64") {
     const cpuBrand =
-      safeExec("sysctl -n machdep.cpu.brand_string") ?? "Apple Silicon";
-    const memBytesStr = safeExec("sysctl -n hw.memsize");
+      safeExecFile("sysctl", ["-n", "machdep.cpu.brand_string"]) ??
+      "Apple Silicon";
+    const memBytesStr = safeExecFile("sysctl", ["-n", "hw.memsize"]);
     const unifiedGb = memBytesStr
       ? Math.round(Number(memBytesStr) / 1024 ** 3)
       : systemRamGb;
 
-    const wiredLimitStr = safeExec("sysctl -n iogpu.wired_limit_mb");
+    const wiredLimitStr = safeExecFile("sysctl", [
+      "-n",
+      "iogpu.wired_limit_mb",
+    ]);
     const wiredMb = wiredLimitStr ? Number(wiredLimitStr) : 0;
     const liveWiredGb =
       Number.isFinite(wiredMb) && wiredMb > 1024
@@ -357,27 +461,32 @@ export function detectLocalHardware(
     return result;
   }
 
-  // 3. Windows PowerShell 64-bit Registry qwMemorySize + CIM probe (AMD Radeon, Intel Arc, APU)
+  // 3. Windows PowerShell 64-bit Registry qwMemorySize + CIM probe (no cmd.exe shell)
   if (platform === "win32") {
     const psScript =
       "$reg = Get-ItemProperty -Path 'HKLM:\\SYSTEM\\ControlSet001\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0*' -ErrorAction SilentlyContinue | Where-Object { $_.'HardwareInformation.qwMemorySize' } | ForEach-Object { [PSCustomObject]@{ Name = $_.DriverDesc; VramBytes = [int64]$_.'HardwareInformation.qwMemorySize' } }; if ($reg) { $reg | ConvertTo-Json -Compress } else { Get-CimInstance Win32_VideoController | Select-Object Name, @{N='VramBytes';E={[int64]$_.AdapterRAM}} | ConvertTo-Json -Compress }";
-    const winJson = safeExec(
-      `powershell -NoProfile -NonInteractive -Command "${psScript}"`,
+    const winJson = safeExecFile(
+      "powershell.exe",
+      ["-NoProfile", "-NonInteractive", "-Command", psScript],
       5000
     );
     if (winJson) {
       const winGpu = parseWindowsAdapterJson(winJson);
-      if (winGpu && winGpu.vramGb >= 1.5) {
+      if (winGpu) {
+        if (isIntegratedGraphicsName(winGpu.name) || winGpu.vramGb < 2.5) {
+          return buildCpuSharedFallback(systemRamGb, platform, winGpu.name);
+        }
+
         const vendor = inferVendor(winGpu.name);
-        const isUnifiedApu =
+        const isHighBwApu =
           winGpu.name.toLowerCase().includes("radeon(tm) 8060s") ||
           winGpu.name.toLowerCase().includes("ryzen ai max");
-        const effectiveVram = isUnifiedApu ? systemRamGb : winGpu.vramGb;
+        const effectiveVram = isHighBwApu ? systemRamGb : winGpu.vramGb;
         const matched = matchHardwareToCatalog(
           winGpu.name,
           effectiveVram,
           vendor,
-          isUnifiedApu,
+          isHighBwApu,
           catalog
         );
         return {
@@ -393,7 +502,7 @@ export function detectLocalHardware(
     }
   }
 
-  // 4. Linux sysfs DRM VRAM probe (AMD amdgpu / Intel Xe)
+  // 4. Linux sysfs DRM VRAM probe (AMD amdgpu / Intel Xe) — zero shell pipes
   if (platform === "linux" && existsSync("/sys/class/drm")) {
     try {
       const entries = readdirSync("/sys/class/drm").filter((d) =>
@@ -410,60 +519,43 @@ export function detectLocalHardware(
         }
       }
 
-      if (bestBytes > 1024 ** 3) {
+      if (bestBytes >= 2.5 * 1024 ** 3) {
         const vramGb = Math.round(bestBytes / 1024 ** 3);
-        const lspciLine =
-          safeExec("lspci | grep -iE 'VGA|3D|Display' | head -n 1") ??
+        const lspciAll = safeExecFile("lspci", []);
+        const displayLine =
+          lspciAll
+            ?.split(/\r?\n/)
+            .find((line) => /\b(VGA|3D|Display)\b/i.test(line)) ??
           "Linux Discrete GPU";
-        const cleanName = lspciLine.replace(/^[0-9a-f:.]+\s+[^:]+:\s*/i, "").trim();
-        const vendor = inferVendor(cleanName);
-        const matched = matchHardwareToCatalog(
-          cleanName,
-          vramGb,
-          vendor,
-          false,
-          catalog
-        );
-        return {
-          rawGpuName: cleanName,
-          detectedVramGb: vramGb,
-          systemRamGb,
-          platform,
-          detectionSource: "linux_sysfs",
-          matchedSpec: matched.spec,
-          isExactCatalogMatch: matched.isExact,
-        };
+        const cleanName = displayLine
+          .replace(/^[0-9a-f:.]+\s+[^:]+:\s*/i, "")
+          .trim();
+
+        if (!isIntegratedGraphicsName(cleanName)) {
+          const vendor = inferVendor(cleanName);
+          const matched = matchHardwareToCatalog(
+            cleanName,
+            vramGb,
+            vendor,
+            false,
+            catalog
+          );
+          return {
+            rawGpuName: cleanName,
+            detectedVramGb: vramGb,
+            systemRamGb,
+            platform,
+            detectionSource: "linux_sysfs",
+            matchedSpec: matched.spec,
+            isExactCatalogMatch: matched.isExact,
+          };
+        }
       }
     } catch {
       // Fall through cleanly to CPU/RAM mode
     }
   }
 
-  // 5. Headless VM / CPU + Unified System RAM fallback
-  const cpuModel = os.cpus()[0]?.model?.trim() || "CPU System RAM Mode";
-  const fallbackSpec: CliHardwareSpec = {
-    slug: "rtx-3060-12gb",
-    name: `CPU / RAM Système (${cpuModel})`,
-    vendor: "intel",
-    category: "unified_apu",
-    memory_type: "unified",
-    vram_gb: systemRamGb,
-    bandwidth_gbps: 48,
-    gpu_alloc_ratio: 0.72,
-    os_overhead_gb: Math.min(4.5, Math.max(2.0, systemRamGb * 0.28)),
-    efficiency_factor: 0.62,
-    popularity_rank: 60,
-    approx_price_usd: 0,
-    affiliate_query: "NVIDIA GeForce RTX 3060 12GB",
-  };
-
-  return {
-    rawGpuName: cpuModel,
-    detectedVramGb: systemRamGb,
-    systemRamGb,
-    platform,
-    detectionSource: "cpu_fallback",
-    matchedSpec: fallbackSpec,
-    isExactCatalogMatch: false,
-  };
+  // 5. Laptop without discrete GPU / Headless VM -> thread-aware CPU + Shared RAM mode
+  return buildCpuSharedFallback(systemRamGb, platform);
 }

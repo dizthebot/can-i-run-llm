@@ -898,5 +898,50 @@
     "popularity_rank": 60,
     "approx_price_usd": 12500,
     "affiliate_query": "NVIDIA A100 80GB PCIe"
+  },
+  {
+    "slug": "laptop-cpu-8gb",
+    "name": "PC Portable Sans GPU Dédié (8GB RAM / iGPU)",
+    "vendor": "intel",
+    "category": "cpu_only",
+    "memory_type": "unified",
+    "vram_gb": 8,
+    "bandwidth_gbps": 24,
+    "gpu_alloc_ratio": 0.72,
+    "os_overhead_gb": 2.5,
+    "efficiency_factor": 0.62,
+    "popularity_rank": 61,
+    "approx_price_usd": 399,
+    "affiliate_query": "Apple Mac Mini M4 16GB"
+  },
+  {
+    "slug": "laptop-cpu-16gb",
+    "name": "PC Portable Sans GPU Dédié (16GB RAM / iGPU)",
+    "vendor": "intel",
+    "category": "cpu_only",
+    "memory_type": "unified",
+    "vram_gb": 16,
+    "bandwidth_gbps": 36,
+    "gpu_alloc_ratio": 0.75,
+    "os_overhead_gb": 4.0,
+    "efficiency_factor": 0.63,
+    "popularity_rank": 62,
+    "approx_price_usd": 649,
+    "affiliate_query": "Apple Mac Mini M4 16GB"
+  },
+  {
+    "slug": "desktop-cpu-32gb",
+    "name": "PC Fixe Sans GPU Dédié (32GB DDR5 CPU-Only)",
+    "vendor": "amd",
+    "category": "cpu_only",
+    "memory_type": "unified",
+    "vram_gb": 32,
+    "bandwidth_gbps": 52,
+    "gpu_alloc_ratio": 0.8,
+    "os_overhead_gb": 5.0,
+    "efficiency_factor": 0.64,
+    "popularity_rank": 63,
+    "approx_price_usd": 799,
+    "affiliate_query": "NVIDIA GeForce RTX 4060 Ti 16GB"
   }
 ]

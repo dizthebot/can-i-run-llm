@@ -23,6 +23,7 @@ import {
   generateRuntimeCommands,
   getStatusPresentation,
 } from "../lib/commands.js";
+import { safeJsonForHtmlScript } from "../lib/security.js";
 
 const defaultHardware =
   HARDWARE_CATALOG.find((h) => h.slug === "rtx-3060-12gb") ??
@@ -87,8 +88,14 @@ const hardwareGroups = [
   {
     label: "Intel Arc & Stations Pro / Datacenter",
     items: HARDWARE_CATALOG.filter(
-      (h) => h.vendor === "intel" || h.category === "workstation_gpu"
+      (h) =>
+        (h.vendor === "intel" && h.category === "consumer_gpu") ||
+        h.category === "workstation_gpu"
     ),
+  },
+  {
+    label: "Sans GPU Dédié (Ultrabook / iGPU / CPU-Only)",
+    items: HARDWARE_CATALOG.filter((h) => h.category === "cpu_only"),
   },
 ];
 
@@ -679,7 +686,7 @@ const structuredData = {
   <script
     type="application/json"
     id="canirun-catalog-json"
-    set:html={JSON.stringify(clientPayload)}
+    set:html={safeJsonForHtmlScript(clientPayload)}
   />
 
   <script>
@@ -925,7 +932,7 @@ const structuredData = {
               : [
                   `Architecture ${model.architecture.attention_type.toUpperCase()} (${model.architecture.num_hidden_layers} couches, ${model.architecture.num_key_value_heads} têtes KV × ${model.architecture.head_dim} dim) — 100 % logé en VRAM sans offload système.`,
                 ];
-          notesList.innerHTML = "";
+          notesList.replaceChildren();
           for (const note of items) {
             const li = document.createElement("li");
             li.className = "flex items-start gap-2";
@@ -1050,7 +1057,12 @@ const structuredData = {
 
             const vramCell = row.querySelector(".cell-vram");
             if (vramCell) {
-              vramCell.innerHTML = `<strong>${rowRes.memory.total_required_gb} Go</strong><span class="text-slate-400 block text-[11px]">${rowRes.memory.weights_gb}G poids + ${rowRes.memory.kv_cache_gb}G KV</span>`;
+              const strongEl = document.createElement("strong");
+              strongEl.textContent = `${rowRes.memory.total_required_gb} Go`;
+              const subEl = document.createElement("span");
+              subEl.className = "text-slate-400 block text-[11px]";
+              subEl.textContent = `${rowRes.memory.weights_gb}G poids + ${rowRes.memory.kv_cache_gb}G KV`;
+              vramCell.replaceChildren(strongEl, subEl);
             }
 
             const speedCell = row.querySelector(".cell-speed");
@@ -1063,7 +1075,10 @@ const structuredData = {
 
             const statusCell = row.querySelector(".cell-status");
             if (statusCell) {
-              statusCell.innerHTML = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${rowPres.badgeClass}">${rowPres.shortLabel}</span>`;
+              const badgeSpan = document.createElement("span");
+              badgeSpan.className = `inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${rowPres.badgeClass}`;
+              badgeSpan.textContent = rowPres.shortLabel;
+              statusCell.replaceChildren(badgeSpan);
             }
 
             const actionLink =

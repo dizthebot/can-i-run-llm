@@ -15,7 +15,8 @@
     "test:sync": "tsx scripts/sync-models.test.ts",
     "test:ui": "tsx src/lib/commands.test.ts",
     "test:cli": "tsx cli/src/cli.test.ts",
-    "test:all": "npm run test:calc && npm run test:sync && npm run test:ui && npm run test:cli",
+    "test:security": "tsx scripts/preprod-audit.test.ts",
+    "test:all": "npm run test:calc && npm run test:sync && npm run test:ui && npm run test:cli && npm run test:security",
     "sync:models": "tsx scripts/sync-models.ts"
   },
   "dependencies": {
@@ -28,5 +29,9 @@
     "@types/node": "^22.15.0",
     "tsx": "^4.23.16",
     "typescript": "^5.9.3"
+  },
+  "overrides": {
+    "css-what": "^8.1.0",
+    "domutils": "^4.1.2"
   }
 }

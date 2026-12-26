@@ -710,6 +710,9 @@ export function findCheapestCompatibleHardware(
   }> = [];
 
   for (const hw of hardwareCatalog) {
+    if (hw.category === "cpu_only") {
+      continue;
+    }
     const res = evaluateCompatibility(model, hw, options);
     if (
       res.execution_mode === "full_gpu" &&

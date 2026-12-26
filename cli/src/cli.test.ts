@@ -2,9 +2,12 @@ import assert from "node:assert/strict";
 
 import {
   detectLocalHardware,
+  estimateCpuRamBandwidthGbps,
+  isIntegratedGraphicsName,
   matchHardwareToCatalog,
   parseNvidiaSmiCsv,
   parseWindowsAdapterJson,
+  pickCpuCatalogSlug,
 } from "./detector.js";
 import { evaluateModelOnHardware, loadBundledCatalog } from "./engine.js";
 import { parseCliFlags, runCli } from "./index.js";
@@ -92,7 +95,29 @@ test("3. Apple Silicon unified memory matcher maps M4 16GB and M4 Max 64GB with 
   assert.ok(evalRes.ollamaCommand.includes("ollama run "));
 });
 
-test("4. CLI flag parser & end-to-end execution succeed cleanly", () => {
+test("4. Office laptops & CPU-only hosts calibrate DDR bandwidth by thread count and map to laptop-cpu-* slugs", () => {
+  // HP EliteBook Core i5-7200U (2c/4t, 7GB visible RAM, Intel HD Graphics 620)
+  assert.equal(
+    estimateCpuRamBandwidthGbps("Intel(R) Core(TM) i5-7200U CPU @ 2.50GHz", 4),
+    22
+  );
+  assert.equal(
+    estimateCpuRamBandwidthGbps("AMD Ryzen 7 7840U", 16),
+    52
+  );
+
+  assert.equal(isIntegratedGraphicsName("Intel(R) HD Graphics 620"), true);
+  assert.equal(isIntegratedGraphicsName("Intel(R) Iris(R) Xe Graphics"), true);
+  assert.equal(isIntegratedGraphicsName("AMD Radeon(TM) Graphics"), true);
+  assert.equal(isIntegratedGraphicsName("AMD Radeon RX 7900 XTX"), false);
+  assert.equal(isIntegratedGraphicsName("AMD Ryzen AI Max+ 395"), false);
+
+  assert.equal(pickCpuCatalogSlug(7), "laptop-cpu-8gb");
+  assert.equal(pickCpuCatalogSlug(16), "laptop-cpu-16gb");
+  assert.equal(pickCpuCatalogSlug(32), "desktop-cpu-32gb");
+});
+
+test("5. CLI flag parser & end-to-end execution succeed cleanly", () => {
   const parsed = parseCliFlags([
     "--gpu=rtx-4090-24gb",
     "--quant=q8_0",
@@ -105,10 +130,10 @@ test("4. CLI flag parser & end-to-end execution succeed cleanly", () => {
   assert.equal(parsed.context, 16384);
   assert.equal(parsed.top, 5);
 
-  const detected = detectLocalHardware(hardware, "rtx-4090-24gb");
-  assert.equal(detected.matchedSpec.slug, "rtx-4090-24gb");
+  const detected = detectLocalHardware(hardware, "laptop-cpu-8gb");
+  assert.equal(detected.matchedSpec.slug, "laptop-cpu-8gb");
 
-  const exitCode = runCli(["--gpu=mac-mini-m4-16gb", "--top=3", "--no-color"]);
+  const exitCode = runCli(["--gpu=laptop-cpu-8gb", "--top=4", "--no-color"]);
   assert.equal(exitCode, 0);
 });
 

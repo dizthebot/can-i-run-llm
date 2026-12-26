@@ -1,11 +1,13 @@
 ---
 import "../styles/global.css";
 import { SEO_CONFIG } from "../lib/calculator.js";
+import { safeJsonForHtmlScript } from "../lib/security.js";
 
 interface Props {
   title: string;
   description: string;
   canonicalPath?: string;
+  noindex?: boolean;
   structuredData?: Record<string, unknown> | Array<Record<string, unknown>>;
 }
 
@@ -13,6 +15,7 @@ const {
   title,
   description,
   canonicalPath = Astro.url.pathname,
+  noindex = false,
   structuredData,
 } = Astro.props;
 
@@ -34,6 +37,7 @@ const canonicalUrl = `${siteOrigin}${cleanPath || "/"}`;
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
 
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
@@ -55,7 +59,7 @@ const canonicalUrl = `${siteOrigin}${cleanPath || "/"}`;
       structuredData && (
         <script
           type="application/ld+json"
-          set:html={JSON.stringify(structuredData)}
+          set:html={safeJsonForHtmlScript(structuredData)}
         />
       )
     }

@@ -14,6 +14,10 @@ export default defineConfig({
       changefreq: "weekly",
       priority: 0.8,
       lastmod: new Date(),
+      filter: (page) =>
+        !page.endsWith("/404") &&
+        !page.endsWith("/404/") &&
+        !page.endsWith("/404.html"),
     }),
   ],
   vite: {

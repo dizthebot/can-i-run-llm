@@ -12,6 +12,7 @@ import {
   estimateActiveParametersB,
   parseHfConfigToArchitecture,
 } from "../src/lib/calculator.js";
+import { isValidHfRepoId } from "../src/lib/security.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -279,6 +280,9 @@ export function isEligibleCanonicalRepo(entry: HfApiModelEntry): boolean {
   }
 
   const repoId = entry.id.trim();
+  if (!isValidHfRepoId(repoId)) {
+    return false;
+  }
   const lowerId = repoId.toLowerCase();
   const shortName = lowerId.split("/")[1] ?? lowerId;
   const tags = (entry.tags ?? []).map((t) => t.toLowerCase());
