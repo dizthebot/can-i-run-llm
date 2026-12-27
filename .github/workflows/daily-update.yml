@@ -73,6 +73,7 @@ jobs:
 
       - name: Build standalone CLI, Astro site & run full security/link gate
         run: |
+          npm audit --omit=dev --audit-level=high
           npm run build:cli
           npm run typecheck
           npm run build

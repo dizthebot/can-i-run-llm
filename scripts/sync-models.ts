@@ -162,16 +162,38 @@ function round2(value: number): number {
   return Math.round(value * 100) / 100;
 }
 
-function buildAuthHeaders(): Record<string, string> {
+const MAX_JSON_RESPONSE_BYTES = 2 * 1024 * 1024; // 2 MB hard cap against malicious config.json DoS
+
+function buildRequestHeaders(targetUrl: string): Record<string, string> {
   const headers: Record<string, string> = {
     Accept: "application/json",
-    "User-Agent": "can-i-run-llm-sync/1.0 (+https://can-i-run-llm.jybzer.workers.dev)",
+    "User-Agent":
+      "can-i-run-llm-sync/1.0 (+https://can-i-run-llm.jybzer.workers.dev)",
   };
+  let parsed: URL;
+  try {
+    parsed = new URL(targetUrl);
+  } catch {
+    throw new Error(`Invalid sync target URL: ${targetUrl}`);
+  }
+  if (parsed.protocol !== "https:") {
+    throw new Error(`Refusing non-HTTPS sync URL: ${targetUrl}`);
+  }
+  // Never attach HF_TOKEN outside official huggingface.co origin
   const token = process.env["HF_TOKEN"]?.trim();
-  if (token) {
+  if (token && parsed.origin === "https://huggingface.co") {
     headers["Authorization"] = `Bearer ${token}`;
   }
   return headers;
+}
+
+function safeParseExternalJson<T>(rawText: string): T {
+  return JSON.parse(rawText, (key, value: unknown) => {
+    if (key === "__proto__" || key === "constructor" || key === "prototype") {
+      return undefined;
+    }
+    return value;
+  }) as T;
 }
 
 /**
@@ -203,20 +225,45 @@ export function parseRateLimitWaitMs(headers: Headers, attempt: number): number 
 }
 
 /**
- * Resilient HTTP JSON fetcher with timeout, HTTP 429 rate-limit awareness, and exponential backoff.
- * Immediately returns `{ status, data: null }` on terminal 401 / 403 / 404 responses.
+ * Resilient HTTP JSON fetcher with timeout, manual cross-origin redirect token stripping,
+ * 2 MB response size cap, prototype-pollution-safe JSON parsing, and HTTP 429 backoff.
  */
 export async function fetchJsonWithRetry<T>(url: string): Promise<HttpResult<T>> {
-  const headers = buildAuthHeaders();
-
   for (let attempt = 0; attempt <= MAX_HTTP_RETRIES; attempt++) {
     try {
-      const response = await fetch(url, {
-        method: "GET",
-        headers,
-        redirect: "follow",
-        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-      });
+      let currentUrl = url;
+      let response: Response | null = null;
+
+      for (let hop = 0; hop < 4; hop++) {
+        const hopHeaders = buildRequestHeaders(currentUrl);
+        response = await fetch(currentUrl, {
+          method: "GET",
+          headers: hopHeaders,
+          redirect: "manual",
+          signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+        });
+
+        if (
+          response.status >= 300 &&
+          response.status < 400 &&
+          response.headers.get("location")
+        ) {
+          const nextUrl = new URL(
+            response.headers.get("location")!,
+            currentUrl
+          );
+          if (nextUrl.protocol !== "https:") {
+            return { status: 0, data: null };
+          }
+          currentUrl = nextUrl.toString();
+          continue;
+        }
+        break;
+      }
+
+      if (!response) {
+        return { status: 0, data: null };
+      }
 
       // Proactively throttle if remaining HF window quota drops below 5 requests
       const rlHeader = response.headers.get("ratelimit");
@@ -228,7 +275,17 @@ export async function fetchJsonWithRetry<T>(url: string): Promise<HttpResult<T>>
       }
 
       if (response.ok) {
-        const json = (await response.json()) as T;
+        const contentLen = Number(response.headers.get("content-length") ?? "0");
+        if (contentLen > MAX_JSON_RESPONSE_BYTES) {
+          console.warn(`  ⚠ Skipping oversized JSON (${contentLen} bytes) from ${url}`);
+          return { status: 413, data: null };
+        }
+        const rawText = await response.text();
+        if (Buffer.byteLength(rawText, "utf8") > MAX_JSON_RESPONSE_BYTES) {
+          console.warn(`  ⚠ Skipping oversized JSON body from ${url}`);
+          return { status: 413, data: null };
+        }
+        const json = safeParseExternalJson<T>(rawText);
         return { status: response.status, data: json };
       }
 
@@ -799,9 +856,10 @@ export async function syncHuggingFaceModels(
     .sort((a, b) => b.popularity_score - a.popularity_score)
     .slice(0, maxModels);
 
-  if (sortedModels.length === 0) {
+  const minSafeCatalogCount = Math.min(maxModels, 25);
+  if (sortedModels.length === 0 || (!dryRun && sortedModels.length < minSafeCatalogCount)) {
     throw new Error(
-      "Hugging Face sync returned 0 valid models — aborting write to protect existing data/models.json."
+      `Hugging Face sync returned only ${sortedModels.length} valid models (minimum required: ${minSafeCatalogCount}) — aborting write to protect existing data/models.json.`
     );
   }
 

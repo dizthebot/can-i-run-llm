@@ -17,7 +17,8 @@ export default defineConfig({
       filter: (page) =>
         !page.endsWith("/404") &&
         !page.endsWith("/404/") &&
-        !page.endsWith("/404.html"),
+        !page.endsWith("/404.html") &&
+        !page.includes("/download-pack"),
     }),
   ],
   vite: {

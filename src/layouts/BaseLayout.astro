@@ -298,6 +298,14 @@ const canonicalUrl = `${siteOrigin}${cleanPath || "/"}`;
             >
               GitHub Open-Source
             </a>
+            <span>·</span>
+            <a
+              href="/legal"
+              data-en="Legal & Privacy"
+              class="hover:text-amber-400 transition-colors"
+            >
+              Mentions légales &amp; RGPD
+            </a>
           </div>
         </div>
       </div>
@@ -438,6 +446,51 @@ const canonicalUrl = `${siteOrigin}${cleanPath || "/"}`;
             void executeCopy(button, targetEl);
           }
         });
+      }
+
+      // Modern Web Guidance: Native <dialog closedby="any"> opener + Safari light-dismiss fallback
+      document.addEventListener("click", (event: MouseEvent) => {
+        if (event.defaultPrevented) return;
+        const origin = event.target as Element | null;
+        const trigger = origin?.closest<HTMLElement>("[data-open-dialog]");
+        if (!trigger) return;
+        const dialogId = trigger.getAttribute("data-open-dialog");
+        if (!dialogId) return;
+        const dialog = document.getElementById(dialogId);
+        if (dialog instanceof HTMLDialogElement && !dialog.open) {
+          dialog.showModal();
+        }
+      });
+
+      if (
+        typeof HTMLDialogElement !== "undefined" &&
+        !("closedBy" in HTMLDialogElement.prototype)
+      ) {
+        const isOutsideDialog = (
+          e: PointerEvent,
+          dialog: HTMLDialogElement
+        ): boolean => {
+          const r = dialog.getBoundingClientRect();
+          return (
+            e.clientX < r.left ||
+            e.clientX > r.right ||
+            e.clientY < r.top ||
+            e.clientY > r.bottom
+          );
+        };
+        document
+          .querySelectorAll<HTMLDialogElement>('dialog[closedby="any"]')
+          .forEach((dialog) => {
+            let pressedOutside = false;
+            dialog.addEventListener("pointerdown", (e: PointerEvent) => {
+              pressedOutside = isOutsideDialog(e, dialog);
+            });
+            dialog.addEventListener("pointerup", (e: PointerEvent) => {
+              if (pressedOutside && isOutsideDialog(e, dialog)) {
+                dialog.close();
+              }
+            });
+          });
       }
     </script>
     <!-- Cloudflare Web Analytics -->

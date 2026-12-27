@@ -2138,6 +2138,7 @@ const structuredData = {
       usagePresetButtons.forEach((btn) => {
         btn.addEventListener("click", () => {
           const key = btn.dataset["usagePreset"] ?? "";
+          if (!Object.hasOwn(USAGE_PRESETS, key)) return;
           const preset = USAGE_PRESETS[key];
           if (!preset || !quantSelect || !kvSelect || !ctxRange) return;
           quantSelect.value = preset.quant;

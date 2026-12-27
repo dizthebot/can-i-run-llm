@@ -11,6 +11,8 @@ cli/dist/
 # Paid Digital Product Vault (NEVER commit to public repo — lives only in can-i-run-llm-private)
 private-product-pack/
 *.zip
+*.bat
+*.command
 
 # Environment & OS
 .env

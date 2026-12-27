@@ -1,5 +1,6 @@
 ---
 import type { RuntimeCommands } from "../lib/commands.js";
+import StarterPackCard from "./StarterPackCard.astro";
 
 interface Props {
   commands: RuntimeCommands;
@@ -34,6 +35,9 @@ const sysctlId = `${idPrefix}-sysctl-code`;
       100 % gratuit, privé &amp; hors-ligne une fois téléchargé
     </span>
   </div>
+
+  <!-- Lever #3: 1-Click Private AI & Offline PDF Starter Pack (90% Net Margin Digital Product) -->
+  <StarterPackCard idPrefix={`${idPrefix}-pack`} />
 
   <!-- Smartphone / Tablet App Guide (Shown automatically when a Mobile device is selected) -->
   <div

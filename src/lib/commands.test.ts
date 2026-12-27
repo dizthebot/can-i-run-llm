@@ -20,6 +20,16 @@ import {
   cleanRendererLabel,
   matchBrowserHardwareProbe,
 } from "./browser-detect.js";
+import {
+  getSponsorSlotConfigFromEnv,
+  getStarterPackConfigFromEnv,
+} from "./monetization-levers.js";
+import {
+  evaluateStripeSessionEligibility,
+  isValidStripeSessionId,
+  maskCustomerEmail,
+  resolveCheckoutRedirectUrl,
+} from "../worker-delivery.js";
 
 let passed = 0;
 function test(name: string, fn: () => void): void {
@@ -325,6 +335,138 @@ test("6. Browser WebGPU/WebGL auto-detector maps Smartphones (Android/iPhone/iPa
   assert.equal(elitebookMatch.isMobileDevice, false);
   assert.equal(elitebookMatch.matchedSlug, "laptop-cpu-8gb");
   assert.ok(elitebookMatch.variantSlugs.includes("laptop-cpu-16gb"));
+});
+
+test("7. Starter Pack & Sponsor Slot levers validate HTTPS checkout URLs and block javascript: URIs", () => {
+  const defaultPack = getStarterPackConfigFromEnv({});
+  assert.equal(defaultPack.checkoutUrl, null);
+  assert.equal(defaultPack.priceFr, "14,90 €");
+  assert.equal(defaultPack.priceEn, "$15");
+
+  const unsafePack = getStarterPackConfigFromEnv({
+    PUBLIC_STARTER_PACK_URL: "javascript:alert(1)",
+  });
+  assert.equal(unsafePack.checkoutUrl, null);
+
+  const validPack = getStarterPackConfigFromEnv({
+    PUBLIC_STARTER_PACK_URL: "https://buy.stripe.com/starter_pack_live",
+  });
+  assert.equal(
+    validPack.checkoutUrl,
+    "https://buy.stripe.com/starter_pack_live"
+  );
+
+  const emptySponsor = getSponsorSlotConfigFromEnv({});
+  assert.equal(emptySponsor.activeSponsor, null);
+  assert.equal(emptySponsor.monthlyPriceFr, "49 €/mois");
+
+  const activeSponsor = getSponsorSlotConfigFromEnv({
+    PUBLIC_SPONSOR_NAME: "TypingMind Pro",
+    PUBLIC_SPONSOR_URL: "https://www.typingmind.com/?ref=canirun",
+    PUBLIC_SPONSOR_TAGLINE_FR: "Interface ChatGPT privée multi-modèles",
+    PUBLIC_SPONSOR_CHECKOUT_URL: "https://buy.stripe.com/sponsor_slot_live",
+  });
+  assert.ok(activeSponsor.activeSponsor);
+  assert.equal(activeSponsor.activeSponsor.name, "TypingMind Pro");
+  assert.equal(
+    activeSponsor.selfServeCheckoutUrl,
+    "https://buy.stripe.com/sponsor_slot_live"
+  );
+});
+
+test("8. Direct Stripe Worker delivery validates session IDs, payment eligibility, link pinning, and email privacy masking", () => {
+  assert.equal(
+    isValidStripeSessionId("cs_live_a1B2c3D4e5F6g7H8i9J0k1L2m3N4"),
+    true
+  );
+  assert.equal(
+    isValidStripeSessionId("cs_test_99887766554433221100aabbccdd"),
+    true
+  );
+  assert.equal(isValidStripeSessionId("cs_live_short"), false);
+  assert.equal(isValidStripeSessionId("cs_live_../../etc/passwd12345678"), false);
+  assert.equal(isValidStripeSessionId("pi_3Qxyz123456789012345678"), false);
+  assert.equal(isValidStripeSessionId(""), false);
+
+  assert.equal(maskCustomerEmail("jean@example.com"), "je***@example.com");
+  assert.equal(maskCustomerEmail("a@domain.fr"), "a***@domain.fr");
+  assert.equal(maskCustomerEmail(null), null);
+
+  // Valid paid one-time Checkout Session
+  const paidSession = {
+    id: "cs_live_a1B2c3D4e5F6g7H8i9J0k1L2m3N4",
+    object: "checkout.session",
+    mode: "payment",
+    status: "complete",
+    payment_status: "paid",
+    payment_link: "plink_1Pack1490",
+  };
+  assert.deepEqual(evaluateStripeSessionEligibility(paidSession), {
+    eligible: true,
+  });
+  assert.deepEqual(
+    evaluateStripeSessionEligibility(paidSession, "plink_1Pack1490"),
+    { eligible: true }
+  );
+  assert.deepEqual(
+    evaluateStripeSessionEligibility(paidSession, "plink_DifferentSponsorLink"),
+    { eligible: false, reason: "wrong_payment_link" }
+  );
+
+  // Reject subscription session trying to claim the one-time ZIP pack
+  assert.deepEqual(
+    evaluateStripeSessionEligibility({
+      ...paidSession,
+      mode: "subscription",
+    }),
+    { eligible: false, reason: "wrong_checkout_mode" }
+  );
+
+  // Reject unpaid or incomplete sessions
+  assert.deepEqual(
+    evaluateStripeSessionEligibility({
+      ...paidSession,
+      payment_status: "unpaid",
+    }),
+    { eligible: false, reason: "unpaid" }
+  );
+  assert.deepEqual(
+    evaluateStripeSessionEligibility({
+      ...paidSession,
+      status: "open",
+    }),
+    { eligible: false, reason: "session_incomplete" }
+  );
+
+  // Runtime /api/checkout redirect resolver (blocks open redirects, http://, and credentials)
+  const runtimeEnv = {
+    PUBLIC_STARTER_PACK_URL: "https://buy.stripe.com/pack_1490",
+    PUBLIC_SPONSOR_CHECKOUT_URL: "https://buy.stripe.com/sponsor_4900",
+  };
+  assert.equal(
+    resolveCheckoutRedirectUrl("pack", runtimeEnv),
+    "https://buy.stripe.com/pack_1490"
+  );
+  assert.equal(
+    resolveCheckoutRedirectUrl("sponsor", runtimeEnv),
+    "https://buy.stripe.com/sponsor_4900"
+  );
+  assert.equal(
+    resolveCheckoutRedirectUrl("https://evil.example", runtimeEnv),
+    null
+  );
+  assert.equal(
+    resolveCheckoutRedirectUrl("pack", {
+      PUBLIC_STARTER_PACK_URL: "http://buy.stripe.com/insecure",
+    }),
+    null
+  );
+  assert.equal(
+    resolveCheckoutRedirectUrl("pack", {
+      PUBLIC_STARTER_PACK_URL: "https://user:pass@buy.stripe.com/cred",
+    }),
+    null
+  );
 });
 
 console.log(`\n✅ All ${passed} Lot 3 logic tests passed!\n`);

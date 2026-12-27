@@ -1,0 +1,165 @@
+---
+import { getStarterPackConfigFromEnv } from "../lib/monetization-levers.js";
+
+interface Props {
+  idPrefix?: string;
+}
+
+const { idPrefix = "pack" } = Astro.props;
+const pack = getStarterPackConfigFromEnv();
+const checkoutHref =
+  pack.checkoutUrl ??
+  "https://can-i-run-llm.jybzer.workers.dev/api/checkout?target=pack";
+const dialogId = `${idPrefix}-starter-dialog`;
+const titleId = `${idPrefix}-starter-dialog-title`;
+---
+
+<div class="rounded-xl bg-gradient-to-r from-amber-500/12 via-emerald-500/10 to-slate-900/90 border border-amber-500/40 p-4 space-y-3">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div class="space-y-1">
+      <div class="flex flex-wrap items-center gap-2">
+        <span
+          data-en="✨ No-Code Shortcut · Windows, Mac & Phone"
+          class="inline-flex items-center px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[11px] font-bold"
+        >
+          ✨ Raccourci Sans Code · Windows, Mac &amp; Mobile
+        </span>
+        <span
+          data-en="One-time download · Zero subscription"
+          class="text-[11px] text-emerald-300 font-mono"
+        >
+          Paiement unique · 0 abonnement
+        </span>
+      </div>
+
+      <p
+        data-en="Don't want to configure the Terminal yourself? Get the 1-Click Private AI & Offline PDF Starter Pack"
+        class="text-sm font-bold text-slate-100"
+      >
+        Pas envie de configurer le Terminal ? Téléchargez le Pack IA Privée &amp; Lecteur PDF en 1 Clic
+      </p>
+
+      <p
+        data-en="Includes automated Windows/Mac 1-click installer + ChatGPT-like visual window + private offline PDF reader + 50 calibrated local-AI prompts."
+        class="text-xs text-slate-300 leading-relaxed"
+      >
+        Installateur automatique 1-clic (PC &amp; Mac) + fenêtre visuelle type ChatGPT + lecture privée de vos PDF hors-ligne + 50 prompts calibrés.
+      </p>
+    </div>
+
+    <div class="flex flex-wrap sm:flex-col items-stretch sm:items-end gap-2 shrink-0">
+      <a
+        href={checkoutHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-en={`🚀 Download Pack (${pack.priceEn})`}
+        class="inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm shadow-md shadow-amber-500/15 transition-colors whitespace-nowrap"
+      >
+        🚀 Télécharger le Pack ({pack.priceFr})
+      </a>
+
+      <button
+        type="button"
+        data-open-dialog={dialogId}
+        data-en="See what's inside →"
+        class="text-xs text-amber-300 hover:text-amber-200 underline underline-offset-2 cursor-pointer text-center sm:text-right"
+      >
+        Voir le contenu détaillé →
+      </button>
+    </div>
+  </div>
+</div>
+
+<dialog id={dialogId} closedby="any" aria-labelledby={titleId}>
+  <div class="p-5 sm:p-6 space-y-4">
+    <div class="flex items-start justify-between gap-3">
+      <div class="space-y-1">
+        <span
+          data-en="Turnkey Digital Download (.ZIP · Instant Delivery)"
+          class="inline-block text-[11px] font-mono uppercase tracking-wider text-emerald-300"
+        >
+          Téléchargement immédiat (.ZIP · Livraison automatique)
+        </span>
+        <h1
+          id={titleId}
+          data-en="1-Click Private AI & Offline PDF Starter Pack"
+          class="text-lg sm:text-xl font-bold text-slate-50"
+        >
+          Pack IA Privée &amp; Lecteur PDF Hors-Ligne en 1 Clic
+        </h1>
+      </div>
+
+      <form method="dialog">
+        <button
+          type="submit"
+          autofocus
+          aria-label="Fermer"
+          data-en-aria="Close"
+          class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-mono cursor-pointer border border-slate-700"
+        >
+          ✕
+        </button>
+      </form>
+    </div>
+
+    <p
+      data-en="Turn your PC, Mac, iPhone, or Android into a 100% private offline ChatGPT in under 3 minutes — zero command-line headaches, zero monthly subscription."
+      class="text-xs sm:text-sm text-slate-300 leading-relaxed"
+    >
+      Transformez votre PC, Mac, iPhone ou Android en véritable ChatGPT 100 % privé et hors-ligne en moins de 3 minutes — sans prise de tête technique et sans abonnement mensuel.
+    </p>
+
+    <ul class="space-y-2.5 text-xs sm:text-sm text-slate-200">
+      <li class="rounded-lg bg-[#0b0e11] border border-slate-800 p-3">
+        <strong data-en="1. Automated 1-Click Installer (Windows .bat & Mac .command)" class="text-amber-300 block">
+          1. Installateur Automatique 1-Clic (Windows .bat &amp; Mac .command)
+        </strong>
+        <span data-en="Detects your exact RAM, installs Ollama + the ideal AI model for your machine, and places a 'Launch My Private AI' shortcut right on your Desktop." class="text-slate-400 text-xs">
+          Détecte votre RAM, installe Ollama + la meilleure IA adaptée à votre appareil et crée un raccourci direct sur votre Bureau.
+        </span>
+      </li>
+      <li class="rounded-lg bg-[#0b0e11] border border-slate-800 p-3">
+        <strong data-en="2. Visual ChatGPT Interface & Private PDF/Word Reader" class="text-emerald-300 block">
+          2. Fenêtre Visuelle type ChatGPT &amp; Analyse de vos PDF Privés
+        </strong>
+        <span data-en="Drag-and-drop contracts, tax files, or client PDFs and ask questions 100% offline (Airplane-Mode safe)." class="text-slate-400 text-xs">
+          Glissez-déposez vos contrats, bilans ou courriers PDF confidentiels et interrogez-les Wi-Fi coupé.
+        </span>
+      </li>
+      <li class="rounded-lg bg-[#0b0e11] border border-slate-800 p-3">
+        <strong data-en="3. 50 Pro Prompts & 3 Anti-Hallucination Profiles (FR & EN)" class="text-amber-300 block">
+          3. 50 Prompts Pro &amp; 3 Profils Anti-Hallucination (FR &amp; EN)
+        </strong>
+        <span data-en="Specifically calibrated to get GPT-4-grade structure and precision out of compact 3B, 7B, and 14B local models." class="text-slate-400 text-xs">
+          Spécialement calibrés pour obtenir des réponses précises et structurées sur les modèles locaux 3B, 7B et 14B.
+        </span>
+      </li>
+      <li class="rounded-lg bg-[#0b0e11] border border-slate-800 p-3">
+        <strong data-en="4. Illustrated Step-by-Step Guide (PC, Mac, iPhone & Android)" class="text-emerald-300 block">
+          4. Guide Visuel Illustré (PC, Mac, iPhone &amp; Android)
+        </strong>
+        <span data-en="Printable HTML/PDF guide including offline iPhone & Android Airplane-Mode setup." class="text-slate-400 text-xs">
+          Guide HTML/PDF imprimable incluant la configuration iPhone &amp; Android en mode Avion.
+        </span>
+      </li>
+    </ul>
+
+    <div class="pt-2 border-t border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="text-xs text-slate-400">
+        <span data-en="100% secure checkout via Stripe · Instant ZIP download">
+          Paiement 100 % sécurisé par Stripe · Téléchargement ZIP immédiat
+        </span>
+      </div>
+
+      <a
+        href={checkoutHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-en={`Unlock Instant Download (${pack.priceEn}) →`}
+        class="inline-flex items-center justify-center px-5 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm transition-colors text-center"
+      >
+        Télécharger maintenant ({pack.priceFr}) →
+      </a>
+    </div>
+  </div>
+</dialog>

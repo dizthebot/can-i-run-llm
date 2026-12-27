@@ -1,0 +1,233 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { getSponsorSlotConfigFromEnv } from "../lib/monetization-levers.js";
+
+const sponsorCfg = getSponsorSlotConfigFromEnv();
+const supportEmail = sponsorCfg.contactEmail;
+---
+
+<BaseLayout
+  title="Téléchargement de votre Pack IA Privée — Can I Run This LLM?"
+  enTitle="Download Your 1-Click Private AI Pack — Can I Run This LLM?"
+  description="Page sécurisée de récupération de votre archive Pack IA Privée Clé-en-Main après validation de votre paiement Stripe."
+  canonicalPath="/download-pack"
+  noindex={true}
+>
+  <div class="max-w-2xl mx-auto px-4 sm:px-6 py-12 space-y-6">
+    <!-- Loading / Verifying State -->
+    <section
+      id="dl-verifying"
+      class="surface-panel p-6 sm:p-8 text-center space-y-3"
+    >
+      <div class="inline-flex items-center px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300 text-xs font-mono">
+        <span data-en="Verifying your Stripe payment...">
+          Vérification sécurisée de votre paiement Stripe...
+        </span>
+      </div>
+      <h1
+        data-en="Preparing Your Private AI Starter Pack"
+        class="text-xl sm:text-2xl font-bold text-slate-50"
+      >
+        Préparation de votre Pack IA Privée
+      </h1>
+      <p
+        data-en="Checking confirmation with Stripe (this takes 1 second)..."
+        class="text-xs sm:text-sm text-slate-400"
+      >
+        Confirmation auprès de Stripe en cours (cela prend 1 seconde)...
+      </p>
+    </section>
+
+    <!-- Verified Paid State -->
+    <section
+      id="dl-verified"
+      hidden
+      class="surface-panel p-6 sm:p-8 space-y-6 border-emerald-500/45"
+    >
+      <div class="space-y-2">
+        <span
+          data-en="✅ Payment Confirmed via Stripe"
+          class="inline-flex items-center px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-bold"
+        >
+          ✅ Paiement confirmé via Stripe
+        </span>
+        <h2
+          data-en="Thank You! Your 1-Click Private AI Pack Is Ready"
+          class="text-2xl font-bold text-slate-50"
+        >
+          Merci ! Votre Pack IA Privée Clé-en-Main est prêt
+        </h2>
+        <p id="dl-email-line" class="text-xs font-mono text-slate-400" hidden></p>
+      </div>
+
+      <div class="rounded-xl bg-[#0b0e11] border border-emerald-500/35 p-5 space-y-4">
+        <div class="space-y-1">
+          <strong
+            data-en="Archive: Pack-IA-Privee-Cle-En-Main-v1.zip"
+            class="text-sm font-mono text-emerald-300 block"
+          >
+            Archive : Pack-IA-Privee-Cle-En-Main-v1.zip
+          </strong>
+          <p
+            data-en="Contains Windows (.bat) & Mac (.command) 1-click installers, 50 calibrated FR/EN prompts, and the illustrated PC/Mac/iPhone/Android guide."
+            class="text-xs text-slate-300"
+          >
+            Contient les installateurs 1-clic Windows (.bat) &amp; Mac (.command), les 50 prompts calibrés FR/EN et le guide illustré PC/Mac/iPhone/Android.
+          </p>
+        </div>
+
+        <a
+          id="dl-claim-btn"
+          href="/"
+          data-en="⬇ Download My Starter Pack (.ZIP)"
+          class="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm sm:text-base shadow-lg shadow-amber-500/15 transition-colors text-center"
+        >
+          ⬇ Télécharger mon Pack maintenant (.ZIP)
+        </a>
+
+        <p
+          data-en="💡 Tip: Bookmark this page if you want to download the ZIP again on another computer."
+          class="text-[11px] text-slate-400 text-center"
+        >
+          💡 Astuce : gardez cette page en favori si vous souhaitez retélécharger le fichier sur un autre ordinateur.
+        </p>
+      </div>
+
+      <div class="rounded-xl bg-[#0b0e11] border border-slate-800 p-4 space-y-2 text-xs text-slate-300">
+        <strong
+          data-en="Quick Start in 3 Steps After Downloading:"
+          class="text-slate-100 block"
+        >
+          Démarrage rapide en 3 étapes après le téléchargement :
+        </strong>
+        <ol class="list-decimal pl-4 space-y-1">
+          <li data-en="Unzip Pack-IA-Privee-Cle-En-Main-v1.zip (Right-click -> Extract All on Windows, or double-click on Mac).">
+            Décompressez le fichier <code>Pack-IA-Privee-Cle-En-Main-v1.zip</code> (Clic droit → Extraire tout sur Windows, ou double-clic sur Mac).
+          </li>
+          <li data-en="Open 3-Guide-Illustre-PC-Mac-iPhone-Android.html in your browser for visual instructions.">
+            Ouvrez <code>3-Guide-Illustre-PC-Mac-iPhone-Android.html</code> pour suivre le guide visuel.
+          </li>
+          <li data-en="Run 1-Installation-Automatique-Windows.bat (PC) or 1-Installation-Automatique-Mac.command (Mac).">
+            Lancez <code>1-Installation-Automatique-Windows.bat</code> (PC) ou <code>1-Installation-Automatique-Mac.command</code> (Mac).
+          </li>
+        </ol>
+      </div>
+
+      <p class="text-xs text-slate-400 text-center">
+        <span data-en="Need assistance? Contact us anytime at">
+          Besoin d'aide ? Écrivez-nous à
+        </span>{" "}
+        <a href={`mailto:${supportEmail}`} class="text-amber-400 underline">
+          {supportEmail}
+        </a>
+      </p>
+    </section>
+
+    <!-- Missing or Invalid Session Fallback -->
+    <section
+      id="dl-error"
+      hidden
+      class="surface-panel p-6 sm:p-8 space-y-4 border-rose-500/40"
+    >
+      <span
+        data-en="⚠️ Verification Needed"
+        class="inline-flex items-center px-3 py-1 rounded-full bg-rose-500/15 border border-rose-500/35 text-rose-300 text-xs font-bold"
+      >
+        ⚠️ Session de paiement introuvable ou expirée
+      </span>
+      <h2
+        data-en="We Could Not Verify This Download Link"
+        class="text-xl font-bold text-slate-50"
+      >
+        Impossible de vérifier automatiquement ce lien
+      </h2>
+      <p
+        id="dl-error-desc"
+        data-en="Please open this page using the redirect after completing your Stripe checkout. If you already paid and closed the window, forward your Stripe receipt to our support email and we will send your ZIP right away."
+        class="text-xs sm:text-sm text-slate-300 leading-relaxed"
+      >
+        Cette page s'ouvre automatiquement juste après la validation de votre paiement sur Stripe. Si vous avez déjà réglé votre commande et fermé l'onglet par erreur, transférez simplement votre reçu Stripe à notre adresse support ci-dessous pour recevoir votre pack immédiatement.
+      </p>
+
+      <div class="flex flex-wrap items-center gap-3 pt-2">
+        <a
+          href={`mailto:${supportEmail}?subject=${encodeURIComponent("Récupération Pack IA Privée (Reçu Stripe)")}`}
+          data-en={`Contact Support (${supportEmail})`}
+          class="px-4 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm transition-colors"
+        >
+          Contacter le support ({supportEmail})
+        </a>
+        <a
+          href="/"
+          data-en="← Back to AI Tester"
+          class="px-4 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs sm:text-sm transition-colors"
+        >
+          ← Retour au simulateur
+        </a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    import { getActiveLocale } from "../lib/i18n.js";
+
+    const verifyingBox = document.getElementById("dl-verifying");
+    const verifiedBox = document.getElementById("dl-verified");
+    const errorBox = document.getElementById("dl-error");
+    const claimBtn = document.getElementById("dl-claim-btn") as HTMLAnchorElement | null;
+    const emailLine = document.getElementById("dl-email-line");
+
+    function showFailure(): void {
+      if (verifyingBox) verifyingBox.hidden = true;
+      if (verifiedBox) verifiedBox.hidden = true;
+      if (errorBox) errorBox.hidden = false;
+    }
+
+    async function bootDeliveryCheck(): Promise<void> {
+      const params = new URLSearchParams(window.location.search);
+      const sessionId = (params.get("session_id") ?? "").trim();
+
+      if (!/^cs_(?:live|test)_[A-Za-z0-9]{16,128}$/.test(sessionId)) {
+        showFailure();
+        return;
+      }
+
+      try {
+        const res = await fetch(
+          `/api/verify-pack?session_id=${encodeURIComponent(sessionId)}`,
+          { method: "GET", credentials: "omit", cache: "no-store" }
+        );
+        const payload = (await res.json()) as {
+          ok?: boolean;
+          customerEmail?: string | null;
+        };
+
+        if (!res.ok || !payload.ok) {
+          showFailure();
+          return;
+        }
+
+        const claimUrl = `/api/claim-pack?session_id=${encodeURIComponent(sessionId)}`;
+        if (claimBtn) {
+          claimBtn.href = claimUrl;
+        }
+
+        if (emailLine && payload.customerEmail) {
+          const isEn = getActiveLocale() === "en";
+          emailLine.textContent = isEn
+            ? `Receipt sent to ${payload.customerEmail}`
+            : `Reçu envoyé par Stripe à ${payload.customerEmail}`;
+          emailLine.hidden = false;
+        }
+
+        if (verifyingBox) verifyingBox.hidden = true;
+        if (errorBox) errorBox.hidden = true;
+        if (verifiedBox) verifiedBox.hidden = false;
+      } catch {
+        showFailure();
+      }
+    }
+
+    void bootDeliveryCheck();
+  </script>
+</BaseLayout>

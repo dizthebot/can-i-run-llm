@@ -1,5 +1,6 @@
 ---
 import type { MonetizationPlan } from "../lib/commands.js";
+import SponsorSlotBanner from "./SponsorSlotBanner.astro";
 
 interface Props {
   plan: MonetizationPlan;
@@ -134,5 +135,8 @@ const isRescue = plan.mode === "rescue_overflow";
         </a>
       </div>
     </div>
+
+    <!-- Lever #4: Direct B2B Sponsor Slot (€49/mo recurring) -->
+    <SponsorSlotBanner idPrefix={`${idPrefix}-sponsor`} />
   </div>
 </aside>

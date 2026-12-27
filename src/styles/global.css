@@ -368,3 +368,25 @@ html:not([data-lang="en"]) [data-lang-only="en"] {
   font-weight: 700;
 }
 
+/* Modern Web Guidance: Native Modal Dialog Scroll Containment & Backdrop */
+dialog:modal {
+  overscroll-behavior: contain;
+  margin: auto;
+  max-width: min(36rem, calc(100vw - 1.75rem));
+  max-height: calc(100dvh - 2rem);
+  background: linear-gradient(180deg, #151c24 0%, #0e1319 100%);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: 1rem;
+  padding: 0;
+  box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.85);
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgba(3, 7, 18, 0.76);
+  backdrop-filter: blur(3px);
+}
+
+
