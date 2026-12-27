@@ -75,6 +75,12 @@ const canonicalUrl = `${siteOrigin}${cleanPath || "/"}`;
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title="Can I Run This LLM? RSS Feed"
+      href={`${siteOrigin}/rss.xml`}
+    />
     <meta
       name="google-site-verification"
       content="8Ivxz4xCz_nqefz5ivpFkv14SphPLcjXDkFMjDh19KE"
@@ -320,13 +326,43 @@ const canonicalUrl = `${siteOrigin}${cleanPath || "/"}`;
 
           <ul class="space-y-1 pt-1 border-t border-[var(--border-subtle)]">
             <li>
+              <a
+                href="https://switch-to-eu.jybzer.workers.dev/"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-en="EU GDPR & Factur-X 2026 Tool ↗"
+                class="hover:ink-primary hover:underline"
+              >
+                Factur-X 2026 &amp; Alternatives RGPD ↗
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://can-i-3d-print.jybzer.workers.dev/"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-en="3D Printer × Filament & AMS Tool ↗"
+                class="hover:ink-primary hover:underline"
+              >
+                Compatibilité Imprimante 3D &amp; AMS ↗
+              </a>
+            </li>
+            <li>
               <a href="https://github.com/Jybzer/can-i-run-llm" target="_blank" rel="noopener noreferrer" class="hover:ink-primary hover:underline">
                 Code source GitHub ↗
               </a>
             </li>
-            <li>
+            <li class="flex flex-wrap items-center gap-2">
               <a href="/sitemap-index.xml" class="hover:ink-primary hover:underline">
                 Sitemap XML
+              </a>
+              <span>·</span>
+              <a href="/rss.xml" class="hover:ink-primary hover:underline">
+                RSS
+              </a>
+              <span>·</span>
+              <a href="/llms.txt" class="hover:ink-primary hover:underline">
+                llms.txt
               </a>
             </li>
             <li>

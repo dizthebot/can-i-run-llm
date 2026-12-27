@@ -3,4 +3,24 @@ Allow: /
 Disallow: /api/
 Disallow: /download-pack
 
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /api/
+Disallow: /download-pack
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /api/
+Disallow: /download-pack
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /api/
+Disallow: /download-pack
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /api/
+Disallow: /download-pack
+
 Sitemap: https://can-i-run-llm.jybzer.workers.dev/sitemap-index.xml
