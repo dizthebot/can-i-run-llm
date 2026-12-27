@@ -2,6 +2,7 @@
   "name": "can-i-run-llm",
   "main": "./src/worker-delivery.ts",
   "compatibility_date": "2026-12-17",
+  "keep_vars": true,
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
