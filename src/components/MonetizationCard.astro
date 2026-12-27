@@ -14,14 +14,9 @@ const isRescue = plan.mode === "rescue_overflow";
 
 <aside
   id={`${idPrefix}-card`}
-  aria-label="Options pour utiliser cette IA en ligne ou à la maison"
-  data-en-aria="Options to run this AI online or at home"
-  class:list={[
-    "rounded-2xl p-5 sm:p-6 border transition-colors",
-    isRescue
-      ? "bg-[#171316] border-amber-500/45 shadow-lg"
-      : "surface-panel",
-  ]}
+  aria-label="Options Cloud et équipement matériel"
+  data-en-aria="Cloud and hardware upgrade options"
+  class="ui-card p-5 sm:p-6"
 >
   <div class="flex flex-col gap-5">
     <div class="space-y-1.5">
@@ -31,61 +26,59 @@ const isRescue = plan.mode === "rescue_overflow";
           {...(enPlan
             ? {
                 "data-en": isRescue
-                  ? "💡 Solutions to Run This AI"
-                  : "✅ Compatible With Your Device",
+                  ? "Recommended Alternatives"
+                  : "Hardware & Cloud Comparison",
               }
             : {})}
           class:list={[
-            "inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-mono font-semibold uppercase tracking-wide",
-            isRescue
-              ? "bg-amber-500/20 text-amber-300 border border-amber-500/40"
-              : "bg-emerald-500/15 text-emerald-300 border border-emerald-500/35",
+            "inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium",
+            isRescue ? "status-badge--slow" : "status-badge--optimal",
           ]}
         >
-          {isRescue ? "💡 Solutions pour utiliser cette IA" : "✅ Compatible avec votre appareil"}
+          {isRescue ? "Alternatives recommandées" : "Comparatif Cloud & Matériel"}
         </span>
       </div>
       <h3
         id={`${idPrefix}-headline`}
         {...(enPlan ? { "data-en": enPlan.headline } : {})}
-        class="text-base sm:text-lg font-bold text-slate-100"
+        class="text-base sm:text-lg font-semibold ink-primary"
       >
         {plan.headline}
       </h3>
       <p
         id={`${idPrefix}-diagnosis`}
         {...(enPlan ? { "data-en": enPlan.diagnosis } : {})}
-        class="text-sm text-slate-300 leading-relaxed"
+        class="text-sm ink-secondary leading-relaxed max-w-3xl"
       >
         {plan.diagnosis}
       </p>
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <div class="rounded-xl bg-[#0d1116] border border-slate-800 p-4 flex flex-col justify-between gap-4">
-        <div class="space-y-1">
+      <div class="ui-well p-4 sm:p-5 flex flex-col justify-between gap-4">
+        <div class="space-y-1.5">
           <span
-            class="text-xs font-mono text-amber-400 font-semibold"
-            data-en="Option 1 · Use Online in Your Browser (PC, Mac & Phone)"
+            class="text-xs font-medium ink-accent block"
+            data-en="Option 1 · Instant Cloud GPU in Browser"
           >
-            Option 1 · Utiliser en ligne tout de suite (PC, Mac &amp; Mobile)
+            Option 1 · Exécuter en ligne à la demande (Cloud GPU)
           </span>
           <p
             id={`${idPrefix}-cloud-title`}
             {...(enPlan
               ? {
-                  "data-en": `${enPlan.cloudGpu.name} (${enPlan.cloudGpu.vramGb} GB dedicated memory)`,
+                  "data-en": `${enPlan.cloudGpu.name} (${enPlan.cloudGpu.vramGb} GB dedicated VRAM)`,
                 }
               : {})}
-            class="text-sm font-bold text-slate-100"
+            class="text-sm sm:text-base font-semibold ink-primary"
           >
-            {plan.cloudGpu.name} ({plan.cloudGpu.vramGb} Go de mémoire dédiée)
+            {plan.cloudGpu.name} ({plan.cloudGpu.vramGb} Go de VRAM dédiée)
           </p>
           <p
-            class="text-xs text-slate-400"
-            data-en="Nothing heavy to install: ready in 40 seconds in your browser, billed only for the minutes you use."
+            class="text-xs ink-secondary leading-relaxed"
+            data-en="No local hardware bottleneck: preconfigured instance ready in 40 seconds, billed per minute."
           >
-            Rien à installer sur votre appareil : prêt en 40 secondes dans votre navigateur, payé uniquement aux minutes utilisées.
+            Aucune installation lourde : instance préconfigurée prête en 40 secondes dans le navigateur, facturée à la minute.
           </p>
         </div>
         <a
@@ -94,31 +87,34 @@ const isRescue = plan.mode === "rescue_overflow";
           target="_blank"
           rel="sponsored noopener noreferrer"
           {...(enPlan ? { "data-en": `${enPlan.runpodCtaLabel} →` } : {})}
-          class="inline-flex items-center justify-center px-4 py-2.5 rounded-lg text-xs sm:text-sm font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition-colors text-center"
+          class:list={[
+            "text-xs sm:text-sm text-center",
+            isRescue ? "ui-btn-primary" : "ui-btn-secondary",
+          ]}
         >
           {plan.runpodCtaLabel} →
         </a>
       </div>
 
-      <div class="rounded-xl bg-[#0d1116] border border-slate-800 p-4 flex flex-col justify-between gap-4">
-        <div class="space-y-1">
+      <div class="ui-well p-4 sm:p-5 flex flex-col justify-between gap-4">
+        <div class="space-y-1.5">
           <span
-            class="text-xs font-mono text-emerald-400 font-semibold"
-            data-en="Option 2 · Recommended Home Hardware (Amazon)"
+            class="text-xs font-medium ink-muted block"
+            data-en="Option 2 · Recommended Local Hardware (Amazon)"
           >
-            Option 2 · S'équiper pour la maison (Amazon)
+            Option 2 · Configuration matérielle recommandée (Amazon)
           </span>
           <p
             id={`${idPrefix}-hw-title`}
             {...(enPlan ? { "data-en": enPlan.hardwareOffer.title } : {})}
-            class="text-sm font-bold text-slate-100"
+            class="text-sm sm:text-base font-semibold ink-primary"
           >
             {plan.hardwareOffer.title}
           </p>
           <p
             id={`${idPrefix}-hw-sub`}
             {...(enPlan ? { "data-en": enPlan.hardwareOffer.subtitle } : {})}
-            class="text-xs text-slate-400"
+            class="text-xs ink-secondary leading-relaxed"
           >
             {plan.hardwareOffer.subtitle}
           </p>
@@ -129,14 +125,13 @@ const isRescue = plan.mode === "rescue_overflow";
           target="_blank"
           rel="sponsored noopener noreferrer"
           {...(enPlan ? { "data-en": `${enPlan.hardwareOffer.ctaLabel} →` } : {})}
-          class="inline-flex items-center justify-center px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600 transition-colors text-center"
+          class="ui-btn-secondary text-xs sm:text-sm text-center"
         >
           {plan.hardwareOffer.ctaLabel} →
         </a>
       </div>
     </div>
 
-    <!-- Lever #4: Direct B2B Sponsor Slot (€49/mo recurring) -->
     <SponsorSlotBanner idPrefix={`${idPrefix}-sponsor`} />
   </div>
 </aside>

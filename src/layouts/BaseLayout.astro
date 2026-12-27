@@ -35,8 +35,16 @@ const canonicalUrl = `${siteOrigin}${cleanPath || "/"}`;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
     <script is:inline>
       (function () {
+        try {
+          var cs = localStorage.getItem("color-scheme");
+          if (cs === "light" || cs === "dark") {
+            var metaCs = document.querySelector('meta[name="color-scheme"]');
+            if (metaCs) metaCs.setAttribute("content", cs);
+          }
+        } catch (_) {}
         try {
           var params = new URLSearchParams(window.location.search);
           var q = (params.get("lang") || "").toLowerCase();
@@ -89,7 +97,7 @@ const canonicalUrl = `${siteOrigin}${cleanPath || "/"}`;
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
 
@@ -102,94 +110,116 @@ const canonicalUrl = `${siteOrigin}${cleanPath || "/"}`;
       )
     }
   </head>
-  <body class="flex flex-col min-h-screen text-slate-100">
+  <body class="flex flex-col min-h-screen">
     <a
       href="#main-content"
       data-en="Skip to main content"
-      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-amber-500 focus:text-slate-950 focus:font-semibold"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-lg ui-btn-primary"
     >
       Aller au contenu principal
     </a>
 
-    <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-[#0b0e11]/92 backdrop-blur-md">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 sm:py-0 sm:h-16 flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-3">
+    <header class="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/92 backdrop-blur-md">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-y-2.5 gap-x-4">
         <a
           href="/"
           id="nav-brand-link"
-          class="order-1 flex items-center gap-2.5 sm:gap-3 group focus:outline-none shrink-0"
+          class="flex items-center gap-2.5 group focus:outline-none shrink-0"
         >
-          <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-[#13181e] border border-amber-500/60 flex items-center justify-center shadow-inner shrink-0">
-            <span class="w-3.5 h-3.5 rounded-xs bg-emerald-400 group-hover:bg-amber-400 transition-colors"></span>
+          <span class="w-8 h-8 rounded-lg bg-[var(--accent-soft)] border border-[var(--accent-border)] flex items-center justify-center text-[var(--accent-primary)] shrink-0">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="4" y="4" width="16" height="16" rx="2" />
+              <rect x="9" y="9" width="6" height="6" />
+              <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3" />
+            </svg>
           </span>
           <span class="flex flex-col">
-            <span class="font-bold text-base tracking-tight text-slate-100 leading-none whitespace-nowrap">
-              Can I Run This <span class="text-amber-400">LLM</span>?
+            <span class="font-semibold text-[0.95rem] sm:text-base tracking-tight ink-primary leading-none whitespace-nowrap">
+              Can I Run This LLM<span class="ink-accent">?</span>
             </span>
             <span
-              data-en="Test which AI runs on your PC, Mac or Phone"
-              class="hidden lg:block text-[11px] text-slate-400 mt-1 whitespace-nowrap"
+              data-en="Local AI Hardware & Memory Benchmark"
+              class="hidden xl:block text-[11px] ink-muted mt-1 whitespace-nowrap"
             >
-              Testez quelles IA tournent sur votre PC, Mac ou Mobile
+              Compatibilité matérielle &amp; mémoire pour IA locales
             </span>
           </span>
         </a>
 
-        <div
-          role="group"
-          aria-label="Sélecteur de langue"
-          data-en-aria="Language switcher"
-          class="order-2 sm:order-3 ml-auto sm:ml-2 inline-flex items-center rounded-lg bg-[#13181e] border border-slate-700/90 p-0.5 text-xs font-mono shrink-0"
-        >
+        <div class="flex items-center gap-2 sm:order-3 ml-auto sm:ml-0 shrink-0">
           <button
             type="button"
-            data-set-lang="fr"
-            data-active="true"
-            aria-pressed="true"
-            class="lang-toggle-btn px-2 py-1 rounded-md text-slate-300 hover:text-slate-100 transition-colors cursor-pointer"
+            id="theme-toggle-btn"
+            aria-label="Basculer le thème clair ou sombre"
+            data-en-aria="Toggle light or dark color theme"
+            class="w-8 h-8 inline-flex items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)] ink-secondary hover:ink-primary cursor-pointer transition-colors"
           >
-            FR
+            <svg class="theme-icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+            <svg class="theme-icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+            </svg>
           </button>
-          <button
-            type="button"
-            data-set-lang="en"
-            data-active="false"
-            aria-pressed="false"
-            class="lang-toggle-btn px-2 py-1 rounded-md text-slate-300 hover:text-slate-100 transition-colors cursor-pointer"
+
+          <div
+            role="group"
+            aria-label="Sélecteur de langue"
+            data-en-aria="Language switcher"
+            class="inline-flex items-center rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-subtle)] p-0.5 text-xs shrink-0"
           >
-            EN
-          </button>
+            <button
+              type="button"
+              data-set-lang="fr"
+              data-active="true"
+              aria-pressed="true"
+              class="lang-toggle-btn px-2 py-1 rounded-md transition-colors cursor-pointer"
+            >
+              FR
+            </button>
+            <button
+              type="button"
+              data-set-lang="en"
+              data-active="false"
+              aria-pressed="false"
+              class="lang-toggle-btn px-2 py-1 rounded-md transition-colors cursor-pointer"
+            >
+              EN
+            </button>
+          </div>
         </div>
 
         <nav
           aria-label="Navigation principale"
           data-en-aria="Main navigation"
-          class="order-3 sm:order-2 w-full sm:w-auto sm:ml-auto flex items-center justify-between sm:justify-end gap-1.5 sm:gap-3 pt-2 mt-2 border-t border-slate-800/70 sm:pt-0 sm:mt-0 sm:border-t-0 text-xs sm:text-sm font-medium"
+          class="w-full sm:w-auto sm:order-2 sm:ml-auto flex items-center justify-between sm:justify-end gap-1 sm:gap-2 pt-2 sm:pt-0 border-t border-[var(--border-subtle)] sm:border-t-0 text-xs sm:text-[0.8125rem] font-medium"
         >
           <a
             href="/#calculator"
             id="nav-calc-link"
-            data-en="Test my device"
-            class="px-2 sm:px-2.5 py-1.5 rounded-md text-slate-300 hover:text-amber-400 hover:bg-slate-800/50 transition-colors whitespace-nowrap"
+            data-en="Simulator"
+            class="px-2.5 py-1.5 rounded-md ink-secondary hover:ink-primary hover:bg-[var(--bg-subtle)] transition-colors whitespace-nowrap"
           >
-            Faire le test
+            Simulateur
           </a>
           <a
             href="/#models-matrix"
             id="nav-models-link"
-            data-en="All 60 AIs"
-            class="px-2 sm:px-2.5 py-1.5 rounded-md text-slate-300 hover:text-amber-400 hover:bg-slate-800/50 transition-colors whitespace-nowrap"
+            data-en="60 Models Matrix"
+            class="px-2.5 py-1.5 rounded-md ink-secondary hover:ink-primary hover:bg-[var(--bg-subtle)] transition-colors whitespace-nowrap"
           >
-            Les 60 IA
+            Comparatif 60 IA
           </a>
           <a
             href="/guides/best-gpu-for-local-llm"
             id="nav-guides-link"
-            data-en="Hardware Guide"
-            class="px-2.5 py-1.5 rounded-md text-amber-300 hover:text-amber-200 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 transition-colors whitespace-nowrap"
+            data-en="Hardware Guides"
+            class="px-2.5 py-1.5 rounded-md ink-accent bg-[var(--accent-soft)] border border-[var(--accent-border)] transition-colors whitespace-nowrap"
           >
-            Quel matériel choisir ?
+            Guides matériel
           </a>
-          <code class="hidden xl:inline-flex items-center px-3 py-1 rounded-md bg-[#13181e] border border-slate-700/80 text-xs text-amber-300 whitespace-nowrap">
+          <code class="hidden lg:inline-flex items-center px-2.5 py-1 rounded-md bg-[var(--bg-subtle)] border border-[var(--border-subtle)] text-xs ink-secondary whitespace-nowrap">
             npx can-i-run-this-llm
           </code>
         </nav>
@@ -204,109 +234,107 @@ const canonicalUrl = `${siteOrigin}${cleanPath || "/"}`;
       <slot />
     </main>
 
-    <footer class="border-t border-slate-800/80 bg-[#090c0f] mt-16">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 text-xs text-slate-400">
-        <div class="space-y-1.5 max-w-2xl">
+    <footer class="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] mt-16">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid grid-cols-1 md:grid-cols-12 gap-8 text-xs ink-secondary">
+        <div class="md:col-span-6 space-y-2 max-w-xl">
           <p
-            class="font-semibold text-slate-200 text-sm"
-            data-en="Can I Run This LLM? — Deterministic Physics Engine for Open-Weights LLMs"
+            class="font-semibold ink-primary text-sm"
+            data-en="Can I Run This LLM? — Hardware & Memory Benchmark for Open-Weights AI"
           >
-            Can I Run This LLM? — Moteur physique déterministe pour LLMs open-weights
+            Can I Run This LLM? — Référentiel matériel pour IA open-weights
           </p>
-          <p data-lang-only="fr">
-            Calculs basés sur les architectures réelles Hugging Face (<code class="text-slate-300">config.json</code> : GQA, MQA, DeepSeek MLA, experts actifs MoE) et les plafonds mémoire OS réels (macOS <code class="text-slate-300">iogpu.wired_limit_mb</code> ~72-75 % &amp; overhead CUDA/Metal).
+          <p data-lang-only="fr" class="leading-relaxed">
+            Calculs déterministes basés sur les tenseurs réels Hugging Face (<code class="ink-primary">config.json</code> : GQA, MQA, DeepSeek MLA, experts actifs MoE) et les limites d'allocation système réelles (plafond Metal macOS <code class="ink-primary">iogpu.wired_limit_mb</code> ~72–75 % et réserves CUDA/Windows).
           </p>
-          <p data-lang-only="en">
-            Computed directly from raw Hugging Face <code class="text-slate-300">config.json</code> tensors (GQA, MQA, DeepSeek MLA, active MoE experts) and real OS memory limits (macOS <code class="text-slate-300">iogpu.wired_limit_mb</code> ~72–75% ceiling &amp; CUDA/Metal runtime buffers).
+          <p data-lang-only="en" class="leading-relaxed">
+            Deterministic calculations derived from official Hugging Face <code class="ink-primary">config.json</code> tensors (GQA, MQA, DeepSeek MLA, active MoE experts) and real OS memory limits (macOS <code class="ink-primary">iogpu.wired_limit_mb</code> ~72–75% cap and CUDA/Windows runtime overhead).
           </p>
-          <p class="text-slate-500" data-lang-only="fr">
-            Transparence : certains liens vers du matériel ou des instances GPU Cloud (RunPod / Amazon) sont affiliés et financent l'hébergement gratuit sans publicité intrusive. En tant que Partenaire Amazon, je réalise un bénéfice sur les achats remplissant les conditions requises.
+          <p class="ink-muted pt-1" data-lang-only="fr">
+            Transparence : certains liens vers du matériel ou du GPU Cloud (RunPod / Amazon) sont affiliés afin de financer l'hébergement gratuit sans bannière publicitaire. En tant que Partenaire Amazon, nous réalisons un bénéfice sur les achats remplissant les conditions requises.
           </p>
-          <p class="text-slate-500" data-lang-only="en">
-            Disclosure: some hardware and Cloud GPU links (RunPod / Amazon) are affiliate links supporting free ad-free hosting. As an Amazon Associate, I earn from qualifying purchases.
+          <p class="ink-muted pt-1" data-lang-only="en">
+            Disclosure: select hardware and Cloud GPU links (RunPod / Amazon) are affiliate links supporting free ad-free hosting. As an Amazon Associate, we earn from qualifying purchases.
           </p>
         </div>
-        <div class="flex flex-col items-start md:items-end gap-3">
-          <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
-            <span class="text-slate-500" data-en="Share this benchmark:">
-              Partager ce benchmark :
-            </span>
-            <a
-              href={`https://www.reddit.com/submit?url=${encodeURIComponent(canonicalUrl)}&title=${encodeURIComponent(enTitle ?? title)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="px-2.5 py-1 rounded-md bg-slate-800/80 hover:bg-amber-500/20 text-slate-200 hover:text-amber-300 border border-slate-700 transition-colors"
-            >
-              Reddit
-            </a>
-            <a
-              href={`https://news.ycombinator.com/submitlink?u=${encodeURIComponent(canonicalUrl)}&t=${encodeURIComponent(enTitle ?? title)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="px-2.5 py-1 rounded-md bg-slate-800/80 hover:bg-amber-500/20 text-slate-200 hover:text-amber-300 border border-slate-700 transition-colors"
-            >
-              Hacker News
-            </a>
-            <a
-              href={`https://x.com/intent/tweet?url=${encodeURIComponent(canonicalUrl)}&text=${encodeURIComponent(enTitle ?? title)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="px-2.5 py-1 rounded-md bg-slate-800/80 hover:bg-amber-500/20 text-slate-200 hover:text-amber-300 border border-slate-700 transition-colors"
-            >
-              X / Post
-            </a>
+
+        <div class="md:col-span-3 space-y-2">
+          <p class="font-semibold ink-primary text-xs" data-en="Resources & Guides">
+            Ressources &amp; Guides
+          </p>
+          <ul class="space-y-1.5">
+            <li>
+              <a href="/" data-en="Interactive Simulator" class="hover:ink-primary hover:underline">
+                Simulateur interactif
+              </a>
+            </li>
+            <li>
+              <a href="/guides/best-gpu-for-local-llm" data-en="GPU Buying Guide (12GB–32GB)" class="hover:ink-primary hover:underline">
+                Guide d'achat GPU (12 à 32 Go)
+              </a>
+            </li>
+            <li>
+              <a href="/guides/apple-silicon-mac-llm-guide" data-en="Apple Silicon Mac M4 Guide" class="hover:ink-primary hover:underline">
+                Guide Mac Apple Silicon M4
+              </a>
+            </li>
+            <li>
+              <a href="https://www.npmjs.com/package/can-i-run-this-llm" target="_blank" rel="noopener noreferrer" class="hover:ink-primary hover:underline">
+                Outil CLI (npx can-i-run-this-llm) ↗
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div class="md:col-span-3 space-y-3">
+          <div class="space-y-1.5">
+            <p class="font-semibold ink-primary text-xs" data-en="Share Benchmark">
+              Partager ce rapport
+            </p>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <a
+                href={`https://www.reddit.com/submit?url=${encodeURIComponent(canonicalUrl)}&title=${encodeURIComponent(enTitle ?? title)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="ui-badge hover:border-[var(--border-strong)] hover:ink-primary transition-colors"
+              >
+                Reddit
+              </a>
+              <a
+                href={`https://news.ycombinator.com/submitlink?u=${encodeURIComponent(canonicalUrl)}&t=${encodeURIComponent(enTitle ?? title)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="ui-badge hover:border-[var(--border-strong)] hover:ink-primary transition-colors"
+              >
+                Hacker News
+              </a>
+              <a
+                href={`https://x.com/intent/tweet?url=${encodeURIComponent(canonicalUrl)}&text=${encodeURIComponent(enTitle ?? title)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="ui-badge hover:border-[var(--border-strong)] hover:ink-primary transition-colors"
+              >
+                X / Post
+              </a>
+            </div>
           </div>
-          <div class="flex flex-wrap items-center gap-3.5 font-mono text-slate-400">
-            <a href="/" data-en="Home" class="hover:text-amber-400 transition-colors">
-              Accueil
-            </a>
-            <span>·</span>
-            <a
-              href="/guides/best-gpu-for-local-llm"
-              data-en="GPU Buying Guide"
-              class="hover:text-amber-400 transition-colors"
-            >
-              Guide GPU LLM
-            </a>
-            <span>·</span>
-            <a
-              href="/guides/apple-silicon-mac-llm-guide"
-              data-en="Mac M4 LLM Guide"
-              class="hover:text-amber-400 transition-colors"
-            >
-              Guide Mac M4
-            </a>
-            <span>·</span>
-            <a href="/sitemap-index.xml" class="hover:text-amber-400 transition-colors">
-              Sitemap XML
-            </a>
-            <span>·</span>
-            <a
-              href="https://www.npmjs.com/package/can-i-run-this-llm"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="hover:text-amber-400 transition-colors"
-            >
-              CLI npm
-            </a>
-            <span>·</span>
-            <a
-              href="https://github.com/Jybzer/can-i-run-llm"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="hover:text-amber-400 transition-colors"
-            >
-              GitHub Open-Source
-            </a>
-            <span>·</span>
-            <a
-              href="/legal"
-              data-en="Legal & Privacy"
-              class="hover:text-amber-400 transition-colors"
-            >
-              Mentions légales &amp; RGPD
-            </a>
-          </div>
+
+          <ul class="space-y-1 pt-1 border-t border-[var(--border-subtle)]">
+            <li>
+              <a href="https://github.com/Jybzer/can-i-run-llm" target="_blank" rel="noopener noreferrer" class="hover:ink-primary hover:underline">
+                Code source GitHub ↗
+              </a>
+            </li>
+            <li>
+              <a href="/sitemap-index.xml" class="hover:ink-primary hover:underline">
+                Sitemap XML
+              </a>
+            </li>
+            <li>
+              <a href="/legal" data-en="Legal Notice & GDPR Privacy" class="hover:ink-primary hover:underline">
+                Mentions légales &amp; RGPD
+              </a>
+            </li>
+          </ul>
         </div>
       </div>
     </footer>
@@ -318,7 +346,6 @@ const canonicalUrl = `${siteOrigin}${cleanPath || "/"}`;
         normalizeLocale,
       } from "../lib/i18n.js";
 
-      // Boot localization from pre-paint html[data-lang]
       applyDocumentLocale(getActiveLocale(), { persist: false, notify: true });
 
       document
@@ -331,6 +358,49 @@ const canonicalUrl = `${siteOrigin}${cleanPath || "/"}`;
             }
           });
         });
+
+      // Modern Web Guidance: Two-state color-scheme override synced with <meta name="color-scheme">
+      const themeBtn = document.getElementById("theme-toggle-btn");
+      const schemeMeta = document.querySelector<HTMLMetaElement>(
+        'meta[name="color-scheme"]'
+      );
+
+      function applySchemeMeta(stored: string | null): void {
+        if (!schemeMeta) return;
+        schemeMeta.content =
+          stored === "light" || stored === "dark" ? stored : "light dark";
+      }
+
+      themeBtn?.addEventListener("click", () => {
+        const sysPref = window.matchMedia("(prefers-color-scheme: dark)").matches
+          ? "dark"
+          : "light";
+        let stored: string | null = null;
+        try {
+          stored = localStorage.getItem("color-scheme");
+        } catch {}
+        const current =
+          stored === "light" || stored === "dark" ? stored : sysPref;
+        const target = current === "dark" ? "light" : "dark";
+
+        try {
+          if (target !== sysPref) {
+            localStorage.setItem("color-scheme", target);
+            applySchemeMeta(target);
+          } else {
+            localStorage.removeItem("color-scheme");
+            applySchemeMeta(null);
+          }
+        } catch {
+          applySchemeMeta(target);
+        }
+      });
+
+      window.addEventListener("storage", (e: StorageEvent) => {
+        if (e.key === "color-scheme") {
+          applySchemeMeta(e.newValue);
+        }
+      });
 
       // Modern Web Guidance: Invoker Commands (`command="--copy"`) with click & legacyCopy fallbacks
       const copyTimers = new WeakMap<HTMLElement, ReturnType<typeof setTimeout>>();

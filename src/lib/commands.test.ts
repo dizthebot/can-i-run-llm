@@ -175,6 +175,8 @@ test("4. Bilingual FR/EN localization & Zero-Jargon helpers translate badges, wo
   const enPres = getStatusPresentation("playable", "en");
   assert.equal(enPres.shortLabel, "Playable");
   assert.equal(enPres.label, "Smooth / Comfortable");
+  assert.equal(enPres.badgeClass, "status-badge--playable");
+  assert.equal(enPres.dotClass, "status-dot--playable");
 
   const enPlan = buildMonetizationPlan(
     largeModel,

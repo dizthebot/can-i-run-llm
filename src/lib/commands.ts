@@ -78,31 +78,29 @@ export function getStatusPresentation(
       return {
         label: isEn ? "Ultra-Smooth" : "Ultra-fluide",
         shortLabel: isEn ? "Ultra-Smooth" : "Ultra-fluide",
-        badgeClass:
-          "bg-emerald-500/15 text-emerald-300 border border-emerald-500/40",
-        dotClass: "bg-emerald-400",
+        badgeClass: "status-badge--optimal",
+        dotClass: "status-dot--optimal",
       };
     case "playable":
       return {
         label: isEn ? "Smooth / Comfortable" : "Fluide / Confortable",
         shortLabel: isEn ? "Playable" : "Fluide",
-        badgeClass:
-          "bg-amber-500/15 text-amber-300 border border-amber-500/40",
-        dotClass: "bg-amber-400",
+        badgeClass: "status-badge--playable",
+        dotClass: "status-dot--playable",
       };
     case "slow":
       return {
         label: isEn ? "Slow (Low Memory)" : "Lent (Mémoire juste)",
         shortLabel: isEn ? "Slow" : "Lent",
-        badgeClass: "bg-rose-500/15 text-rose-300 border border-rose-500/40",
-        dotClass: "bg-rose-400",
+        badgeClass: "status-badge--slow",
+        dotClass: "status-dot--slow",
       };
     case "incompatible":
       return {
-        label: isEn ? "Too Heavy for Device" : "Trop lourd en local",
+        label: isEn ? "Too Heavy Locally" : "Trop lourd en local",
         shortLabel: isEn ? "Too heavy" : "Trop lourd",
-        badgeClass: "bg-red-500/15 text-red-300 border border-red-500/40",
-        dotClass: "bg-red-500",
+        badgeClass: "status-badge--incompatible",
+        dotClass: "status-dot--incompatible",
       };
   }
 }

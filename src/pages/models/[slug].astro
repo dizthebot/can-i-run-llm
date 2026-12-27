@@ -177,36 +177,36 @@ const structuredData = [
     <nav
       aria-label="Fil d'Ariane"
       data-en-aria="Breadcrumb"
-      class="text-xs font-mono text-slate-400 flex items-center gap-2"
+      class="text-xs ink-muted flex flex-wrap items-center gap-2"
     >
-      <a href="/" data-en="Home" class="hover:text-amber-400">Accueil</a>
+      <a href="/" data-en="Home" class="hover:underline ink-secondary">Accueil</a>
       <span>/</span>
-      <a href="/#all-models-directory" data-en="LLM Models" class="hover:text-amber-400">
+      <a href="/#all-models-directory" data-en="LLM Models" class="hover:underline ink-secondary">
         Modèles LLM
       </a>
       <span>/</span>
-      <span class="text-slate-200">{model.name}</span>
+      <span class="ink-primary font-medium">{model.name}</span>
     </nav>
 
     <!-- Model Header & Architectural Metadata -->
-    <section class="surface-panel p-6 sm:p-8 space-y-6">
-      <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
-        <div class="space-y-2">
-          <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+    <section class="ui-card p-6 sm:p-8 space-y-6">
+      <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-5">
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center gap-2 text-xs">
             <span
               data-en={`${model.family} Family`}
-              class="px-2.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/35 font-semibold"
+              class="ui-badge font-semibold ink-primary"
             >
               Famille {model.family}
             </span>
-            <span class="px-2.5 py-0.5 rounded bg-slate-800 text-slate-200 uppercase">
+            <span class="ui-badge font-mono uppercase">
               Attention {model.architecture.attention_type}
             </span>
             {
               model.architecture.is_moe && (
                 <span
                   data-en={`MoE (${model.active_parameters_b}B active / token)`}
-                  class="px-2.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/35"
+                  class="status-badge--optimal px-2.5 py-0.5 rounded-md font-medium"
                 >
                   MoE ({model.active_parameters_b}B actifs / token)
                 </span>
@@ -214,36 +214,38 @@ const structuredData = [
             }
             <span
               data-en={`License: ${model.license}`}
-              class="text-slate-400"
+              class="ink-muted font-mono"
             >
-              Licence: {model.license}
+              Licence : {model.license}
             </span>
           </div>
 
           <h1
             data-en={`${model.name}: VRAM Requirements, GGUF Quantization & GPU Benchmarks`}
-            class="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-50"
+            class="text-2xl sm:text-3xl lg:text-4xl font-bold ink-primary"
           >
             {model.name} : VRAM Requise, Quantization &amp; Benchmarks GPU
           </h1>
 
-          <p data-lang-only="fr" class="text-sm sm:text-base text-slate-300 max-w-3xl leading-relaxed">
-            Spécifications extraites de <code class="text-amber-300">{model.hf_repo_id}</code> :{" "}
-            <strong>{model.total_parameters_b} milliards</strong> de paramètres stockés en mémoire
+          <p data-lang-only="fr" class="text-sm sm:text-base ink-secondary max-w-3xl leading-relaxed">
+            Spécifications extraites de{" "}
+            <code class="px-1.5 py-0.5 rounded ui-well font-mono text-xs ink-primary">{model.hf_repo_id}</code> :{" "}
+            <strong class="ink-primary">{model.total_parameters_b} milliards</strong> de paramètres stockés en mémoire
             {model.architecture.is_moe
               ? ` (dont seulement ${model.active_parameters_b}B sollicités par token généré)`
               : ""},{" "}
-            <strong>{model.architecture.num_hidden_layers} couches</strong> et{" "}
-            <strong>{compatibleCount}/{HARDWARE_CATALOG.length}</strong> configurations matérielles compatibles en Q4_K_M (8K).
+            <strong class="ink-primary">{model.architecture.num_hidden_layers} couches</strong> et{" "}
+            <strong class="ink-primary">{compatibleCount}/{HARDWARE_CATALOG.length}</strong> configurations matérielles compatibles en Q4_K_M (8K).
           </p>
-          <p data-lang-only="en" class="text-sm sm:text-base text-slate-300 max-w-3xl leading-relaxed">
-            Tensor architecture parsed from <code class="text-amber-300">{model.hf_repo_id}</code>:{" "}
-            <strong>{model.total_parameters_b} billion</strong> parameters resident in memory
+          <p data-lang-only="en" class="text-sm sm:text-base ink-secondary max-w-3xl leading-relaxed">
+            Tensor architecture parsed from{" "}
+            <code class="px-1.5 py-0.5 rounded ui-well font-mono text-xs ink-primary">{model.hf_repo_id}</code>:{" "}
+            <strong class="ink-primary">{model.total_parameters_b} billion</strong> parameters resident in memory
             {model.architecture.is_moe
               ? ` (with only ${model.active_parameters_b}B active per generated token)`
               : ""},{" "}
-            <strong>{model.architecture.num_hidden_layers} layers</strong>, and{" "}
-            <strong>{compatibleCount}/{HARDWARE_CATALOG.length}</strong> compatible hardware profiles at Q4_K_M (8K).
+            <strong class="ink-primary">{model.architecture.num_hidden_layers} layers</strong>, and{" "}
+            <strong class="ink-primary">{compatibleCount}/{HARDWARE_CATALOG.length}</strong> compatible hardware profiles at Q4_K_M (8K).
           </p>
         </div>
 
@@ -251,7 +253,7 @@ const structuredData = [
           <a
             href={`/#model=${encodeURIComponent(model.slug)}`}
             data-en="Open in Interactive Simulator →"
-            class="px-4 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm text-center transition-colors"
+            class="ui-btn-primary text-xs sm:text-sm text-center"
           >
             Ouvrir dans le simulateur interactif →
           </a>
@@ -259,60 +261,60 @@ const structuredData = [
             href={`https://huggingface.co/${model.hf_repo_id}`}
             target="_blank"
             rel="noopener noreferrer"
-            class="px-4 py-2 rounded-lg bg-[#0b0e11] hover:bg-slate-800 border border-slate-700 text-slate-300 font-mono text-xs text-center transition-colors"
+            class="ui-btn-secondary font-mono text-xs text-center"
           >
             Hugging Face ({model.hf_repo_id}) ↗
           </a>
         </div>
       </div>
 
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
-        <div class="rounded-xl bg-[#0c1015] border border-slate-800 p-4">
-          <span class="text-xs font-mono text-slate-400 block">VRAM Q4_K_M (8K)</span>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+        <div class="ui-well p-4">
+          <span class="text-xs font-medium ink-muted block">VRAM Q4_K_M (8K)</span>
           <strong
             data-en={`${q4Vram8k} GB`}
-            class="text-xl sm:text-2xl font-mono text-emerald-400 mt-1 block"
+            class="text-xl sm:text-2xl font-mono font-bold tabular-nums ink-accent mt-1 block"
           >
             {q4Vram8k} Go
           </strong>
         </div>
-        <div class="rounded-xl bg-[#0c1015] border border-slate-800 p-4">
+        <div class="ui-well p-4">
           <span
             data-en="Native FP16 VRAM (8K)"
-            class="text-xs font-mono text-slate-400 block"
+            class="text-xs font-medium ink-muted block"
           >
             VRAM FP16 Natif (8K)
           </span>
           <strong
             data-en={`${quantRows[0]?.total8k} GB`}
-            class="text-xl sm:text-2xl font-mono text-slate-100 mt-1 block"
+            class="text-xl sm:text-2xl font-mono font-bold tabular-nums ink-primary mt-1 block"
           >
             {quantRows[0]?.total8k} Go
           </strong>
         </div>
-        <div class="rounded-xl bg-[#0c1015] border border-slate-800 p-4">
+        <div class="ui-well p-4">
           <span
             data-en="KV-Cache Layout"
-            class="text-xs font-mono text-slate-400 block"
+            class="text-xs font-medium ink-muted block"
           >
             Structure KV-Cache
           </span>
-          <strong class="text-base sm:text-lg font-mono text-amber-300 mt-1 block">
+          <strong class="text-base sm:text-lg font-mono font-semibold tabular-nums ink-primary mt-1 block">
             {model.architecture.attention_type === "mla"
               ? `MLA rank ${model.architecture.kv_lora_rank}+${model.architecture.qk_rope_head_dim}`
               : `${model.architecture.num_key_value_heads} KV × ${model.architecture.head_dim}d`}
           </strong>
         </div>
-        <div class="rounded-xl bg-[#0c1015] border border-slate-800 p-4">
+        <div class="ui-well p-4">
           <span
             data-en="Minimum GPU (Q4_K_M)"
-            class="text-xs font-mono text-slate-400 block"
+            class="text-xs font-medium ink-muted block"
           >
             GPU Minimal (Q4_K_M)
           </span>
           <strong
             {...(!cheapestQ4 ? { "data-en": "Cloud Cluster / Multi-GPU" } : {})}
-            class="text-sm sm:text-base font-semibold text-slate-100 mt-1 block truncate"
+            class="text-sm sm:text-base font-semibold ink-primary mt-1 block truncate"
           >
             {cheapestQ4 ? cheapestQ4.hardware.name : "Cluster Cloud / Multi-GPU"}
           </strong>
@@ -324,7 +326,7 @@ const structuredData = [
     <section class="space-y-4">
       <h2
         data-en={`${model.name} VRAM Footprint by GGUF Quantization`}
-        class="text-xl sm:text-2xl font-bold text-slate-100"
+        class="text-xl sm:text-2xl font-bold ink-primary"
       >
         Empreinte VRAM de {model.name} par Quantization GGUF
       </h2>
@@ -363,35 +365,35 @@ const structuredData = [
                 <tr>
                   <th scope="row">
                     <div class="flex flex-col">
-                      <span class="font-mono font-bold text-amber-300">
+                      <span class="font-mono font-bold ink-primary">
                         {qSpec.code}
                       </span>
                       <span
                         data-en={qSpec.quality_label_en}
-                        class="text-[11px] text-slate-400 font-normal"
+                        class="text-[11px] ink-muted font-normal"
                       >
                         {qSpec.quality_label}
                       </span>
                     </div>
                   </th>
-                  <td class="font-mono text-xs text-slate-300">
+                  <td class="font-mono text-xs ink-secondary tabular-nums">
                     {qSpec.bits_per_weight} bpw
                   </td>
                   <td
                     data-en={`${weightsGb} GB`}
-                    class="font-mono text-xs text-slate-200"
+                    class="font-mono text-xs ink-primary tabular-nums"
                   >
                     {weightsGb} Go
                   </td>
                   <td
                     data-en={`${total8k} GB`}
-                    class="font-mono text-xs font-bold text-emerald-300"
+                    class="font-mono text-xs font-bold ink-accent tabular-nums"
                   >
                     {total8k} Go
                   </td>
                   <td
                     data-en={`${total32k} GB`}
-                    class="font-mono text-xs text-amber-200"
+                    class="font-mono text-xs ink-secondary tabular-nums"
                   >
                     {total32k} Go
                   </td>
@@ -399,12 +401,15 @@ const structuredData = [
                     {minHw ? (
                       <a
                         href={getPairHref(model.slug, minHw.hardware.slug)}
-                        class="text-slate-200 hover:text-amber-400 underline underline-offset-2"
+                        class="ink-accent hover:underline underline-offset-2 font-medium"
                       >
                         {minHw.hardware.name} (~{minHw.result.estimated_tokens_per_sec} tok/s)
                       </a>
                     ) : (
-                      <span data-en="80GB+ Cloud Instance" class="text-rose-400">
+                      <span
+                        data-en="80GB+ Cloud Instance"
+                        class="status-badge--incompatible px-2 py-0.5 rounded text-xs font-medium"
+                      >
                         Instance Cloud 80GB+
                       </span>
                     )}
@@ -429,7 +434,7 @@ const structuredData = [
     <section class="space-y-4">
       <h2
         data-en={`${model.name} Benchmarks (Q4_K_M, 8K) across ${HARDWARE_CATALOG.length} GPUs & Macs`}
-        class="text-xl sm:text-2xl font-bold text-slate-100"
+        class="text-xl sm:text-2xl font-bold ink-primary"
       >
         Benchmarks de {model.name} (Q4_K_M, 8K) sur les {HARDWARE_CATALOG.length} GPU &amp; Mac
       </h2>
@@ -480,28 +485,28 @@ const structuredData = [
                     <th scope="row">
                       <a
                         href={href}
-                        class="hover:text-amber-400 transition-colors"
+                        class="ink-primary hover:underline underline-offset-2"
                       >
                         {hw.name}
                       </a>
                     </th>
-                    <td class="font-mono text-xs text-slate-300">
+                    <td class="font-mono text-xs ink-primary tabular-nums">
                       <span data-lang-only="fr">
                         {res.memory.usable_vram_default_gb} Go{" "}
-                        <span class="text-slate-500">({hw.vram_gb} Go tot.)</span>
+                        <span class="ink-muted">({hw.vram_gb} Go tot.)</span>
                       </span>
                       <span data-lang-only="en">
                         {res.memory.usable_vram_default_gb} GB{" "}
-                        <span class="text-slate-500">({hw.vram_gb} GB tot.)</span>
+                        <span class="ink-muted">({hw.vram_gb} GB tot.)</span>
                       </span>
                     </td>
                     <td
                       data-en={`${hw.bandwidth_gbps} GB/s`}
-                      class="font-mono text-xs text-slate-300"
+                      class="font-mono text-xs ink-secondary tabular-nums"
                     >
                       {hw.bandwidth_gbps} Go/s
                     </td>
-                    <td class="font-mono text-xs font-semibold text-slate-100">
+                    <td class="font-mono text-xs font-semibold ink-primary tabular-nums">
                       {res.estimated_tokens_per_sec > 0
                         ? `~${res.estimated_tokens_per_sec} tok/s`
                         : "—"}
@@ -510,18 +515,18 @@ const structuredData = [
                       <span
                         data-en={presEn.shortLabel}
                         class:list={[
-                          "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold",
+                          "inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold",
                           pres.badgeClass,
                         ]}
                       >
                         {pres.shortLabel}
                       </span>
                     </td>
-                    <td class="text-xs font-mono">
+                    <td class="text-xs font-medium">
                       <a
                         href={href}
                         data-en={isIndexed ? "Full report →" : "Simulate →"}
-                        class="text-amber-400 hover:text-amber-300 underline underline-offset-2"
+                        class="ink-accent hover:underline underline-offset-2"
                       >
                         {isIndexed ? "Analyse complète →" : "Simuler →"}
                       </a>
@@ -540,7 +545,7 @@ const structuredData = [
         <section class="space-y-3 pt-2">
           <h2
             data-en={`Other models in the ${model.family} family`}
-            class="text-lg font-bold text-slate-100"
+            class="text-lg font-bold ink-primary"
           >
             Autres modèles de la famille {model.family}
           </h2>
@@ -548,18 +553,18 @@ const structuredData = [
             {siblingModels.map((sib) => (
               <a
                 href={`/models/${sib.slug}`}
-                class="surface-panel p-4 hover:border-amber-500/60 transition-colors flex items-center justify-between gap-3"
+                class="ui-card-interactive p-4 flex items-center justify-between gap-3"
               >
                 <div>
-                  <p class="text-sm font-bold text-slate-100">{sib.name}</p>
+                  <p class="text-sm font-semibold ink-primary">{sib.name}</p>
                   <p
                     data-en={`${sib.total_parameters_b}B · Q4_K_M: ${sib.quant_footprints.Q4_K_M} GB`}
-                    class="text-xs font-mono text-slate-400"
+                    class="text-xs font-mono ink-muted tabular-nums mt-0.5"
                   >
                     {sib.total_parameters_b}B · Q4_K_M: {sib.quant_footprints.Q4_K_M} Go
                   </p>
                 </div>
-                <span class="text-amber-400 font-mono text-sm">→</span>
+                <span class="ink-accent font-mono text-sm">→</span>
               </a>
             ))}
           </div>

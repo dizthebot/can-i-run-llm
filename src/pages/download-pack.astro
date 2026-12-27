@@ -17,22 +17,22 @@ const supportEmail = sponsorCfg.contactEmail;
     <!-- Loading / Verifying State -->
     <section
       id="dl-verifying"
-      class="surface-panel p-6 sm:p-8 text-center space-y-3"
+      class="ui-card p-6 sm:p-8 text-center space-y-3"
     >
-      <div class="inline-flex items-center px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300 text-xs font-mono">
+      <div class="ui-badge font-mono mx-auto">
         <span data-en="Verifying your Stripe payment...">
           Vérification sécurisée de votre paiement Stripe...
         </span>
       </div>
       <h1
         data-en="Preparing Your Private AI Starter Pack"
-        class="text-xl sm:text-2xl font-bold text-slate-50"
+        class="text-xl sm:text-2xl font-bold ink-primary"
       >
         Préparation de votre Pack IA Privée
       </h1>
       <p
         data-en="Checking confirmation with Stripe (this takes 1 second)..."
-        class="text-xs sm:text-sm text-slate-400"
+        class="text-xs sm:text-sm ink-muted"
       >
         Confirmation auprès de Stripe en cours (cela prend 1 seconde)...
       </p>
@@ -42,35 +42,35 @@ const supportEmail = sponsorCfg.contactEmail;
     <section
       id="dl-verified"
       hidden
-      class="surface-panel p-6 sm:p-8 space-y-6 border-emerald-500/45"
+      class="ui-card p-6 sm:p-8 space-y-6"
     >
       <div class="space-y-2">
         <span
-          data-en="✅ Payment Confirmed via Stripe"
-          class="inline-flex items-center px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-bold"
+          data-en="Payment Confirmed via Stripe"
+          class="status-badge--optimal inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold"
         >
-          ✅ Paiement confirmé via Stripe
+          Paiement confirmé via Stripe
         </span>
         <h2
           data-en="Thank You! Your 1-Click Private AI Pack Is Ready"
-          class="text-2xl font-bold text-slate-50"
+          class="text-2xl font-bold ink-primary"
         >
           Merci ! Votre Pack IA Privée Clé-en-Main est prêt
         </h2>
-        <p id="dl-email-line" class="text-xs font-mono text-slate-400" hidden></p>
+        <p id="dl-email-line" class="text-xs font-mono ink-muted" hidden></p>
       </div>
 
-      <div class="rounded-xl bg-[#0b0e11] border border-emerald-500/35 p-5 space-y-4">
+      <div class="ui-well p-5 space-y-4">
         <div class="space-y-1">
           <strong
             data-en="Archive: Pack-IA-Privee-Cle-En-Main-v1.zip"
-            class="text-sm font-mono text-emerald-300 block"
+            class="text-sm font-mono ink-primary block"
           >
             Archive : Pack-IA-Privee-Cle-En-Main-v1.zip
           </strong>
           <p
             data-en="Contains Windows (.bat) & Mac (.command) 1-click installers, 50 calibrated FR/EN prompts, and the illustrated PC/Mac/iPhone/Android guide."
-            class="text-xs text-slate-300"
+            class="text-xs ink-secondary leading-relaxed"
           >
             Contient les installateurs 1-clic Windows (.bat) &amp; Mac (.command), les 50 prompts calibrés FR/EN et le guide illustré PC/Mac/iPhone/Android.
           </p>
@@ -79,54 +79,54 @@ const supportEmail = sponsorCfg.contactEmail;
         <a
           id="dl-claim-btn"
           href="/"
-          data-en="⬇ Download My Starter Pack (.ZIP)"
-          class="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm sm:text-base shadow-lg shadow-amber-500/15 transition-colors text-center"
+          data-en="Download My Starter Pack (.ZIP)"
+          class="ui-btn-primary w-full py-3 text-sm sm:text-base text-center"
         >
-          ⬇ Télécharger mon Pack maintenant (.ZIP)
+          Télécharger mon Pack maintenant (.ZIP)
         </a>
 
         <button
           id="dl-copy-link-btn"
           type="button"
-          data-en="📋 Bought on phone? Copy my personal link to open on PC / Mac"
-          class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition-colors cursor-pointer"
+          data-en="Bought on phone? Copy my personal link to open on PC / Mac"
+          class="ui-btn-secondary w-full text-xs"
         >
-          📋 Acheté sur mobile ? Copier mon lien pour l'ouvrir sur mon PC / Mac
+          Acheté sur mobile ? Copier mon lien pour l'ouvrir sur mon PC / Mac
         </button>
 
         <p
-          data-en="💡 Tip: Bookmark or send yourself this link to re-download the ZIP anytime on your computer."
-          class="text-[11px] text-slate-400 text-center"
+          data-en="Tip: Bookmark or send yourself this link to re-download the ZIP anytime on your computer."
+          class="text-[11px] ink-muted text-center"
         >
-          💡 Astuce : envoyez-vous ce lien (email / notes) ou gardez-le en favori pour télécharger le ZIP sur votre ordinateur.
+          Astuce : envoyez-vous ce lien (email ou notes) ou gardez-le en favori pour télécharger le ZIP sur votre ordinateur.
         </p>
       </div>
 
-      <div class="rounded-xl bg-[#0b0e11] border border-slate-800 p-4 space-y-2 text-xs text-slate-300">
+      <div class="ui-well p-4 space-y-2 text-xs ink-secondary leading-relaxed">
         <strong
           data-en="Quick Start in 3 Steps After Downloading:"
-          class="text-slate-100 block"
+          class="ink-primary block"
         >
           Démarrage rapide en 3 étapes après le téléchargement :
         </strong>
-        <ol class="list-decimal pl-4 space-y-1">
+        <ol class="list-decimal pl-4 space-y-1.5">
           <li data-en="Unzip Pack-IA-Privee-Cle-En-Main-v1.zip (Right-click -> Extract All on Windows, or double-click on Mac).">
-            Décompressez le fichier <code>Pack-IA-Privee-Cle-En-Main-v1.zip</code> (Clic droit → Extraire tout sur Windows, ou double-clic sur Mac).
+            Décompressez le fichier <code class="px-1 py-0.5 rounded ui-card font-mono text-[11px] ink-primary">Pack-IA-Privee-Cle-En-Main-v1.zip</code> (Clic droit → Extraire tout sur Windows, ou double-clic sur Mac).
           </li>
           <li data-en="Open 3-Guide-Illustre-PC-Mac-iPhone-Android.html in your browser for visual instructions.">
-            Ouvrez <code>3-Guide-Illustre-PC-Mac-iPhone-Android.html</code> pour suivre le guide visuel.
+            Ouvrez <code class="px-1 py-0.5 rounded ui-card font-mono text-[11px] ink-primary">3-Guide-Illustre-PC-Mac-iPhone-Android.html</code> pour suivre le guide visuel.
           </li>
           <li data-en="Run 1-Installation-Automatique-Windows.bat (PC) or 1-Installation-Automatique-Mac.command (Mac).">
-            Lancez <code>1-Installation-Automatique-Windows.bat</code> (PC) ou <code>1-Installation-Automatique-Mac.command</code> (Mac).
+            Lancez <code class="px-1 py-0.5 rounded ui-card font-mono text-[11px] ink-primary">1-Installation-Automatique-Windows.bat</code> (PC) ou <code class="px-1 py-0.5 rounded ui-card font-mono text-[11px] ink-primary">1-Installation-Automatique-Mac.command</code> (Mac).
           </li>
         </ol>
       </div>
 
-      <p class="text-xs text-slate-400 text-center">
+      <p class="text-xs ink-muted text-center">
         <span data-en="Need assistance? Contact us anytime at">
           Besoin d'aide ? Écrivez-nous à
         </span>{" "}
-        <a href={`mailto:${supportEmail}`} class="text-amber-400 underline">
+        <a href={`mailto:${supportEmail}`} class="ink-accent font-medium underline">
           {supportEmail}
         </a>
       </p>
@@ -136,24 +136,24 @@ const supportEmail = sponsorCfg.contactEmail;
     <section
       id="dl-error"
       hidden
-      class="surface-panel p-6 sm:p-8 space-y-4 border-rose-500/40"
+      class="ui-card p-6 sm:p-8 space-y-4"
     >
       <span
-        data-en="⚠️ Verification Needed"
-        class="inline-flex items-center px-3 py-1 rounded-full bg-rose-500/15 border border-rose-500/35 text-rose-300 text-xs font-bold"
+        data-en="Verification Needed"
+        class="status-badge--incompatible inline-flex items-center px-3 py-1 rounded-md text-xs font-semibold"
       >
-        ⚠️ Session de paiement introuvable ou expirée
+        Session de paiement introuvable ou expirée
       </span>
       <h2
         data-en="We Could Not Verify This Download Link"
-        class="text-xl font-bold text-slate-50"
+        class="text-xl font-bold ink-primary"
       >
         Impossible de vérifier automatiquement ce lien
       </h2>
       <p
         id="dl-error-desc"
         data-en="Please open this page using the redirect after completing your Stripe checkout. If you already paid and closed the window, forward your Stripe receipt to our support email and we will send your ZIP right away."
-        class="text-xs sm:text-sm text-slate-300 leading-relaxed"
+        class="text-xs sm:text-sm ink-secondary leading-relaxed"
       >
         Cette page s'ouvre automatiquement juste après la validation de votre paiement sur Stripe. Si vous avez déjà réglé votre commande et fermé l'onglet par erreur, transférez simplement votre reçu Stripe à notre adresse support ci-dessous pour recevoir votre pack immédiatement.
       </p>
@@ -162,14 +162,14 @@ const supportEmail = sponsorCfg.contactEmail;
         <a
           href={`mailto:${supportEmail}?subject=${encodeURIComponent("Récupération Pack IA Privée (Reçu Stripe)")}`}
           data-en={`Contact Support (${supportEmail})`}
-          class="px-4 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm transition-colors"
+          class="ui-btn-primary text-xs sm:text-sm"
         >
           Contacter le support ({supportEmail})
         </a>
         <a
           href="/"
           data-en="← Back to AI Tester"
-          class="px-4 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs sm:text-sm transition-colors"
+          class="ui-btn-secondary text-xs sm:text-sm"
         >
           ← Retour au simulateur
         </a>
@@ -193,8 +193,8 @@ const supportEmail = sponsorCfg.contactEmail;
           await navigator.clipboard.writeText(window.location.href);
           const isEn = getActiveLocale() === "en";
           copyLinkBtn.textContent = isEn
-            ? "✅ Personal download link copied! Send it to your PC / Mac"
-            : "✅ Lien personnel copié ! Envoyez-le sur votre PC / Mac";
+            ? "Personal download link copied — send it to your PC / Mac"
+            : "Lien personnel copié — envoyez-le sur votre PC / Mac";
         } catch {
           // Fallback: user can copy browser address bar directly
         }

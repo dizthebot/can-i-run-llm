@@ -12,190 +12,190 @@ const contactEmail = sponsorCfg.contactEmail;
   description="Mentions légales (LCEN France), politique de confidentialité RGPD sans cookie publicitaire, transparence d'affiliation et conditions des produits numériques."
   canonicalPath="/legal"
 >
-  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
     <nav
       aria-label="Fil d'Ariane"
       data-en-aria="Breadcrumb"
-      class="text-xs font-mono text-slate-400 flex items-center gap-2"
+      class="text-xs ink-muted flex items-center gap-2"
     >
-      <a href="/" data-en="Home" class="hover:text-amber-400">Accueil</a>
+      <a href="/" data-en="Home" class="hover:underline ink-secondary">Accueil</a>
       <span>/</span>
-      <span data-en="Legal, Privacy & Terms" class="text-slate-200">
+      <span data-en="Legal, Privacy & Terms" class="ink-primary font-medium">
         Mentions Légales &amp; Confidentialité
       </span>
     </nav>
 
-    <header class="space-y-2">
+    <header class="space-y-2 pb-2">
       <h1
         data-en="Legal Notice, GDPR Privacy Policy & Terms of Use"
-        class="text-2xl sm:text-3xl font-bold text-slate-50"
+        class="text-2xl sm:text-3xl font-bold ink-primary"
       >
         Mentions Légales, Confidentialité RGPD &amp; Conditions d'Utilisation
       </h1>
       <p
         data-en="Last updated: December 2026 — Compliant with French LCEN Act, EU GDPR, and EU Digital Consumer Directive."
-        class="text-xs sm:text-sm text-slate-400"
+        class="text-xs sm:text-sm ink-muted"
       >
         Dernière mise à jour : Décembre 2026 — Conforme à la loi LCEN, au RGPD européen et au Code de la consommation.
       </p>
     </header>
 
     <!-- 1. Mentions Légales / Publisher & Hosting (LCEN) -->
-    <section class="surface-panel p-6 space-y-3 text-sm text-slate-300 leading-relaxed">
+    <section class="ui-card p-6 sm:p-7 space-y-3 text-sm ink-secondary leading-relaxed">
       <h2
         data-en="1. Website Publisher & Hosting (French LCEN Disclosure)"
-        class="text-lg font-bold text-amber-300"
+        class="text-lg font-bold ink-primary"
       >
         1. Éditeur &amp; Hébergement du site (LCEN)
       </h2>
-      <div data-lang-only="fr" class="space-y-2">
+      <div data-lang-only="fr" class="space-y-2.5">
         <p>
-          Le site <strong>Can I Run This LLM?</strong> est un outil indépendant d'analyse de compatibilité matérielle pour modèles d'intelligence artificielle open-weights, édité à titre non-sociétaire / éditeur individuel en France (conformément à l'article 6-III-2 de la Loi n° 2004-575 du 21 juin 2004 pour la Confiance dans l'Économie Numérique, les coordonnées complètes de l'éditeur ont été transmises à l'hébergeur).
+          Le site <strong class="ink-primary">Can I Run This LLM?</strong> est un outil indépendant d'analyse de compatibilité matérielle pour modèles d'intelligence artificielle open-weights, édité à titre non-sociétaire / éditeur individuel en France (conformément à l'article 6-III-2 de la Loi n° 2004-575 du 21 juin 2004 pour la Confiance dans l'Économie Numérique, les coordonnées complètes de l'éditeur ont été transmises à l'hébergeur).
         </p>
         <p>
-          <strong>Contact direct :</strong>{" "}
-          <a href={`mailto:${contactEmail}`} class="text-amber-400 hover:text-amber-300 underline">
+          <strong class="ink-primary">Contact direct :</strong>{" "}
+          <a href={`mailto:${contactEmail}`} class="ink-accent hover:underline font-medium">
             {contactEmail}
           </a>
         </p>
         <p>
-          <strong>Hébergement web :</strong> Cloudflare, Inc. — 101 Townsend St, San Francisco, CA 94107, États-Unis (réseau mondial Cloudflare Workers Static Assets, chiffrement TLS 1.3).
+          <strong class="ink-primary">Hébergement web :</strong> Cloudflare, Inc. — 101 Townsend St, San Francisco, CA 94107, États-Unis (réseau mondial Cloudflare Workers Static Assets, chiffrement TLS 1.3).
         </p>
       </div>
 
-      <div data-lang-only="en" class="space-y-2">
+      <div data-lang-only="en" class="space-y-2.5">
         <p>
-          <strong>Can I Run This LLM?</strong> is an independent hardware compatibility analyzer for open-weights AI models operated from France (pursuant to Article 6-III-2 of French Act No. 2004-575 LCEN, full publisher identity details are registered with the hosting provider).
+          <strong class="ink-primary">Can I Run This LLM?</strong> is an independent hardware compatibility analyzer for open-weights AI models operated from France (pursuant to Article 6-III-2 of French Act No. 2004-575 LCEN, full publisher identity details are registered with the hosting provider).
         </p>
         <p>
-          <strong>Direct Contact:</strong>{" "}
-          <a href={`mailto:${contactEmail}`} class="text-amber-400 hover:text-amber-300 underline">
+          <strong class="ink-primary">Direct Contact:</strong>{" "}
+          <a href={`mailto:${contactEmail}`} class="ink-accent hover:underline font-medium">
             {contactEmail}
           </a>
         </p>
         <p>
-          <strong>Web Hosting:</strong> Cloudflare, Inc. — 101 Townsend St, San Francisco, CA 94107, USA (Cloudflare Workers Static Assets edge network).
+          <strong class="ink-primary">Web Hosting:</strong> Cloudflare, Inc. — 101 Townsend St, San Francisco, CA 94107, USA (Cloudflare Workers Static Assets edge network).
         </p>
       </div>
     </section>
 
     <!-- 2. RGPD / Zero-Cookie Privacy Policy -->
-    <section class="surface-panel p-6 space-y-3 text-sm text-slate-300 leading-relaxed">
+    <section class="ui-card p-6 sm:p-7 space-y-3 text-sm ink-secondary leading-relaxed">
       <h2
         data-en="2. Privacy & GDPR Compliance (100% Cookie-Free Architecture)"
-        class="text-lg font-bold text-emerald-300"
+        class="text-lg font-bold ink-primary"
       >
         2. Protection des données &amp; RGPD (Architecture 100 % Sans Cookie)
       </h2>
       <div data-lang-only="fr" class="space-y-2">
-        <ul class="list-disc pl-5 space-y-1.5">
+        <ul class="list-disc pl-5 space-y-2">
           <li>
-            <strong>Détection matérielle 100 % locale :</strong> lorsque vous cliquez sur <em>« Détecter mon appareil »</em>, la lecture WebGPU / WebGL s'exécute exclusivement dans la mémoire vive de votre navigateur. Aucune information sur votre carte graphique, votre Mac ou votre téléphone n'est envoyée ni stockée sur un serveur.
+            <strong class="ink-primary">Détection matérielle 100 % locale :</strong> lorsque vous cliquez sur <em>« Détecter mon appareil »</em>, la lecture WebGPU / WebGL s'exécute exclusivement dans la mémoire vive de votre navigateur. Aucune information sur votre carte graphique, votre Mac ou votre téléphone n'est envoyée ni stockée sur un serveur.
           </li>
           <li>
-            <strong>Zéro cookie publicitaire ou traceur tiers :</strong> ce site ne dépose aucun cookie de suivi. C'est pourquoi aucune bannière de consentement intrusive n'est nécessaire (conformité lignes directrices CNIL).
+            <strong class="ink-primary">Zéro cookie publicitaire ou traceur tiers :</strong> ce site ne dépose aucun cookie de suivi. C'est pourquoi aucune bannière de consentement intrusive n'est nécessaire (conformité lignes directrices CNIL).
           </li>
           <li>
-            <strong>Mesure d'audience anonyme :</strong> nous utilisons uniquement <em>Cloudflare Web Analytics</em>, une solution respectueuse de la vie privée qui n'utilise ni cookie, ni <code>localStorage</code>, ni empreinte numérique (fingerprinting) et ne suit jamais les visiteurs d'un site à l'autre.
+            <strong class="ink-primary">Mesure d'audience anonyme :</strong> nous utilisons uniquement <em>Cloudflare Web Analytics</em>, une solution respectueuse de la vie privée qui n'utilise ni cookie, ni <code class="px-1 py-0.5 rounded ui-well font-mono text-xs ink-primary">localStorage</code>, ni empreinte numérique (fingerprinting) et ne suit jamais les visiteurs d'un site à l'autre.
           </li>
           <li>
-            <strong>Préférence de langue :</strong> la clé locale <code>canirun_lang</code> (<code>fr</code> ou <code>en</code>) n'est enregistrée dans votre navigateur que si vous cliquez explicitement sur le sélecteur de langue (stockage fonctionnel strictement nécessaire demandé par l'utilisateur).
+            <strong class="ink-primary">Préférences d'affichage :</strong> les clés locales de langue (<code class="px-1 py-0.5 rounded ui-well font-mono text-xs ink-primary">canirun_lang</code>) et de thème (<code class="px-1 py-0.5 rounded ui-well font-mono text-xs ink-primary">color-scheme</code>) ne sont enregistrées dans votre navigateur que si vous cliquez explicitement sur leurs sélecteurs (stockage fonctionnel strictement nécessaire demandé par l'utilisateur).
           </li>
         </ul>
       </div>
 
       <div data-lang-only="en" class="space-y-2">
-        <ul class="list-disc pl-5 space-y-1.5">
+        <ul class="list-disc pl-5 space-y-2">
           <li>
-            <strong>100% In-Browser Hardware Detection:</strong> when you click <em>"Auto-detect my device"</em>, WebGPU/WebGL inspection runs strictly inside your browser's local memory. Your hardware profile is never transmitted to or stored on any server.
+            <strong class="ink-primary">100% In-Browser Hardware Detection:</strong> when you click <em>"Auto-detect my device"</em>, WebGPU/WebGL inspection runs strictly inside your browser's local memory. Your hardware profile is never transmitted to or stored on any server.
           </li>
           <li>
-            <strong>Zero Tracking Cookies:</strong> this website sets zero advertising or tracking cookies, requiring no intrusive cookie consent banner under EU ePrivacy &amp; GDPR rules.
+            <strong class="ink-primary">Zero Tracking Cookies:</strong> this website sets zero advertising or tracking cookies, requiring no intrusive cookie consent banner under EU ePrivacy &amp; GDPR rules.
           </li>
           <li>
-            <strong>Privacy-First Analytics:</strong> we rely solely on cookie-free <em>Cloudflare Web Analytics</em>, which collects aggregate pageview metrics without cookies, client state, or cross-site fingerprinting.
+            <strong class="ink-primary">Privacy-First Analytics:</strong> we rely solely on cookie-free <em>Cloudflare Web Analytics</em>, which collects aggregate pageview metrics without cookies, client state, or cross-site fingerprinting.
           </li>
           <li>
-            <strong>Language Preference:</strong> <code>canirun_lang</code> is saved locally only when you explicitly toggle the FR/EN language button.
+            <strong class="ink-primary">Display Preferences:</strong> <code class="px-1 py-0.5 rounded ui-well font-mono text-xs ink-primary">canirun_lang</code> and <code class="px-1 py-0.5 rounded ui-well font-mono text-xs ink-primary">color-scheme</code> are saved locally only when you explicitly toggle language or theme controls.
           </li>
         </ul>
       </div>
     </section>
 
     <!-- 3. Transparence Affiliation & Sponsoring -->
-    <section class="surface-panel p-6 space-y-3 text-sm text-slate-300 leading-relaxed">
+    <section class="ui-card p-6 sm:p-7 space-y-3 text-sm ink-secondary leading-relaxed">
       <h2
         data-en="3. Affiliate Links & Direct Sponsorship Disclosure"
-        class="text-lg font-bold text-amber-300"
+        class="text-lg font-bold ink-primary"
       >
         3. Transparence sur les Liens d'Affiliation &amp; le Sponsoring
       </h2>
-      <div data-lang-only="fr" class="space-y-2">
+      <div data-lang-only="fr" class="space-y-2.5">
         <p>
           L'accès au simulateur et aux 864 fiches techniques est 100 % gratuit. Pour financer son développement sans publicité intrusive :
         </p>
-        <ul class="list-disc pl-5 space-y-1.5">
+        <ul class="list-disc pl-5 space-y-2">
           <li>
-            <strong>Programme Partenaires Amazon :</strong> <em>En tant que Partenaire Amazon, je réalise un bénéfice sur les achats remplissant les conditions requises</em>, sans aucun surcoût pour vous.
+            <strong class="ink-primary">Programme Partenaires Amazon :</strong> <em>En tant que Partenaire Amazon, je réalise un bénéfice sur les achats remplissant les conditions requises</em>, sans aucun surcoût pour vous.
           </li>
           <li>
-            <strong>Affiliation Cloud GPU (RunPod) :</strong> certains liens vers des instances GPU à la demande sont affiliés (identifiés par l'attribut HTML standard <code>rel="sponsored"</code>).
+            <strong class="ink-primary">Affiliation Cloud GPU (RunPod) :</strong> certains liens vers des instances GPU à la demande sont affiliés (identifiés par l'attribut HTML standard <code class="px-1 py-0.5 rounded ui-well font-mono text-xs ink-primary">rel="sponsored"</code>).
           </li>
           <li>
-            <strong>Emplacement Partenaire IA Sponsorisé :</strong> tout encart partenaire payant est explicitement signalé par la mention <em>« Partenaire IA »</em> ou <em>« Sponsorisé »</em> et n'influence jamais les résultats mathématiques du moteur de compatibilité.
+            <strong class="ink-primary">Emplacement Partenaire IA Sponsorisé :</strong> tout encart partenaire payant est explicitement signalé par la mention <em>« Partenaire IA »</em> ou <em>« Sponsorisé »</em> et n'influence jamais les résultats mathématiques du moteur de compatibilité.
           </li>
         </ul>
       </div>
 
-      <div data-lang-only="en" class="space-y-2">
+      <div data-lang-only="en" class="space-y-2.5">
         <p>
           Access to the compatibility engine and all 864 benchmark pages is 100% free. To sustain development without intrusive display ads:
         </p>
-        <ul class="list-disc pl-5 space-y-1.5">
+        <ul class="list-disc pl-5 space-y-2">
           <li>
-            <strong>Amazon Associates Disclosure:</strong> <em>As an Amazon Associate, I earn from qualifying purchases</em>, at zero extra cost to you.
+            <strong class="ink-primary">Amazon Associates Disclosure:</strong> <em>As an Amazon Associate, I earn from qualifying purchases</em>, at zero extra cost to you.
           </li>
           <li>
-            <strong>Cloud GPU Affiliation (RunPod):</strong> cloud deployment links may earn a referral commission (marked with <code>rel="sponsored"</code>).
+            <strong class="ink-primary">Cloud GPU Affiliation (RunPod):</strong> cloud deployment links may earn a referral commission (marked with <code class="px-1 py-0.5 rounded ui-well font-mono text-xs ink-primary">rel="sponsored"</code>).
           </li>
           <li>
-            <strong>Featured AI Partner Slot:</strong> paid sponsorships are clearly labeled and never alter the deterministic compatibility math.
+            <strong class="ink-primary">Featured AI Partner Slot:</strong> paid sponsorships are clearly labeled and never alter the deterministic compatibility math.
           </li>
         </ul>
       </div>
     </section>
 
     <!-- 4. Produits Numériques & Sponsoring (Paiement sécurisé Stripe) -->
-    <section class="surface-panel p-6 space-y-3 text-sm text-slate-300 leading-relaxed">
+    <section class="ui-card p-6 sm:p-7 space-y-3 text-sm ink-secondary leading-relaxed">
       <h2
         data-en="4. Digital Downloads & Sponsorship Terms (Stripe Secure Checkout)"
-        class="text-lg font-bold text-emerald-300"
+        class="text-lg font-bold ink-primary"
       >
         4. Conditions des Produits Numériques &amp; Abonnements Sponsor
       </h2>
-      <div data-lang-only="fr" class="space-y-2">
+      <div data-lang-only="fr" class="space-y-2.5">
         <p>
-          Les paiements relatifs au <strong>Pack IA Privée Clé-en-Main (.ZIP)</strong> et aux emplacements de <strong>Sponsoring mensuel</strong> sont traités de manière chiffrée et sécurisée par <strong>Stripe</strong> (certifié PCI-DSS niveau 1 ; aucune coordonnée bancaire ne transite par notre site).
+          Les paiements relatifs au <strong class="ink-primary">Pack IA Privée Clé-en-Main (.ZIP)</strong> et aux emplacements de <strong class="ink-primary">Sponsoring mensuel</strong> sont traités de manière chiffrée et sécurisée par <strong class="ink-primary">Stripe</strong> (certifié PCI-DSS niveau 1 ; aucune coordonnée bancaire ne transite par notre site).
         </p>
         <p>
-          <strong>Contenu numérique à téléchargement immédiat (Art. L221-28 13° du Code de la consommation) :</strong> la livraison de l'archive numérique démarrant immédiatement après validation du paiement avec l'accord exprès de l'acheteur, le droit de rétractation standard de 14 jours ne s'applique plus une fois le téléchargement initié. En cas de difficulté technique empêchant l'utilisation du pack, contactez-nous à{" "}
-          <a href={`mailto:${contactEmail}`} class="text-amber-400 underline">{contactEmail}</a> pour une assistance rapide.
+          <strong class="ink-primary">Contenu numérique à téléchargement immédiat (Art. L221-28 13° du Code de la consommation) :</strong> la livraison de l'archive numérique démarrant immédiatement après validation du paiement avec l'accord exprès de l'acheteur, le droit de rétractation standard de 14 jours ne s'applique plus une fois le téléchargement initié. En cas de difficulté technique empêchant l'utilisation du pack, contactez-nous à{" "}
+          <a href={`mailto:${contactEmail}`} class="ink-accent font-medium underline">{contactEmail}</a> pour une assistance rapide.
         </p>
         <p>
-          <strong>Sponsoring B2B mensuel :</strong> sans engagement de durée, résiliable à tout moment avant la prochaine échéance mensuelle. Nous nous réservons le droit de refuser et rembourser intégralement tout annonceur dont le produit serait illicite, trompeur ou malveillant.
+          <strong class="ink-primary">Sponsoring B2B mensuel :</strong> sans engagement de durée, résiliable à tout moment avant la prochaine échéance mensuelle. Nous nous réservons le droit de refuser et rembourser intégralement tout annonceur dont le produit serait illicite, trompeur ou malveillant.
         </p>
       </div>
 
-      <div data-lang-only="en" class="space-y-2">
+      <div data-lang-only="en" class="space-y-2.5">
         <p>
-          Payments for the <strong>1-Click Private AI Starter Pack (.ZIP)</strong> and <strong>Monthly Sponsorship Slots</strong> are processed securely by <strong>Stripe</strong> (PCI-DSS Level 1 certified; no card details ever touch our servers).
+          Payments for the <strong class="ink-primary">1-Click Private AI Starter Pack (.ZIP)</strong> and <strong class="ink-primary">Monthly Sponsorship Slots</strong> are processed securely by <strong class="ink-primary">Stripe</strong> (PCI-DSS Level 1 certified; no card details ever touch our servers).
         </p>
         <p>
-          <strong>Instant Digital Downloads (EU Consumer Rights Directive):</strong> because digital archive delivery begins immediately upon purchase with your explicit consent at checkout, the 14-day statutory withdrawal period is waived once download starts. If you encounter any technical issue using the pack, reach out to{" "}
-          <a href={`mailto:${contactEmail}`} class="text-amber-400 underline">{contactEmail}</a> for prompt assistance.
+          <strong class="ink-primary">Instant Digital Downloads (EU Consumer Rights Directive):</strong> because digital archive delivery begins immediately upon purchase with your explicit consent at checkout, the 14-day statutory withdrawal period is waived once download starts. If you encounter any technical issue using the pack, reach out to{" "}
+          <a href={`mailto:${contactEmail}`} class="ink-accent font-medium underline">{contactEmail}</a> for prompt assistance.
         </p>
         <p>
-          <strong>Monthly B2B Sponsorship:</strong> cancel anytime prior to the next billing cycle. We reserve the right to decline and refund in full any unlawful, deceptive, or unsafe advertised product.
+          <strong class="ink-primary">Monthly B2B Sponsorship:</strong> cancel anytime prior to the next billing cycle. We reserve the right to decline and refund in full any unlawful, deceptive, or unsafe advertised product.
         </p>
       </div>
     </section>

@@ -87,42 +87,42 @@ function toEnHardwareName(name: string): string {
 
 const hardwareGroups = [
   {
-    label: "📱 Smartphones & Tablettes",
-    enLabel: "📱 Phones & Tablets",
+    label: "Smartphones & Tablettes",
+    enLabel: "Phones & Tablets",
     items: HARDWARE_CATALOG.filter((h) => h.category === "mobile_device"),
   },
   {
-    label: "💻 PC Standards",
-    enLabel: "💻 Standard PCs",
+    label: "PC Standards (Sans GPU dédié)",
+    enLabel: "Standard PCs (Integrated Graphics)",
     items: HARDWARE_CATALOG.filter((h) => h.category === "cpu_only"),
   },
   {
-    label: "🍎 Mac (Apple)",
-    enLabel: "🍎 Mac (Apple)",
+    label: "Mac (Apple Silicon)",
+    enLabel: "Mac (Apple Silicon)",
     items: HARDWARE_CATALOG.filter((h) => h.category === "apple_silicon"),
   },
   {
-    label: "⚡ PC avec carte graphique NVIDIA",
-    enLabel: "⚡ PCs with NVIDIA Graphics",
+    label: "Cartes graphiques NVIDIA",
+    enLabel: "NVIDIA Graphics Cards",
     items: HARDWARE_CATALOG.filter(
       (h) => h.vendor === "nvidia" && h.category === "consumer_gpu"
     ),
   },
   {
-    label: "⚡ PC avec carte graphique AMD",
-    enLabel: "⚡ PCs with AMD Graphics",
+    label: "Cartes graphiques AMD",
+    enLabel: "AMD Graphics Cards",
     items: HARDWARE_CATALOG.filter(
       (h) => h.vendor === "amd" && h.category === "consumer_gpu"
     ),
   },
   {
-    label: "🖥️ Mini-PC IA",
-    enLabel: "🖥️ Compact AI PCs",
+    label: "Mini-PC IA (Mémoire unifiée)",
+    enLabel: "Compact Unified-Memory AI PCs",
     items: HARDWARE_CATALOG.filter((h) => h.category === "unified_apu"),
   },
   {
-    label: "🏢 Stations Pro & Serveurs",
-    enLabel: "🏢 Pro Workstations & Servers",
+    label: "Stations Pro & Serveurs",
+    enLabel: "Workstations & Servers",
     items: HARDWARE_CATALOG.filter(
       (h) =>
         (h.vendor === "intel" && h.category === "consumer_gpu") ||
@@ -131,7 +131,7 @@ const hardwareGroups = [
   },
 ];
 
-const featuredCrossPages = TOP_CROSS_PAGES.slice(0, 24);
+const featuredCrossPages = TOP_CROSS_PAGES.slice(0, 18);
 const families = Array.from(
   new Set(MODELS_CATALOG.map((m) => m.family))
 ).slice(0, 8);
@@ -150,9 +150,9 @@ const structuredData = {
   "@type": "WebApplication",
   name: "Can I Run This LLM?",
   applicationCategory: "DeveloperApplication",
-  operatingSystem: "Windows, macOS, Linux",
+  operatingSystem: "Windows, macOS, Linux, iOS, Android",
   description:
-    "Calculateur physique de VRAM, KV-Cache (GQA/MLA) et vitesse tokens/s pour exécuter Llama, Qwen, DeepSeek, Gemma et Mistral en local sur GPU NVIDIA, AMD, Intel Arc et Mac Apple Silicon.",
+    "Calculateur physique de VRAM, KV-Cache (GQA/MLA) et vitesse tokens/s pour exécuter Llama, Qwen, DeepSeek, Gemma et Mistral en local sur GPU NVIDIA, AMD, Intel Arc, Mac Apple Silicon et mobile.",
   offers: {
     "@type": "Offer",
     price: "0",
@@ -164,169 +164,156 @@ const structuredData = {
 <BaseLayout
   title="Can I Run This LLM? — Calculateur VRAM, KV-Cache GQA/MLA & Vitesse GPU/Mac"
   enTitle="Can I Run This LLM? — Local LLM VRAM, GQA/MLA KV-Cache & GPU/Mac Speed Matrix"
-  description="Vérifiez instantanément quels LLMs (Llama 3.3, Qwen 3, DeepSeek R1/V3, Gemma 3, Mistral) tournent sur votre GPU ou Mac Apple Silicon avec calcul exact du KV-Cache, plafond Metal macOS et vitesse tokens/s."
+  description="Vérifiez instantanément quels LLMs (Llama 3.3, Qwen 3, DeepSeek R1/V3, Gemma 3, Mistral) tournent sur votre PC, Mac Apple Silicon ou mobile avec calcul exact de mémoire et vitesse."
   canonicalPath="/"
   structuredData={structuredData}
 >
-  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-4">
-    <div class="max-w-3xl space-y-3">
-      <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
-        <span
-          data-en="100% Free & No Sign-Up · PC, Mac & Smartphone"
-          class="px-2.5 py-1 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/35 font-semibold"
-        >
-          100 % Gratuit &amp; Sans inscription · PC, Mac &amp; Smartphone
-        </span>
-        <span
-          data-en="60 Local ChatGPT-like AIs Tested Live"
-          class="px-2.5 py-1 rounded-md bg-slate-800/80 text-slate-300 border border-slate-700/80"
-        >
-          60 IA gratuites testées en temps réel
-        </span>
-      </div>
+  <!-- Editorial Hero Header (No Biscuit Pills, Clean Typography) -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-7 sm:pt-10 pb-4">
+    <div class="max-w-3xl space-y-2.5">
       <h1
-        data-en="Which Free AI Models Can Run on Your Device?"
-        class="text-3xl sm:text-4xl lg:text-[2.55rem] font-bold text-slate-50 leading-tight"
+        data-en="Which Local AI Models Can Run on Your Device?"
+        class="text-[clamp(1.65rem,1.25rem+1.7vw,2.4rem)] font-bold ink-primary"
       >
-        Quelle IA gratuite peut tourner sur votre appareil ?
+        Quelle IA locale peut tourner sur votre appareil ?
       </h1>
-      <p data-lang-only="fr" class="text-base sm:text-lg text-slate-300 leading-relaxed">
-        Cliquez sur <strong>« Détecter mon appareil »</strong> : découvrez en 2 secondes quelles intelligences artificielles gratuites et privées (type ChatGPT hors-ligne : <strong>Llama, Qwen, DeepSeek, Mistral, Gemma</strong>) fonctionnent sur votre <strong>PC, Mac ou téléphone</strong>.
+      <p data-lang-only="fr" class="text-sm sm:text-base ink-secondary leading-relaxed max-w-2xl">
+        Vérifiez en deux secondes quelles intelligences artificielles gratuites et privées (<strong>Llama, Qwen, DeepSeek, Mistral, Gemma</strong>) fonctionnent sur votre <strong>PC, Mac ou smartphone</strong>, avec estimation réelle de la mémoire et de la vitesse de réponse.
       </p>
-      <p data-lang-only="en" class="text-base sm:text-lg text-slate-300 leading-relaxed">
-        Tap <strong>"Auto-detect my device"</strong>: see in 2 seconds which free, private AI assistants (offline ChatGPT alternatives: <strong>Llama, Qwen, DeepSeek, Mistral, Gemma</strong>) run smoothly on your <strong>PC, Mac, or phone</strong>.
+      <p data-lang-only="en" class="text-sm sm:text-base ink-secondary leading-relaxed max-w-2xl">
+        Check in two seconds which free, private AI assistants (<strong>Llama, Qwen, DeepSeek, Mistral, Gemma</strong>) run smoothly on your <strong>PC, Mac, or phone</strong>, with deterministic memory and response-speed benchmarks.
       </p>
     </div>
   </section>
 
-  <!-- Real-Time Interactive Calculator -->
+  <!-- Two-Column Workbench Simulator (Left: Configuration, Right: Live Diagnostic) -->
   <section
     id="calculator"
-    aria-label="Testeur de compatibilité IA"
-    data-en-aria="AI Compatibility Tester"
+    aria-label="Simulateur de compatibilité IA"
+    data-en-aria="AI Compatibility Simulator"
     class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 space-y-6"
   >
-    <div class="surface-panel p-5 sm:p-6 space-y-5">
-      <!-- Top Guided Action Bar: Auto-Detect CTA -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-800/90">
-        <div class="space-y-0.5">
-          <p
-            data-en="Instant Test in 3 Simple Steps"
-            class="text-sm font-bold text-slate-100"
-          >
-            Test instantané en 3 étapes simples
-          </p>
-          <p
-            data-en="1. Detect or pick your device · 2. Pick an AI · 3. Choose how you use it"
-            class="text-xs text-slate-400"
-          >
-            1. Détectez ou choisissez votre appareil · 2. Choisissez une IA · 3. Choisissez votre usage
-          </p>
-        </div>
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- LEFT COLUMN: Clean Step-by-Step Configuration Panel -->
+      <div class="lg:col-span-5 ui-card divide-y divide-[var(--border-subtle)]">
+        <!-- Auto-Detect Header Bar -->
+        <div class="p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2
+                data-en="Your Configuration"
+                class="text-sm font-semibold ink-primary"
+              >
+                Votre configuration
+              </h2>
+              <p
+                data-en="Auto-detect locally or select below"
+                class="text-xs ink-muted"
+              >
+                Détection locale privée ou sélection manuelle
+              </p>
+            </div>
 
-        <button
-          type="button"
-          id="auto-detect-hw-btn"
-          class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm shadow-lg shadow-emerald-500/15 transition-colors cursor-pointer shrink-0"
-        >
-          <span aria-hidden="true">⚡</span>
-          <span id="auto-detect-hw-label" data-en="Auto-detect my device (PC, Mac, Phone)">
-            Détecter mon appareil (PC, Mac, Mobile)
-          </span>
-        </button>
-      </div>
-
-      <!-- Browser Auto-Detection Feedback & 1-Click RAM/VRAM + Mobile->Home PC Switcher -->
-      <div
-        id="detect-result-box"
-        hidden
-        role="status"
-        class="rounded-xl bg-emerald-500/10 border border-emerald-500/40 p-4 space-y-3"
-      >
-        <div class="flex flex-wrap items-start justify-between gap-2">
-          <div class="space-y-1">
-            <p class="text-xs sm:text-sm font-bold text-emerald-300 flex items-center gap-2">
-              <span aria-hidden="true">✓</span>
-              <span id="detect-result-title">Appareil détecté</span>
-            </p>
-            <p id="detect-result-desc" class="text-xs text-slate-300 leading-relaxed"></p>
-          </div>
-          <span
-            data-en="100% private check (nothing sent online)"
-            class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-900/80 text-emerald-300 border border-emerald-500/30"
-          >
-            Analyse 100 % privée dans votre navigateur
-          </span>
-        </div>
-
-        <div id="detect-variants-wrap" hidden class="space-y-1.5 pt-1">
-          <span
-            id="detect-variants-caption"
-            data-en="Tap your exact memory size to refine:"
-            class="block text-[11px] uppercase tracking-wider text-amber-300 font-semibold"
-          >
-            Cliquez sur la mémoire exacte de votre appareil pour affiner :
-          </span>
-          <div id="detect-variants-row" class="flex flex-wrap gap-2"></div>
-        </div>
-
-        <!-- Mobile Visitor Escape Hatch: Test Home PC or Mac from Smartphone -->
-        <div
-          id="detect-home-pc-bar"
-          hidden
-          class="rounded-lg bg-slate-900/85 border border-amber-500/35 p-3 space-y-2"
-        >
-          <span
-            data-en="🏠 Want to check your home computer instead? Tap it here:"
-            class="block text-xs font-semibold text-amber-300"
-          >
-            🏠 Vous voulez plutôt tester votre ordinateur à la maison ?
-          </span>
-          <div class="flex flex-wrap gap-2">
             <button
               type="button"
-              data-quick-hw="laptop-cpu-16gb"
-              data-en="💻 My PC"
-              class="quick-hw-chip px-3 py-1.5 rounded-md text-xs bg-[#131920] hover:bg-slate-800 text-slate-200 border border-slate-700 cursor-pointer"
+              id="auto-detect-hw-btn"
+              class="ui-btn-primary text-xs sm:text-sm shrink-0"
             >
-              💻 Mon PC
-            </button>
-            <button
-              type="button"
-              data-quick-hw="mac-mini-m4-16gb"
-              data-en="🍎 My Mac"
-              class="quick-hw-chip px-3 py-1.5 rounded-md text-xs bg-[#131920] hover:bg-slate-800 text-slate-200 border border-slate-700 cursor-pointer"
-            >
-              🍎 Mon Mac
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="3" />
+                <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M19.07 4.93l-2.12 2.12M7.05 16.95l-2.12 2.12" />
+              </svg>
+              <span id="auto-detect-hw-label" data-en="Auto-detect my device">
+                Détecter mon appareil
+              </span>
             </button>
           </div>
-        </div>
-      </div>
 
-      <!-- Step 1 & Step 2 Primary Grid (Clean, Spacious, Beginner-Friendly) -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <!-- Browser Auto-Detection Feedback -->
+          <div
+            id="detect-result-box"
+            hidden
+            role="status"
+            class="ui-well p-3.5 space-y-2.5"
+          >
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <p id="detect-result-title" class="text-xs font-semibold ink-primary">
+                  Appareil détecté
+                </p>
+                <span
+                  data-en="Local browser check"
+                  class="text-[11px] ink-muted"
+                >
+                  Analyse locale privée
+                </span>
+              </div>
+              <p id="detect-result-desc" class="text-xs ink-secondary leading-relaxed"></p>
+            </div>
+
+            <div id="detect-variants-wrap" hidden class="space-y-1.5 pt-1">
+              <span
+                id="detect-variants-caption"
+                data-en="Select your exact memory size:"
+                class="block text-[11px] font-medium ink-secondary"
+              >
+                Affinez la mémoire exacte de votre appareil :
+              </span>
+              <div id="detect-variants-row" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <div
+              id="detect-home-pc-bar"
+              hidden
+              class="pt-2 border-t border-[var(--border-subtle)] space-y-1.5"
+            >
+              <span
+                data-en="Testing for your home computer instead?"
+                class="block text-xs font-medium ink-secondary"
+              >
+                Vous souhaitez plutôt tester votre ordinateur à la maison ?
+              </span>
+              <div class="flex flex-wrap gap-1.5">
+                <button
+                  type="button"
+                  data-quick-hw="laptop-cpu-16gb"
+                  data-en="My PC"
+                  class="quick-hw-chip"
+                >
+                  Mon PC
+                </button>
+                <button
+                  type="button"
+                  data-quick-hw="mac-mini-m4-16gb"
+                  data-en="My Mac"
+                  class="quick-hw-chip"
+                >
+                  Mon Mac
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- Step 1: Device -->
-        <div class="rounded-xl bg-[#0d1217] border border-slate-800 p-4 space-y-3">
-          <div class="flex items-center justify-between gap-2">
+        <div class="p-4 sm:p-5 space-y-3">
+          <div class="flex items-baseline justify-between gap-2">
             <label
               for="calc-hw-select"
-              data-en={`1. Your Device (${HARDWARE_CATALOG.length} PCs, Macs & Phones)`}
-              class="text-xs font-bold uppercase tracking-wider text-amber-300"
+              data-en={`1. Device (${HARDWARE_CATALOG.length} profiles)`}
+              class="text-xs font-semibold ink-primary"
             >
-              1. Votre appareil ({HARDWARE_CATALOG.length} PC, Mac &amp; Mobiles)
+              1. Appareil ({HARDWARE_CATALOG.length} profils)
             </label>
             <span
               id="hw-usable-pill"
-              class="text-[11px] font-mono text-slate-400"
+              class="text-xs font-mono tabular-nums ink-muted"
             >
               Mémoire dispo : {initialResult.memory.usable_vram_default_gb} Go
             </span>
           </div>
 
-          <select
-            id="calc-hw-select"
-            class="w-full rounded-lg bg-[#0b0e11] border border-slate-700 px-3 py-2.5 text-sm text-slate-100 focus:border-amber-500 focus:outline-none"
-          >
+          <select id="calc-hw-select" class="ui-select">
             {
               hardwareGroups.map((group) => (
                 <optgroup label={group.label} data-en-label={group.enLabel}>
@@ -344,101 +331,89 @@ const structuredData = {
             }
           </select>
 
-          <!-- Universal Device Quick Choice -->
-          <div class="space-y-1.5">
-            <span
-              data-en="Quick choice:"
-              class="block text-[11px] text-slate-400"
-            >
-              Choix rapide :
+          <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+            <span data-en="Quick presets:" class="text-[11px] ink-muted me-1">
+              Accès rapide :
             </span>
-            <div class="flex flex-wrap gap-1.5">
-              <button
-                type="button"
-                data-quick-hw="android-phone-8gb"
-                data-en="📱 Android"
-                class="quick-hw-chip px-3 py-1 rounded-md text-xs bg-[#131920] hover:bg-slate-800 text-slate-300 border border-slate-700/80 transition-colors cursor-pointer"
-              >
-                📱 Android
-              </button>
-              <button
-                type="button"
-                data-quick-hw="iphone-8gb"
-                data-en="📱 iPhone"
-                class="quick-hw-chip px-3 py-1 rounded-md text-xs bg-[#131920] hover:bg-slate-800 text-slate-300 border border-slate-700/80 transition-colors cursor-pointer"
-              >
-                📱 iPhone
-              </button>
-              <button
-                type="button"
-                data-quick-hw="laptop-cpu-16gb"
-                data-en="💻 PC"
-                class="quick-hw-chip px-3 py-1 rounded-md text-xs bg-[#131920] hover:bg-slate-800 text-slate-300 border border-slate-700/80 transition-colors cursor-pointer"
-              >
-                💻 PC
-              </button>
-              <button
-                type="button"
-                data-quick-hw="mac-mini-m4-16gb"
-                data-en="🍎 Mac"
-                class="quick-hw-chip px-3 py-1 rounded-md text-xs bg-[#131920] hover:bg-slate-800 text-slate-300 border border-slate-700/80 transition-colors cursor-pointer"
-              >
-                🍎 Mac
-              </button>
-            </div>
+            <button
+              type="button"
+              data-quick-hw="android-phone-8gb"
+              data-en="Android"
+              class="quick-hw-chip"
+            >
+              Android
+            </button>
+            <button
+              type="button"
+              data-quick-hw="iphone-8gb"
+              data-en="iPhone"
+              class="quick-hw-chip"
+            >
+              iPhone
+            </button>
+            <button
+              type="button"
+              data-quick-hw="laptop-cpu-16gb"
+              data-en="PC"
+              class="quick-hw-chip"
+            >
+              PC
+            </button>
+            <button
+              type="button"
+              data-quick-hw="mac-mini-m4-16gb"
+              data-en="Mac"
+              class="quick-hw-chip"
+            >
+              Mac
+            </button>
           </div>
         </div>
 
-        <!-- Step 2: AI Model + Smart Best-Fit Recommendation -->
-        <div class="rounded-xl bg-[#0d1217] border border-slate-800 p-4 space-y-3 flex flex-col justify-between">
-          <div class="space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <label
-                for="calc-model-select"
-                data-en={`2. AI Assistant to Test (${MODELS_CATALOG.length} AIs)`}
-                class="text-xs font-bold uppercase tracking-wider text-amber-300"
-              >
-                2. L'IA que vous voulez essayer ({MODELS_CATALOG.length} IA)
-              </label>
-              <span
-                id="compat-count-pill"
-                class="text-[11px] font-mono text-emerald-400 font-semibold"
-              >
-                Compatibilité directe
-              </span>
-            </div>
-
-            <select
-              id="calc-model-select"
-              class="w-full rounded-lg bg-[#0b0e11] border border-slate-700 px-3 py-2.5 text-sm text-slate-100 focus:border-amber-500 focus:outline-none"
+        <!-- Step 2: AI Model -->
+        <div class="p-4 sm:p-5 space-y-3">
+          <div class="flex items-baseline justify-between gap-2">
+            <label
+              for="calc-model-select"
+              data-en={`2. AI Model (${MODELS_CATALOG.length} models)`}
+              class="text-xs font-semibold ink-primary"
             >
-              {
-                MODELS_CATALOG.map((m) => (
-                  <option
-                    value={m.slug}
-                    selected={m.slug === defaultModel.slug}
-                    data-en={`${m.name} (${m.total_parameters_b}B)`}
-                  >
-                    {m.name} ({m.total_parameters_b}B)
-                  </option>
-                ))
-              }
-            </select>
+              2. Modèle d'IA ({MODELS_CATALOG.length} modèles)
+            </label>
+            <span
+              id="compat-count-pill"
+              class="text-xs font-mono tabular-nums ink-accent font-medium"
+            >
+              Compatibilité directe
+            </span>
           </div>
 
-          <!-- Smart Best Model Recommendation for Current Device -->
+          <select id="calc-model-select" class="ui-select">
+            {
+              MODELS_CATALOG.map((m) => (
+                <option
+                  value={m.slug}
+                  selected={m.slug === defaultModel.slug}
+                  data-en={`${m.name} (${m.total_parameters_b}B)`}
+                >
+                  {m.name} ({m.total_parameters_b}B)
+                </option>
+              ))
+            }
+          </select>
+
           <div
             id="best-fit-banner"
-            class="rounded-lg bg-[#121922] border border-slate-700/80 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs"
+            class="ui-well px-3 py-2.5 flex items-center justify-between gap-2 text-xs"
           >
-            <div class="space-y-0.5 min-w-0">
+            <div class="min-w-0">
               <span
-                data-en="Best AI recommended for your device:"
-                class="text-[11px] text-slate-400 block"
+                data-en="Best match for this device:"
+                class="text-[11px] ink-muted block"
               >
-                Meilleure IA conseillée pour votre appareil :
+                Recommandé sur cet appareil :
               </span>
-              <strong id="best-fit-model-name" class="text-emerald-300 font-semibold truncate block">
+              <strong id="best-fit-model-name" class="ink-primary font-semibold truncate block">
                 {defaultModel.name} (~{initialWordsPerSec} mots/sec)
               </strong>
             </div>
@@ -446,30 +421,28 @@ const structuredData = {
               type="button"
               id="pick-best-model-btn"
               data-best-slug={defaultModel.slug}
-              data-en="✨ Pick this AI"
-              class="px-2.5 py-1.5 rounded-md bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 font-semibold transition-colors cursor-pointer shrink-0"
+              data-en="Select"
+              class="ui-btn-soft shrink-0"
             >
-              ✨ Choisir cette IA
+              Sélectionner
             </button>
           </div>
         </div>
-      </div>
 
-      <!-- Step 3: Zero-Jargon Usage Presets + Progressive <details> Expert Controls -->
-      <div class="rounded-xl bg-[#0d1217] border border-slate-800 p-4 space-y-3">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <!-- Step 3: Usage Profile & Collapsible Expert Settings -->
+        <div class="p-4 sm:p-5 space-y-3">
           <div class="space-y-0.5">
             <span
-              data-en="3. What do you want to do with it?"
-              class="text-xs font-bold uppercase tracking-wider text-amber-300 block"
+              data-en="3. Usage Profile"
+              class="text-xs font-semibold ink-primary block"
             >
-              3. Que voulez-vous faire avec ?
+              3. Profil d'utilisation
             </span>
             <span
-              data-en="Automatically picks the right quality and conversation memory."
-              class="text-xs text-slate-400 block"
+              data-en="Calibrates compression and context memory automatically."
+              class="text-xs ink-muted block"
             >
-              Ajuste automatiquement la qualité et la mémoire de conversation.
+              Ajuste la précision et la taille mémoire de conversation.
             </span>
           </div>
 
@@ -477,25 +450,25 @@ const structuredData = {
             role="group"
             aria-label="Profils d'utilisation"
             data-en-aria="Usage profiles"
-            class="grid grid-cols-1 sm:grid-cols-3 gap-2"
+            class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3 gap-2"
           >
             <button
               type="button"
               data-usage-preset="chat"
               data-active="true"
-              class="usage-preset-btn px-3 py-2 rounded-lg border text-left transition-colors cursor-pointer bg-amber-500/15 border-amber-500/60 text-slate-100"
+              class="usage-preset-btn"
             >
               <span
-                data-en="💬 Daily Chat (Recommended)"
-                class="block text-xs font-bold"
+                data-en="Daily Chat"
+                class="block text-xs font-semibold ink-primary"
               >
-                💬 Discussion &amp; Quotidien (Conseillé)
+                Quotidien
               </span>
               <span
-                data-en="Fast & light on memory"
-                class="block text-[11px] text-slate-400"
+                data-en="Fast & light (8K)"
+                class="block text-[11px] ink-muted"
               >
-                Rapide et léger en mémoire
+                Rapide &amp; léger (8K)
               </span>
             </button>
 
@@ -503,19 +476,19 @@ const structuredData = {
               type="button"
               data-usage-preset="code"
               data-active="false"
-              class="usage-preset-btn px-3 py-2 rounded-lg border text-left transition-colors cursor-pointer bg-[#121820] border-slate-700/80 text-slate-200 hover:border-slate-600"
+              class="usage-preset-btn"
             >
               <span
-                data-en="📄 Long PDFs & Coding"
-                class="block text-xs font-bold"
+                data-en="PDFs & Code"
+                class="block text-xs font-semibold ink-primary"
               >
-                📄 Longs documents &amp; Code
+                Documents &amp; Code
               </span>
               <span
-                data-en="Reads ~50 pages at once"
-                class="block text-[11px] text-slate-400"
+                data-en="Long context (32K)"
+                class="block text-[11px] ink-muted"
               >
-                Lit ~50 pages d'un coup
+                Contexte long (32K)
               </span>
             </button>
 
@@ -523,55 +496,43 @@ const structuredData = {
               type="button"
               data-usage-preset="quality"
               data-active="false"
-              class="usage-preset-btn px-3 py-2 rounded-lg border text-left transition-colors cursor-pointer bg-[#121820] border-slate-700/80 text-slate-200 hover:border-slate-600"
+              class="usage-preset-btn"
             >
               <span
-                data-en="🧠 Maximum Intelligence"
-                class="block text-xs font-bold"
+                data-en="High Precision"
+                class="block text-xs font-semibold ink-primary"
               >
-                🧠 Réponses ultra-précises
+                Haute précision
               </span>
               <span
-                data-en="Finer quality (uses more memory)"
-                class="block text-[11px] text-slate-400"
+                data-en="Q6_K weights (16K)"
+                class="block text-[11px] ink-muted"
               >
-                Qualité supérieure (plus gourmand)
+                Qualité Q6_K (16K)
               </span>
             </button>
           </div>
-        </div>
 
-        <!-- Progressive Disclosure: Native <details> for Granular Expert Controls -->
-        <details
-          id="expert-settings-details"
-          class="pt-2 border-t border-slate-800/80 group"
-        >
-          <summary class="flex flex-wrap items-center justify-between gap-2 cursor-pointer select-none text-xs font-mono text-slate-400 hover:text-amber-300 py-1">
-            <span data-en="⚙️ Expert Mode (GGUF Quantization, KV-Cache & Token Window)">
-              ⚙️ Mode expert (Réglages techniques : GGUF, KV-Cache &amp; Tokens)
-            </span>
-            <span
-              id="expert-summary-badge"
-              class="px-2 py-0.5 rounded bg-slate-800/90 text-amber-300 border border-slate-700 text-[11px]"
-            >
-              Q4_K_M · FP16 · 8K
-            </span>
-          </summary>
+          <details id="expert-settings-details" class="pt-2 border-t border-[var(--border-subtle)]">
+            <summary class="flex flex-wrap items-center justify-between gap-2 cursor-pointer select-none text-xs font-medium ink-secondary hover:ink-primary py-1">
+              <span data-en="Advanced parameters (Quantization, KV-Cache & Tokens)">
+                Paramètres avancés (Quantization, KV-Cache &amp; Tokens)
+              </span>
+              <span id="expert-summary-badge" class="ui-badge font-mono text-[11px]">
+                Q4_K_M · FP16 · 8K
+              </span>
+            </summary>
 
-          <div class="pt-4 space-y-4">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div class="space-y-1.5">
+            <div class="pt-3 space-y-3.5">
+              <div class="space-y-1">
                 <label
                   for="calc-quant-select"
-                  data-en="GGUF Quantization (Weight Compression)"
-                  class="block text-xs font-semibold uppercase tracking-wider text-slate-300"
+                  data-en="GGUF Weight Quantization"
+                  class="block text-xs font-medium ink-secondary"
                 >
-                  Quantization GGUF (Compression du modèle)
+                  Quantization GGUF (poids du modèle)
                 </label>
-                <select
-                  id="calc-quant-select"
-                  class="w-full rounded-lg bg-[#0b0e11] border border-slate-700 px-3 py-2.5 text-sm text-slate-100 focus:border-amber-500 focus:outline-none"
-                >
+                <select id="calc-quant-select" class="ui-select">
                   {
                     QUANTIZATION_ORDER.map((qCode) => {
                       const q = QUANTIZATION_SPECS[qCode];
@@ -588,18 +549,15 @@ const structuredData = {
                 </select>
               </div>
 
-              <div class="space-y-1.5">
+              <div class="space-y-1">
                 <label
                   for="calc-kv-select"
-                  data-en="KV-Cache Memory Precision"
-                  class="block text-xs font-semibold uppercase tracking-wider text-slate-300"
+                  data-en="KV-Cache Precision"
+                  class="block text-xs font-medium ink-secondary"
                 >
-                  Compression de la mémoire de discussion (KV-Cache)
+                  Précision mémoire de contexte (KV-Cache)
                 </label>
-                <select
-                  id="calc-kv-select"
-                  class="w-full rounded-lg bg-[#0b0e11] border border-slate-700 px-3 py-2.5 text-sm text-slate-100 focus:border-amber-500 focus:outline-none"
-                >
+                <select id="calc-kv-select" class="ui-select">
                   <option value="fp16" selected data-en="Standard FP16 (16-bit KV)">
                     FP16 Standard (16-bit KV)
                   </option>
@@ -611,65 +569,67 @@ const structuredData = {
                   </option>
                 </select>
               </div>
-            </div>
 
-            <div class="space-y-2">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <label
-                  for="calc-context-range"
-                  data-en="Conversation Window Size (Tokens)"
-                  class="text-xs font-semibold uppercase tracking-wider text-slate-300"
-                >
-                  Longueur maximale de discussion (Tokens)
-                </label>
-                <output
-                  id="calc-context-output"
-                  for="calc-context-range"
-                  class="font-mono text-sm font-bold text-amber-400"
-                >
-                  8 192 tokens (8K)
-                </output>
-              </div>
-              <input
-                type="range"
-                id="calc-context-range"
-                min="0"
-                max="5"
-                step="1"
-                value="1"
-                class="w-full cursor-pointer"
-              />
-              <div class="flex justify-between text-[11px] font-mono text-slate-400 px-0.5">
-                <span>4K</span>
-                <span>8K</span>
-                <span>16K</span>
-                <span>32K</span>
-                <span>64K</span>
-                <span>128K</span>
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <label
+                    for="calc-context-range"
+                    data-en="Context Window (Tokens)"
+                    class="text-xs font-medium ink-secondary"
+                  >
+                    Fenêtre de contexte (Tokens)
+                  </label>
+                  <output
+                    id="calc-context-output"
+                    for="calc-context-range"
+                    class="font-mono text-xs font-semibold ink-accent tabular-nums"
+                  >
+                    8 192 tokens (8K)
+                  </output>
+                </div>
+                <input
+                  type="range"
+                  id="calc-context-range"
+                  min="0"
+                  max="5"
+                  step="1"
+                  value="1"
+                  class="w-full cursor-pointer"
+                />
+                <div class="flex justify-between text-[11px] font-mono ink-muted px-0.5">
+                  <span>4K</span>
+                  <span>8K</span>
+                  <span>16K</span>
+                  <span>32K</span>
+                  <span>64K</span>
+                  <span>128K</span>
+                </div>
               </div>
             </div>
-          </div>
-        </details>
+          </details>
+        </div>
       </div>
 
-      <!-- Live Verdict & Memory Breakdown Grid -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        <div class="lg:col-span-5 rounded-xl bg-[#0c1015] border border-slate-800 p-5 flex flex-col justify-between gap-4">
-          <div class="flex items-start justify-between gap-3">
-            <div>
-              <p
-                data-en="Result on your device"
-                class="text-xs text-slate-400"
-              >
-                Résultat sur votre appareil
-              </p>
-              <h2
-                id="live-verdict-title"
-                class="text-lg font-bold text-slate-100 mt-0.5"
-              >
-                {defaultModel.name} sur {defaultHardware.name}
-              </h2>
-            </div>
+      <!-- RIGHT COLUMN: Cohesive Live Diagnostic, KPIs & Memory Breakdown -->
+      <div class="lg:col-span-7 ui-card p-5 sm:p-6 space-y-5">
+        <!-- Verdict Header -->
+        <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[var(--border-subtle)]">
+          <div class="space-y-0.5">
+            <p
+              data-en="Compatibility Diagnostic"
+              class="text-xs font-medium ink-muted"
+            >
+              Diagnostic de compatibilité
+            </p>
+            <h2
+              id="live-verdict-title"
+              class="text-lg sm:text-xl font-bold ink-primary"
+            >
+              {defaultModel.name} sur {defaultHardware.name}
+            </h2>
+          </div>
+
+          <div class="flex items-center gap-2">
             <span
               id="live-status-badge"
               class:list={[
@@ -683,79 +643,7 @@ const structuredData = {
               ></span>
               <span id="live-status-text">{initialStatus.label}</span>
             </span>
-          </div>
 
-          <div class="grid grid-cols-2 gap-3">
-            <div class="rounded-lg bg-[#121820] border border-slate-800/90 p-3.5">
-              <span
-                data-en="Response Speed"
-                class="text-[11px] text-slate-400 block"
-              >
-                Vitesse de réponse
-              </span>
-              <span
-                id="live-speed-value"
-                class="text-xl sm:text-2xl font-bold text-emerald-400 mt-0.5 block"
-              >
-                {initialWordsPerSec > 0
-                  ? `~${initialWordsPerSec} mots/s`
-                  : "Trop lourd"}
-              </span>
-              <span
-                id="live-speed-sub"
-                class="text-[11px] font-mono text-slate-500 block mt-0.5"
-              >
-                ~{initialResult.estimated_tokens_per_sec} tok/s
-              </span>
-            </div>
-            <div class="rounded-lg bg-[#121820] border border-slate-800/90 p-3.5">
-              <span
-                data-en="Hardware Acceleration"
-                class="text-[11px] text-slate-400 block"
-              >
-                Accélération matérielle
-              </span>
-              <span
-                id="live-layers-value"
-                class="text-xl sm:text-2xl font-bold text-slate-100 mt-0.5 block"
-              >
-                100 %
-              </span>
-              <span
-                id="live-layers-sub"
-                class="text-[11px] font-mono text-slate-500 block mt-0.5"
-              >
-                {initialResult.gpu_offload_layers}/{initialResult.total_layers} couches
-              </span>
-            </div>
-          </div>
-
-          <!-- Plain-Language Human Verdict Translation -->
-          <p
-            id="live-human-verdict"
-            class="rounded-lg bg-[#121820] border border-slate-800/90 px-3.5 py-2.5 text-xs text-slate-200 leading-relaxed"
-          >
-            ⚡ Ultra-fluide : l'IA écrit bien plus vite que la vitesse de lecture d'un humain, sans aucun ralentissement.
-          </p>
-
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
-            <div class="flex flex-wrap items-center gap-3">
-              <a
-                id="live-model-link"
-                href={`/models/${defaultModel.slug}`}
-                class="font-semibold text-amber-400 hover:text-amber-300 underline underline-offset-4"
-              >
-                Détails {defaultModel.name} →
-              </a>
-              <a
-                id="live-pair-link"
-                href={getPairHref(defaultModel.slug, defaultHardware.slug)}
-                data-en="Full Report ↗"
-                class="text-slate-300 hover:text-amber-300"
-              >
-                Fiche détaillée ↗
-              </a>
-            </div>
             <span class="copy-control">
               <input
                 id="live-share-url-input"
@@ -775,119 +663,194 @@ const structuredData = {
                   commandfor: "live-share-url-input",
                 } as Record<string, string>)}
               >
-                <span class="icon-copy" aria-hidden="true">🔗</span>
+                <span class="icon-copy" aria-hidden="true">⧉</span>
                 <span class="icon-check" aria-hidden="true">✓</span>
-                <span data-en="Share result">Partager ce test</span>
+                <span data-en="Share">Partager</span>
               </button>
               <span class="copy-tip" role="status"></span>
             </span>
           </div>
         </div>
 
-        <div class="lg:col-span-7 rounded-xl bg-[#0c1015] border border-slate-800 p-5 flex flex-col justify-between gap-4">
-          <div class="flex flex-wrap items-baseline justify-between gap-2">
-            <div>
-              <span
-                data-en="Memory Used on Your Device"
-                class="text-xs text-slate-400"
-              >
-                Mémoire utilisée sur votre appareil
-              </span>
-              <p class="text-xl font-bold font-mono text-slate-100 mt-0.5">
-                <span id="live-req-vram">{initialResult.memory.total_required_gb}</span>{" "}
-                <span id="live-req-unit" data-en="GB needed">Go nécessaires</span>
-                <span class="text-slate-500 text-base"> / </span>
-                <span id="live-usable-vram" class="text-amber-300">
-                  {initialResult.memory.usable_vram_default_gb}
-                </span>
-                <span id="live-usable-suffix" class="text-sm text-slate-400 font-normal">
-                  {" "}Go disponibles ({defaultHardware.vram_gb} Go au total)
-                </span>
-              </p>
-            </div>
+        <!-- Plain-Language Summary -->
+        <p
+          id="live-human-verdict"
+          class="ui-well px-4 py-3 text-xs sm:text-sm ink-primary leading-relaxed"
+        >
+          Exécution ultra-fluide : le modèle génère du texte bien plus vite que la vitesse de lecture humaine, sans aucun ralentissement.
+        </p>
+
+        <!-- Clean 3-Metric Tabular KPI Strip -->
+        <div class="ui-well grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[var(--border-subtle)]">
+          <div class="p-3.5 sm:p-4">
             <span
-              id="live-util-pct"
-              class="font-mono text-xs px-2.5 py-1 rounded-md bg-slate-800 text-slate-200"
+              data-en="Estimated Speed"
+              class="text-xs ink-muted block"
             >
-              {initialResult.memory.vram_utilization_pct}% occupés
+              Vitesse estimée
+            </span>
+            <span
+              id="live-speed-value"
+              class="text-xl sm:text-2xl font-bold ink-primary tabular-nums mt-0.5 block"
+            >
+              {initialWordsPerSec > 0
+                ? `~${initialWordsPerSec} mots/s`
+                : "Trop lourd"}
+            </span>
+            <span
+              id="live-speed-sub"
+              class="text-xs font-mono ink-muted tabular-nums block mt-0.5"
+            >
+              ~{initialResult.estimated_tokens_per_sec} tok/s
             </span>
           </div>
 
-          <!-- Proportional Memory Breakdown Bar -->
-          <div class="space-y-2">
-            <div class="h-4 w-full rounded-full bg-slate-900 border border-slate-800 overflow-hidden flex">
-              <div
-                id="bar-weights"
-                class="bg-emerald-500 h-full transition-all duration-200"
-                style={`width: ${Math.min(100, (initialResult.memory.weights_gb / Math.max(initialResult.memory.usable_vram_default_gb, initialResult.memory.total_required_gb)) * 100)}%`}
-              ></div>
-              <div
-                id="bar-kv"
-                class="bg-amber-400 h-full transition-all duration-200"
-                style={`width: ${Math.min(100, (initialResult.memory.kv_cache_gb / Math.max(initialResult.memory.usable_vram_default_gb, initialResult.memory.total_required_gb)) * 100)}%`}
-              ></div>
-              <div
-                id="bar-overhead"
-                class="bg-sky-400 h-full transition-all duration-200"
-                style={`width: ${Math.min(100, (initialResult.memory.runtime_overhead_gb / Math.max(initialResult.memory.usable_vram_default_gb, initialResult.memory.total_required_gb)) * 100)}%`}
-              ></div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-              <div class="flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-xs bg-emerald-500 shrink-0"></span>
-                <span class="text-slate-300">
-                  <span data-en="AI Brain:">Cerveau IA :</span>{" "}
-                  <strong id="live-weights-gb" class="font-mono">{initialResult.memory.weights_gb}</strong>{" "}
-                  <span data-en="GB">Go</span>
-                </span>
-              </div>
-              <div class="flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-xs bg-amber-400 shrink-0"></span>
-                <span class="text-slate-300">
-                  <span data-en="Chat Memory:">Mémoire discussion :</span>{" "}
-                  <strong id="live-kv-gb" class="font-mono">{initialResult.memory.kv_cache_gb}</strong>{" "}
-                  <span data-en="GB">Go</span>
-                </span>
-              </div>
-              <div class="flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-xs bg-sky-400 shrink-0"></span>
-                <span class="text-slate-300">
-                  <span data-en="System Reserve:">Réserve système :</span>{" "}
-                  <strong id="live-overhead-gb" class="font-mono">{initialResult.memory.runtime_overhead_gb}</strong>{" "}
-                  <span data-en="GB">Go</span>
-                </span>
-              </div>
-            </div>
+          <div class="p-3.5 sm:p-4">
+            <span
+              data-en="Memory Footprint"
+              class="text-xs ink-muted block"
+            >
+              Empreinte mémoire
+            </span>
+            <span class="text-xl sm:text-2xl font-bold ink-primary tabular-nums mt-0.5 block">
+              <span id="live-req-vram">{initialResult.memory.total_required_gb}</span>
+              <span class="text-sm font-normal ink-muted"> / </span>
+              <span id="live-usable-vram" class="text-base font-semibold ink-secondary">
+                {initialResult.memory.usable_vram_default_gb}
+              </span>
+              <span id="live-req-unit" data-en=" GB" class="text-sm font-normal ink-muted"> Go</span>
+            </span>
+            <span
+              id="live-util-pct"
+              class="text-xs font-mono ink-muted tabular-nums block mt-0.5"
+            >
+              {initialResult.memory.vram_utilization_pct}% de la mémoire dispo
+            </span>
           </div>
 
-          <ul
-            id="live-notes-list"
-            class="space-y-1.5 text-xs text-slate-300 border-t border-slate-800/80 pt-3"
-          >
+          <div class="p-3.5 sm:p-4">
+            <span
+              data-en="Hardware Offload"
+              class="text-xs ink-muted block"
+            >
+              Accélération locale
+            </span>
+            <span
+              id="live-layers-value"
+              class="text-xl sm:text-2xl font-bold ink-primary tabular-nums mt-0.5 block"
+            >
+              100 %
+            </span>
+            <span
+              id="live-layers-sub"
+              class="text-xs font-mono ink-muted tabular-nums block mt-0.5"
+            >
+              {initialResult.gpu_offload_layers}/{initialResult.total_layers} couches
+            </span>
+          </div>
+        </div>
+
+        <!-- Proportional Memory Meter -->
+        <div class="space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span data-en="Memory Allocation Breakdown" class="font-medium ink-primary">
+              Répartition de la mémoire occupée
+            </span>
+            <span id="live-usable-suffix" class="ink-muted font-mono tabular-nums">
+              {initialResult.memory.usable_vram_default_gb} Go exploitables sur {defaultHardware.vram_gb} Go physiques
+            </span>
+          </div>
+
+          <div class="h-3 w-full rounded-full bg-[var(--bg-muted)] overflow-hidden flex">
+            <div
+              id="bar-weights"
+              class="bg-blue-600 h-full transition-all duration-200"
+              style={`width: ${Math.min(100, (initialResult.memory.weights_gb / Math.max(initialResult.memory.usable_vram_default_gb, initialResult.memory.total_required_gb)) * 100)}%`}
+            ></div>
+            <div
+              id="bar-kv"
+              class="bg-teal-500 h-full transition-all duration-200"
+              style={`width: ${Math.min(100, (initialResult.memory.kv_cache_gb / Math.max(initialResult.memory.usable_vram_default_gb, initialResult.memory.total_required_gb)) * 100)}%`}
+            ></div>
+            <div
+              id="bar-overhead"
+              class="bg-slate-400 h-full transition-all duration-200"
+              style={`width: ${Math.min(100, (initialResult.memory.runtime_overhead_gb / Math.max(initialResult.memory.usable_vram_default_gb, initialResult.memory.total_required_gb)) * 100)}%`}
+            ></div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs tabular-nums">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-xs bg-blue-600 shrink-0"></span>
+              <span class="ink-secondary">
+                <span data-en="Model weights:">Poids du modèle :</span>{" "}
+                <strong id="live-weights-gb" class="font-mono ink-primary">{initialResult.memory.weights_gb}</strong>{" "}
+                <span data-en="GB">Go</span>
+              </span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-xs bg-teal-500 shrink-0"></span>
+              <span class="ink-secondary">
+                <span data-en="Chat memory:">Mémoire discussion :</span>{" "}
+                <strong id="live-kv-gb" class="font-mono ink-primary">{initialResult.memory.kv_cache_gb}</strong>{" "}
+                <span data-en="GB">Go</span>
+              </span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-xs bg-slate-400 shrink-0"></span>
+              <span class="ink-secondary">
+                <span data-en="System buffer:">Réserve système :</span>{" "}
+                <strong id="live-overhead-gb" class="font-mono ink-primary">{initialResult.memory.runtime_overhead_gb}</strong>{" "}
+                <span data-en="GB">Go</span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Technical Notes & Deep Report Links -->
+        <div class="pt-3 border-t border-[var(--border-subtle)] space-y-3">
+          <ul id="live-notes-list" class="space-y-1.5 text-xs ink-secondary">
             {
               initialResult.notes.length > 0 ? (
                 initialResult.notes.map((note) => (
                   <li class="flex items-start gap-2">
-                    <span class="text-amber-400">▸</span>
+                    <span class="ink-accent">•</span>
                     <span>{note}</span>
                   </li>
                 ))
               ) : (
-                <li class="flex items-start gap-2 text-slate-400">
-                  <span class="text-emerald-400">▸</span>
+                <li class="flex items-start gap-2">
+                  <span class="ink-accent">•</span>
                   <span>
-                    Cette IA tient intégralement dans la mémoire rapide de votre appareil, sans aucun ralentissement.
+                    Ce modèle tient intégralement dans la mémoire rapide de votre appareil, sans swap disque.
                   </span>
                 </li>
               )
             }
           </ul>
+
+          <div class="flex flex-wrap items-center gap-4 text-xs font-medium pt-1">
+            <a
+              id="live-model-link"
+              href={`/models/${defaultModel.slug}`}
+              class="ink-accent hover:underline underline-offset-4"
+            >
+              Spécifications {defaultModel.name} →
+            </a>
+            <a
+              id="live-pair-link"
+              href={getPairHref(defaultModel.slug, defaultHardware.slug)}
+              data-en="Full Hardware Benchmark ↗"
+              class="ink-secondary hover:ink-primary hover:underline underline-offset-4"
+            >
+              Rapport complet Modèle × Matériel ↗
+            </a>
+          </div>
         </div>
       </div>
     </div>
 
-    <!-- Live Launch Guide & Conditional Monetization -->
+    <!-- Launch Panel & Hardware/Cloud Options -->
     <CliCommandPanel
       commands={initialCommands}
       modelName={defaultModel.name}
@@ -900,67 +863,67 @@ const structuredData = {
       idPrefix="live-monetize"
     />
 
-    <!-- High-Intent Hardware Buying Guides Hub -->
+    <!-- Editorial Hardware Buying Guides -->
     <div id="buying-guides" class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
       <a
         href="/guides/best-gpu-for-local-llm"
-        class="surface-panel p-5 hover:border-amber-500/60 transition-colors flex flex-col justify-between gap-3 group"
+        class="ui-card-interactive p-5 flex flex-col justify-between gap-3 group"
       >
         <div class="space-y-1.5">
           <span
-            data-en="GPU Buying Guide · VRAM & tok/s per Dollar"
-            class="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-mono font-semibold uppercase tracking-wide bg-amber-500/15 text-amber-300 border border-amber-500/35"
+            data-en="Buying Guide · Desktop GPUs"
+            class="text-xs font-medium ink-accent block"
           >
-            Guide d'Achat GPU · VRAM &amp; tok/s par Euro
+            Guide matériel · Cartes graphiques PC
           </span>
           <h3
-            data-en="Best GPUs for Local LLMs & Ollama (12GB, 16GB, 24GB & 32GB Compared)"
-            class="text-base sm:text-lg font-bold text-slate-100 group-hover:text-amber-400 transition-colors"
+            data-en="Best GPUs for Local LLMs & Ollama (12GB, 16GB, 24GB & 32GB)"
+            class="text-base font-semibold ink-primary group-hover:underline underline-offset-2"
           >
-            Meilleurs GPU pour LLM Local &amp; Ollama (Comparatif 12 Go, 16 Go, 24 Go &amp; 32 Go)
+            Quelle carte graphique choisir pour l'IA locale (12 Go à 32 Go) ?
           </h3>
           <p
-            data-en="Real bandwidth & Q4_K_M throughput across RTX 3060 12GB, RTX 5060 Ti 16GB, RTX 3090 24GB, RX 7900 XTX, RTX 4090 & RTX 5090 — plus when Cloud GPUs cost 10× less."
-            class="text-xs sm:text-sm text-slate-400 leading-relaxed"
+            data-en="Memory bandwidth and Q4_K_M throughput across RTX 3060 12GB, RTX 5060 Ti 16GB, RTX 3090 24GB, RX 7900 XTX & RTX 5090 — plus cost comparison against on-demand Cloud GPUs."
+            class="text-xs sm:text-sm ink-secondary leading-relaxed"
           >
-            Bande passante réelle et débits Q4_K_M mesurés de la RTX 3060 12 Go aux RTX 3090 / RX 7900 XTX 24 Go et RTX 5090 32 Go — et quand le GPU Cloud revient 10× moins cher.
+            Comparatif de bande passante mémoire et vitesse réelle en Q4_K_M de la RTX 3060 12 Go à la RTX 5090 32 Go, et seuil de rentabilité face au GPU Cloud.
           </p>
         </div>
         <span
-          data-en="Open GPU Buying Matrix →"
-          class="text-xs font-mono font-semibold text-amber-400 group-hover:text-amber-300"
+          data-en="Read GPU comparison →"
+          class="text-xs font-semibold ink-accent"
         >
-          Consulter le comparatif GPU par budget →
+          Consulter le comparatif GPU →
         </span>
       </a>
 
       <a
         href="/guides/apple-silicon-mac-llm-guide"
-        class="surface-panel p-5 hover:border-emerald-500/60 transition-colors flex flex-col justify-between gap-3 group"
+        class="ui-card-interactive p-5 flex flex-col justify-between gap-3 group"
       >
         <div class="space-y-1.5">
           <span
-            data-en="Apple Silicon Guide · Unified Memory & Metal Ceilings"
-            class="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-mono font-semibold uppercase tracking-wide bg-emerald-500/15 text-emerald-300 border border-emerald-500/35"
+            data-en="Buying Guide · Apple Silicon"
+            class="text-xs font-medium ink-accent block"
           >
-            Guide Apple Silicon · Mémoire Unifiée &amp; Plafond Metal
+            Guide matériel · Mac Apple Silicon
           </span>
           <h3
-            data-en="Which Mac M4 / M4 Pro / M4 Max / Mac Studio for Local LLMs (16GB to 256GB)?"
-            class="text-base sm:text-lg font-bold text-slate-100 group-hover:text-emerald-300 transition-colors"
+            data-en="Which Mac M4, M4 Pro, M4 Max, or Mac Studio for Local LLMs (16GB–256GB)?"
+            class="text-base font-semibold ink-primary group-hover:underline underline-offset-2"
           >
-            Quel Mac M4, M4 Pro, M4 Max ou Mac Studio choisir pour l'IA locale (16 Go à 256 Go) ?
+            Quel Mac M4, M4 Pro, M4 Max ou Mac Studio pour l'IA locale ?
           </h3>
           <p
-            data-en="Avoid the 120 GB/s bandwidth trap and the 72–75% macOS Metal wired cap: compare real 8B, 32B, 70B & MoE speeds across every Apple Silicon configuration."
-            class="text-xs sm:text-sm text-slate-400 leading-relaxed"
+            data-en="Understand unified memory bandwidth (120 GB/s vs 546 GB/s) and the 72–75% macOS Metal allocation ceiling across every Mac tier."
+            class="text-xs sm:text-sm ink-secondary leading-relaxed"
           >
-            Évitez le piège des 120 Go/s et de la limite Metal macOS (~72-75 %) : débits réels sur 8B, 32B, 70B et architectures MoE pour chaque Mac Mini, MacBook Pro et Mac Studio.
+            Comprendre l'écart de bande passante (120 Go/s vs 546 Go/s) et la limite mémoire Metal de macOS (~72–75 %) avant de choisir votre Mac.
           </p>
         </div>
         <span
-          data-en="Open Apple Silicon LLM Guide →"
-          class="text-xs font-mono font-semibold text-emerald-400 group-hover:text-emerald-300"
+          data-en="Read Apple Silicon guide →"
+          class="text-xs font-semibold ink-accent"
         >
           Consulter le guide Mac Apple Silicon →
         </span>
@@ -971,60 +934,60 @@ const structuredData = {
   <!-- Full 60-Model Compatibility Matrix for Selected Hardware -->
   <section
     id="models-matrix"
-    class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-5"
+    class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-4"
   >
-    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
       <div>
-        <h2 class="text-2xl font-bold text-slate-100">
-          <span data-en={`Full ${MODELS_CATALOG.length}-LLM Compatibility Matrix on`}>
-            Matrice complète des {MODELS_CATALOG.length} LLMs sur
+        <h2 class="text-xl sm:text-2xl font-bold ink-primary">
+          <span data-en={`All ${MODELS_CATALOG.length} Models Benchmarked on`}>
+            Comparatif des {MODELS_CATALOG.length} modèles IA sur
           </span>{" "}
-          <span id="matrix-hw-heading" class="text-amber-400">
+          <span id="matrix-hw-heading" class="ink-accent">
             {defaultHardware.name}
           </span>
         </h2>
         <p
-          data-en="Recalculated live from your selected quantization, KV-cache precision, and context window above."
-          class="text-sm text-slate-400 mt-1"
+          data-en="Click any row to load its exact launch command in the simulator above."
+          class="text-xs sm:text-sm ink-secondary mt-0.5"
         >
-          Recalculée instantanément selon la quantization et la taille de contexte choisies ci-dessus.
+          Cliquez sur n'importe quelle ligne pour charger ses commandes d'installation dans le simulateur.
         </p>
       </div>
 
-      <div class="flex flex-wrap items-center gap-3">
+      <div class="flex flex-wrap items-center gap-2.5">
         <input
           type="search"
           id="matrix-search-input"
-          placeholder="Filtrer (Llama, Qwen3, DeepSeek, MoE...)"
-          data-en-placeholder="Filter (Llama, Qwen3, DeepSeek, MoE...)"
+          placeholder="Rechercher (Llama, Qwen3, DeepSeek...)"
+          data-en-placeholder="Search (Llama, Qwen3, DeepSeek...)"
           aria-label="Filtrer les modèles LLM"
           data-en-aria="Filter LLM models"
-          class="rounded-lg bg-[#12171d] border border-slate-700 px-3.5 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-amber-500 focus:outline-none min-w-[230px]"
+          class="ui-input sm:w-60"
         />
 
         <select
           id="matrix-family-filter"
           aria-label="Filtrer par famille de modèle"
           data-en-aria="Filter by model family"
-          class="rounded-lg bg-[#12171d] border border-slate-700 px-3 py-2 text-sm text-slate-200 focus:border-amber-500 focus:outline-none"
+          class="ui-select sm:w-48"
         >
           <option value="all" data-en="All families">Toutes familles</option>
           <option value="moe" data-en="MoE architectures only">
-            Architectures MoE uniquement
+            Architectures MoE
           </option>
           {families.map((fam) => <option value={fam}>{fam}</option>)}
         </select>
 
         <label
           for="matrix-only-compatible"
-          class="inline-flex items-center gap-2 text-xs sm:text-sm text-slate-300 cursor-pointer select-none bg-[#12171d] border border-slate-700 px-3 py-2 rounded-lg"
+          class="ui-btn-secondary font-normal text-xs select-none"
         >
           <input
             type="checkbox"
             id="matrix-only-compatible"
             class="rounded"
           />
-          <span data-en="Fits in GPU only">Compatibles GPU uniquement</span>
+          <span data-en="Compatible only">Compatibles uniquement</span>
         </label>
       </div>
     </div>
@@ -1042,18 +1005,18 @@ const structuredData = {
       >
         <caption
           id="matrix-table-caption"
-          data-en={`Live compatibility across ${MODELS_CATALOG.length} open-weights LLMs — click any row to load its Ollama & llama.cpp commands.`}
+          data-en={`Live compatibility across ${MODELS_CATALOG.length} open-weights LLMs on the selected device.`}
         >
-          Compatibilité temps réel des {MODELS_CATALOG.length} modèles open-weights — cliquez sur une ligne pour charger ses commandes Ollama / llama.cpp.
+          Compatibilité calculée en direct pour les {MODELS_CATALOG.length} modèles open-weights selon vos réglages.
         </caption>
         <thead>
           <tr>
-            <th scope="col" data-en="LLM Model">Modèle LLM</th>
-            <th scope="col">Params &amp; Attention</th>
-            <th scope="col" data-en="Required VRAM">VRAM Requise</th>
-            <th scope="col" data-en="Estimated Speed">Vitesse Estimée</th>
-            <th scope="col" data-en="Status">Statut</th>
-            <th scope="col" data-en="Specs & Benchmark">Fiche &amp; Benchmark</th>
+            <th scope="col" data-en="Model">Modèle</th>
+            <th scope="col" data-en="Architecture">Architecture</th>
+            <th scope="col" data-en="Memory Needed">Mémoire requise</th>
+            <th scope="col" data-en="Est. Speed">Vitesse</th>
+            <th scope="col" data-en="Verdict">Verdict</th>
+            <th scope="col" data-en="Report">Fiche</th>
           </tr>
         </thead>
         <tbody id="matrix-tbody">
@@ -1070,33 +1033,33 @@ const structuredData = {
                   <div class="flex flex-col">
                     <a
                       href={`/models/${model.slug}`}
-                      class="hover:text-amber-400 transition-colors font-semibold"
+                      class="hover:underline underline-offset-2 font-semibold ink-primary"
                     >
                       {model.name}
                     </a>
-                    <span class="text-[11px] font-mono text-slate-400 font-normal">
+                    <span class="text-[11px] font-mono ink-muted font-normal">
                       {model.hf_repo_id}
                     </span>
                   </div>
                 </th>
-                <td class="font-mono text-xs text-slate-300">
-                  <span>{model.total_parameters_b}B</span>
+                <td class="font-mono text-xs ink-secondary">
+                  <span class="ink-primary font-medium">{model.total_parameters_b}B</span>
                   {model.architecture.is_moe && (
-                    <span class="ml-1.5 px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 text-[10px]">
-                      MoE {model.active_parameters_b}B act.
+                    <span class="ms-1.5 ui-badge text-[10px] py-0 px-1.5">
+                      MoE {model.active_parameters_b}B
                     </span>
                   )}
-                  <span class="ml-1.5 px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] uppercase">
+                  <span class="ms-1.5 ui-badge text-[10px] py-0 px-1.5 uppercase">
                     {model.architecture.attention_type}
                   </span>
                 </td>
-                <td class="font-mono text-xs text-slate-200 cell-vram">
-                  <strong>{res.memory.total_required_gb} Go</strong>
-                  <span class="text-slate-400 block text-[11px]">
+                <td class="font-mono text-xs cell-vram">
+                  <strong class="ink-primary">{res.memory.total_required_gb} Go</strong>
+                  <span class="ink-muted block text-[11px]">
                     {res.memory.weights_gb}G poids + {res.memory.kv_cache_gb}G KV
                   </span>
                 </td>
-                <td class="font-mono text-xs font-semibold text-slate-100 cell-speed">
+                <td class="font-mono text-xs font-semibold ink-primary cell-speed">
                   {res.estimated_tokens_per_sec > 0
                     ? `~${res.estimated_tokens_per_sec} tok/s`
                     : "—"}
@@ -1104,19 +1067,19 @@ const structuredData = {
                 <td class="cell-status">
                   <span
                     class:list={[
-                      "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold",
+                      "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
                       pres.badgeClass,
                     ]}
                   >
                     {pres.shortLabel}
                   </span>
                 </td>
-                <td class="text-xs font-mono cell-action">
+                <td class="text-xs font-medium cell-action">
                   <a
                     href={pairHref}
-                    class="text-amber-400 hover:text-amber-300 underline underline-offset-2"
+                    class="ink-accent hover:underline underline-offset-2"
                   >
-                    {isIndexedPair ? "Rapport GPU →" : "Simuler ↑"}
+                    {isIndexedPair ? "Rapport →" : "Simuler ↑"}
                   </a>
                 </td>
               </tr>
@@ -1127,23 +1090,23 @@ const structuredData = {
     </div>
   </section>
 
-  <!-- Programmatic SEO Hub: Top Indexed Model × Hardware Benchmarks -->
+  <!-- Popular Model × Hardware Reports -->
   <section
     id="popular-benchmarks"
-    class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-5"
+    class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-4"
   >
-    <div class="space-y-1">
+    <div class="space-y-0.5">
       <h2
-        data-en={`Most Popular Model × GPU Benchmarks (${MAX_CROSS_PAGES} Dedicated Reports)`}
-        class="text-2xl font-bold text-slate-100"
+        data-en={`Popular Model × Hardware Reports (${MAX_CROSS_PAGES} Benchmarks)`}
+        class="text-xl font-bold ink-primary"
       >
-        Benchmarks Modèle × GPU les plus consultés ({MAX_CROSS_PAGES} rapports dédiés)
+        Fiches Modèle × Matériel les plus consultées ({MAX_CROSS_PAGES} rapports)
       </h2>
       <p
-        data-en="In-depth per-GPU and Apple Silicon Mac reports featuring FP16 through IQ2_XXS quantization tables."
-        class="text-sm text-slate-400"
+        data-en="Detailed quantization tables from FP16 to IQ2_XXS for top GPUs and Apple Silicon Macs."
+        class="text-xs sm:text-sm ink-secondary"
       >
-        Analyses détaillées par carte graphique et Mac Apple Silicon avec tableaux de quantization FP16 à IQ2_XXS.
+        Tableaux complets de quantization FP16 à IQ2_XXS par carte graphique et Mac Apple Silicon.
       </p>
     </div>
 
@@ -1157,20 +1120,20 @@ const structuredData = {
           return (
             <a
               href={`/run/${pairSlug}`}
-              class="surface-panel p-4 hover:border-amber-500/60 transition-colors flex flex-col justify-between gap-3 group"
+              class="ui-card-interactive p-4 flex flex-col justify-between gap-3 group"
             >
               <div class="space-y-1">
                 <div class="flex items-center justify-between gap-2">
                   <span
                     data-en={`${hardware.vram_gb} GB · ${hardware.bandwidth_gbps} GB/s`}
-                    class="text-xs font-mono text-slate-400"
+                    class="text-xs font-mono ink-muted tabular-nums"
                   >
                     {hardware.vram_gb} Go · {hardware.bandwidth_gbps} Go/s
                   </span>
                   <span
                     data-en={presEn.shortLabel}
                     class:list={[
-                      "px-2 py-0.5 rounded-full text-[11px] font-semibold",
+                      "px-2 py-0.5 rounded-full text-[11px] font-medium",
                       pres.badgeClass,
                     ]}
                   >
@@ -1179,12 +1142,12 @@ const structuredData = {
                 </div>
                 <h3
                   data-en={`${model.name} on ${hardware.name}`}
-                  class="text-sm font-bold text-slate-100 group-hover:text-amber-400 transition-colors"
+                  class="text-sm font-semibold ink-primary group-hover:underline underline-offset-2"
                 >
                   {model.name} sur {hardware.name}
                 </h3>
               </div>
-              <div class="flex items-center justify-between text-xs font-mono text-slate-300 border-t border-slate-800/80 pt-2.5">
+              <div class="flex items-center justify-between text-xs font-mono ink-secondary border-t border-[var(--border-subtle)] pt-2.5 tabular-nums">
                 <span data-en={`Q4_K_M: ${evalRes.memory.total_required_gb} GB`}>
                   Q4_K_M : {evalRes.memory.total_required_gb} Go
                 </span>
@@ -1192,7 +1155,7 @@ const structuredData = {
                   {...(evalRes.estimated_tokens_per_sec <= 0
                     ? { "data-en": "Cloud GPU needed" }
                     : {})}
-                  class="text-emerald-400"
+                  class="font-medium ink-primary"
                 >
                   {evalRes.estimated_tokens_per_sec > 0
                     ? `~${evalRes.estimated_tokens_per_sec} tok/s`
@@ -1206,28 +1169,30 @@ const structuredData = {
     </div>
   </section>
 
-  <!-- Complete Crawl Directory of All 60 LLM Model Pages -->
+  <!-- Complete Crawl Directory of All 60 LLM Model Pages (Clean Structured Index) -->
   <section
     id="all-models-directory"
-    class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-4"
+    class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6"
   >
-    <h2
-      data-en={`Complete Directory of Analyzed Open-Weights LLMs (${MODELS_CATALOG.length})`}
-      class="text-xl font-bold text-slate-100"
-    >
-      Index complet des architectures LLM analysées ({MODELS_CATALOG.length})
-    </h2>
-    <div class="flex flex-wrap gap-2">
-      {
-        MODELS_CATALOG.map((m) => (
-          <a
-            href={`/models/${m.slug}`}
-            class="px-3 py-1.5 rounded-lg bg-[#12171d] hover:bg-[#1a222c] border border-slate-800 hover:border-amber-500/50 text-xs font-mono text-slate-200 transition-colors"
-          >
-            {m.name} ({m.total_parameters_b}B)
-          </a>
-        ))
-      }
+    <div class="ui-card p-5 space-y-3">
+      <h2
+        data-en={`Analyzed Open-Weights LLM Index (${MODELS_CATALOG.length} Architectures)`}
+        class="text-sm font-semibold ink-primary"
+      >
+        Index complet des architectures LLM analysées ({MODELS_CATALOG.length})
+      </h2>
+      <div class="flex flex-wrap gap-1.5">
+        {
+          MODELS_CATALOG.map((m) => (
+            <a
+              href={`/models/${m.slug}`}
+              class="ui-badge hover:border-[var(--border-strong)] hover:ink-primary font-mono text-[11px] transition-colors"
+            >
+              {m.name} ({m.total_parameters_b}B)
+            </a>
+          ))
+        }
+      </div>
     </div>
   </section>
 
@@ -1447,30 +1412,30 @@ const structuredData = {
           (res.fits_in_vram && res.estimated_tokens_per_sec >= 22)
         ) {
           return isEn
-            ? `⚡ Ultra-smooth (~${words} words/sec): writes 4× to 8× faster than human reading speed, with zero lag.`
-            : `⚡ Ultra-fluide (~${words} mots/sec) : écrit 4× à 8× plus vite que la lecture humaine, sans aucun ralentissement.`;
+            ? `Ultra-smooth execution (~${words} words/sec): generates responses 4× to 8× faster than human reading speed with zero lag.`
+            : `Exécution ultra-fluide (~${words} mots/sec) : rédige 4× à 8× plus vite que la lecture humaine, sans aucun ralentissement.`;
         }
         if (res.status === "playable") {
           return isPhone
             ? isEn
-              ? `📱 Runs right on your phone (~${words} words/sec): install the free PocketPal AI app below to chat 100% offline!`
-              : `📱 Tourne directement sur votre téléphone (~${words} mots/sec) : installez l'appli gratuite PocketPal AI ci-dessous pour discuter hors-ligne !`
+              ? `Compatible with your smartphone (~${words} words/sec): install the free PocketPal AI app below to use it 100% offline.`
+              : `Compatible avec votre smartphone (~${words} mots/sec) : installez l'application gratuite PocketPal AI ci-dessous pour discuter hors-ligne.`
             : isEn
-              ? `👍 Comfortable (~${words} words/sec): smooth real-time conversational pace for daily chat and work.`
-              : `👍 Confortable (~${words} mots/sec) : rythme fluide en temps réel, agréable au quotidien pour discuter ou travailler.`;
+              ? `Comfortable pace (~${words} words/sec): smooth real-time responses suitable for daily conversations and work.`
+              : `Rythme confortable (~${words} mots/sec) : réponses fluides en temps réel, adaptées à un usage quotidien.`;
         }
         if (res.status === "slow") {
           return isEn
-            ? `🐢 Slow (~${words} words/sec): your device is short on fast memory. Tap "✨ Pick this AI" above for a fast alternative, or launch it online below.`
-            : `🐢 Lent (~${words} mots/sec) : votre appareil manque un peu de mémoire rapide. Cliquez sur « ✨ Choisir cette IA » plus haut pour une IA fluide, ou utilisez-la en ligne ci-dessous.`;
+            ? `Limited speed (~${words} words/sec): this model exceeds fast memory and spills to system RAM. Select the recommended model on the left or run it on a Cloud GPU below.`
+            : `Vitesse réduite (~${words} mots/sec) : ce modèle déborde de la mémoire rapide. Sélectionnez le modèle recommandé à gauche ou lancez-le sur un GPU Cloud ci-dessous.`;
         }
         return isPhone
           ? isEn
-            ? "📱 Too heavy for a smartphone's memory: tap \"✨ Pick this AI\" above for an AI that fits on your phone, or open this big AI in your mobile browser below!"
-            : "📱 Trop lourd pour la mémoire d'un smartphone : cliquez sur « ✨ Choisir cette IA » plus haut pour une IA adaptée à votre mobile, ou utilisez cette grosse IA en ligne dans votre navigateur ci-dessous !"
+            ? "Exceeds smartphone memory capacity: click \"Select\" on the left to load a mobile-ready model, or launch this large model in your browser via Cloud GPU below."
+            : "Capacité mémoire du smartphone dépassée : cliquez sur « Sélectionner » à gauche pour charger un modèle adapté au mobile, ou utilisez ce grand modèle en ligne ci-dessous."
           : isEn
-            ? "⛔ Too heavy for this computer locally: tap \"✨ Pick this AI\" above to load the best compatible AI, or use it online in your browser below."
-            : "⛔ Trop lourd pour cet ordinateur en local : cliquez sur « ✨ Choisir cette IA » ci-dessus pour charger la meilleure IA compatible, ou utilisez-la en ligne ci-dessous.";
+            ? "Exceeds local memory capacity: click \"Select\" on the left to load the best compatible model for your computer, or run this model online below."
+            : "Capacité mémoire locale dépassée : cliquez sur « Sélectionner » à gauche pour charger le meilleur modèle compatible, ou exécutez celui-ci en ligne ci-dessous.";
       }
 
       function renderDetectionBanner(): void {
@@ -1483,8 +1448,8 @@ const structuredData = {
         detectResultBox.hidden = false;
         if (detectResultTitle) {
           detectResultTitle.textContent = isEn
-            ? `Device detected: ${activeHw ? activeHw.name.replace(/Go/g, "GB") : lastDetection.detectedLabel}`
-            : `Appareil détecté : ${activeHw?.name ?? lastDetection.detectedLabel}`;
+            ? `Detected: ${activeHw ? activeHw.name.replace(/Go/g, "GB") : lastDetection.detectedLabel}`
+            : `Détecté : ${activeHw?.name ?? lastDetection.detectedLabel}`;
         }
         if (detectResultDesc) {
           detectResultDesc.textContent = isEn
@@ -1505,10 +1470,8 @@ const structuredData = {
               if (!vHw) continue;
               const pill = document.createElement("button");
               pill.type = "button";
-              const isSelected = slug === activeSlug;
-              pill.className = isSelected
-                ? "px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 cursor-pointer"
-                : "px-3 py-1.5 rounded-lg text-xs bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-slate-700 cursor-pointer";
+              pill.className = "quick-hw-chip";
+              pill.dataset["active"] = slug === activeSlug ? "true" : "false";
               pill.textContent = formatShortVariantPill(vHw, locale);
               pill.addEventListener("click", () => {
                 if (hwSelect) {
@@ -1654,15 +1617,11 @@ const structuredData = {
           expertSummaryBadge.textContent = `${quant} · ${kvPrecision.toUpperCase()} · ${CONTEXT_SHORT[stepIdx] ?? "8K"}`;
         }
 
-        // Sync active state on Quick Hardware Chips
         quickHwChips.forEach((chip) => {
-          const isCurrent = chip.dataset["quickHw"] === hw.slug;
-          chip.className = isCurrent
-            ? "quick-hw-chip px-2.5 py-1 rounded-md text-xs bg-amber-500/20 text-amber-300 border border-amber-500/60 font-semibold transition-colors cursor-pointer"
-            : "quick-hw-chip px-2.5 py-1 rounded-md text-xs bg-[#131920] hover:bg-slate-800 text-slate-300 border border-slate-700/80 transition-colors cursor-pointer";
+          chip.dataset["active"] =
+            chip.dataset["quickHw"] === hw.slug ? "true" : "false";
         });
 
-        // Sync active state on Usage Preset Buttons
         usagePresetButtons.forEach((btn) => {
           const key = btn.dataset["usagePreset"] ?? "";
           const preset = USAGE_PRESETS[key];
@@ -1672,9 +1631,6 @@ const structuredData = {
             preset?.kv === kvPrecision &&
             preset?.ctxStep === stepIdx;
           btn.dataset["active"] = isMatch ? "true" : "false";
-          btn.className = isMatch
-            ? "usage-preset-btn px-3 py-2 rounded-lg border text-left transition-colors cursor-pointer bg-amber-500/15 border-amber-500/60 text-slate-100"
-            : "usage-preset-btn px-3 py-2 rounded-lg border text-left transition-colors cursor-pointer bg-[#121820] border-slate-700/80 text-slate-200 hover:border-slate-600";
         });
 
         if (shareUrlInput) {
@@ -1705,10 +1661,9 @@ const structuredData = {
           locale
         );
 
-        // Update Step 1 & Step 2 Summary Pills + Best-Fit Advisor
         if (hwUsablePill) {
           hwUsablePill.textContent = isEn
-            ? `Available memory: ${res.memory.usable_vram_default_gb} GB`
+            ? `Usable: ${res.memory.usable_vram_default_gb} GB`
             : `Mémoire dispo : ${res.memory.usable_vram_default_gb} Go`;
         }
 
@@ -1720,8 +1675,8 @@ const structuredData = {
 
         if (compatCountPill) {
           compatCountPill.textContent = isEn
-            ? `${compatibleCount}/${payload.models.length} AIs work`
-            : `${compatibleCount}/${payload.models.length} IA compatibles`;
+            ? `${compatibleCount}/${payload.models.length} compatible`
+            : `${compatibleCount}/${payload.models.length} compatibles`;
         }
         if (bestFitModelName) {
           bestFitModelName.textContent = isEn
@@ -1733,18 +1688,17 @@ const structuredData = {
           const alreadyBest = bestModel.slug === model.slug;
           pickBestModelBtn.textContent = alreadyBest
             ? isEn
-              ? "✓ Active"
-              : "✓ Déjà choisie"
+              ? "Active"
+              : "Sélectionné"
             : isEn
-              ? "✨ Pick this AI"
-              : "✨ Choisir cette IA";
+              ? "Select"
+              : "Sélectionner";
         }
 
         if (lastDetection) {
           renderDetectionBanner();
         }
 
-        // Update Top Verdict Inspector
         const titleEl = document.getElementById("live-verdict-title");
         if (titleEl) {
           titleEl.textContent = isEn
@@ -1781,7 +1735,7 @@ const structuredData = {
             res.estimated_tokens_per_sec > 0
               ? `~${res.estimated_tokens_per_sec} tok/s`
               : isEn
-                ? "Exceeds device memory"
+                ? "Exceeds memory"
                 : "Mémoire dépassée";
         }
 
@@ -1798,12 +1752,12 @@ const structuredData = {
           layersSubEl.textContent =
             accelPct === 100
               ? isEn
-                ? "Zero slowdown"
-                : "Sans ralentissement"
+                ? "100% in fast memory"
+                : "100 % mémoire rapide"
               : accelPct > 0
                 ? isEn
-                  ? "Spills to slower RAM"
-                  : "Déborde (ralenti)"
+                  ? "Partial RAM offload"
+                  : "Débordement RAM"
                 : isEn
                   ? "Cannot load locally"
                   : "Ne charge pas en local";
@@ -1819,8 +1773,8 @@ const structuredData = {
         if (modelLink) {
           modelLink.href = `/models/${model.slug}`;
           modelLink.textContent = isEn
-            ? `${model.name} Details →`
-            : `Détails ${model.name} →`;
+            ? `${model.name} Specifications →`
+            : `Spécifications ${model.name} →`;
         }
 
         const pairSlug = buildCrossPairSlug(model.slug, hw.slug);
@@ -1833,7 +1787,6 @@ const structuredData = {
             : `/#model=${encodeURIComponent(model.slug)}&hw=${encodeURIComponent(hw.slug)}`;
         }
 
-        // Memory breakdown bars & values
         const reqVramEl = document.getElementById("live-req-vram");
         const usableVramEl = document.getElementById("live-usable-vram");
         const usableSuffixEl = document.getElementById("live-usable-suffix");
@@ -1853,13 +1806,13 @@ const structuredData = {
         }
         if (usableSuffixEl) {
           usableSuffixEl.textContent = isEn
-            ? ` GB available (${hw.vram_gb} GB total)`
-            : ` Go disponibles (${hw.vram_gb} Go au total)`;
+            ? `${effectiveCeiling} GB usable out of ${hw.vram_gb} GB physical`
+            : `${effectiveCeiling} Go exploitables sur ${hw.vram_gb} Go physiques`;
         }
         if (utilPctEl) {
           utilPctEl.textContent = isEn
-            ? `${res.memory.vram_utilization_pct}% used`
-            : `${res.memory.vram_utilization_pct}% occupés`;
+            ? `${res.memory.vram_utilization_pct}% of usable memory`
+            : `${res.memory.vram_utilization_pct}% de la mémoire dispo`;
         }
         if (weightsEl) weightsEl.textContent = String(res.memory.weights_gb);
         if (kvEl) kvEl.textContent = String(res.memory.kv_cache_gb);
@@ -1888,17 +1841,16 @@ const structuredData = {
         const notesList = document.getElementById("live-notes-list");
         if (notesList) {
           const defaultNote = isEn
-            ? "Fits 100% inside your device's fast memory with zero slowdown."
-            : "Cette IA tient intégralement dans la mémoire rapide de votre appareil, sans aucun ralentissement.";
+            ? "Fits 100% inside your device's fast memory without disk swap."
+            : "Ce modèle tient intégralement dans la mémoire rapide de votre appareil, sans swap disque.";
           const items = res.notes.length > 0 ? res.notes : [defaultNote];
           notesList.replaceChildren();
           for (const note of items) {
             const li = document.createElement("li");
             li.className = "flex items-start gap-2";
             const bullet = document.createElement("span");
-            bullet.className =
-              res.notes.length > 0 ? "text-amber-400" : "text-emerald-400";
-            bullet.textContent = "▸";
+            bullet.className = "ink-accent";
+            bullet.textContent = "•";
             const textSpan = document.createElement("span");
             textSpan.textContent = note;
             li.append(bullet, textSpan);
@@ -1906,7 +1858,7 @@ const structuredData = {
           }
         }
 
-        // Update Launch Panel (Mobile PocketPal AI box + Desktop Ollama & llama.cpp)
+        // Update Launch Panel
         const mobileBox = document.getElementById("live-cli-mobile-box");
         const mobileModelFr = document.getElementById(
           "live-cli-mobile-model-fr"
@@ -1937,7 +1889,6 @@ const structuredData = {
         }
 
         // Update Monetization Card
-        const monCard = document.getElementById("live-monetize-card");
         const monBadge = document.getElementById("live-monetize-badge");
         const monHead = document.getElementById("live-monetize-headline");
         const monDiag = document.getElementById("live-monetize-diagnosis");
@@ -1954,35 +1905,31 @@ const structuredData = {
         ) as HTMLAnchorElement | null;
 
         const isRescue = monetization.mode === "rescue_overflow";
-        if (monCard) {
-          monCard.className = isRescue
-            ? "rounded-2xl p-5 sm:p-6 border transition-colors bg-[#171316] border-amber-500/45 shadow-lg"
-            : "rounded-2xl p-5 sm:p-6 border transition-colors surface-panel";
-        }
         if (monBadge) {
           monBadge.textContent = isRescue
             ? isEn
-              ? "💡 Solutions to Run This AI"
-              : "💡 Solutions pour utiliser cette IA"
+              ? "Recommended Alternatives"
+              : "Alternatives recommandées"
             : isEn
-              ? "✅ Compatible With Your Device"
-              : "✅ Compatible avec votre appareil";
-          monBadge.className = `inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-mono font-semibold uppercase tracking-wide ${
-            isRescue
-              ? "bg-amber-500/20 text-amber-300 border border-amber-500/40"
-              : "bg-emerald-500/15 text-emerald-300 border border-emerald-500/35"
+              ? "Hardware & Cloud Comparison"
+              : "Comparatif Cloud & Matériel";
+          monBadge.className = `inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium ${
+            isRescue ? "status-badge--slow" : "status-badge--optimal"
           }`;
         }
         if (monHead) monHead.textContent = monetization.headline;
         if (monDiag) monDiag.textContent = monetization.diagnosis;
         if (monCloudTitle) {
           monCloudTitle.textContent = isEn
-            ? `${monetization.cloudGpu.name} (${monetization.cloudGpu.vramGb} GB dedicated memory)`
-            : `${monetization.cloudGpu.name} (${monetization.cloudGpu.vramGb} Go de mémoire dédiée)`;
+            ? `${monetization.cloudGpu.name} (${monetization.cloudGpu.vramGb} GB dedicated VRAM)`
+            : `${monetization.cloudGpu.name} (${monetization.cloudGpu.vramGb} Go de VRAM dédiée)`;
         }
         if (monRunpodCta) {
           monRunpodCta.href = monetization.runpodUrl;
           monRunpodCta.textContent = `${monetization.runpodCtaLabel} →`;
+          monRunpodCta.className = `text-xs sm:text-sm text-center ${
+            isRescue ? "ui-btn-primary" : "ui-btn-secondary"
+          }`;
         }
         if (monHwTitle) monHwTitle.textContent = monetization.hardwareOffer.title;
         if (monHwSub) monHwSub.textContent = monetization.hardwareOffer.subtitle;
@@ -2037,9 +1984,10 @@ const structuredData = {
             const vramCell = row.querySelector(".cell-vram");
             if (vramCell) {
               const strongEl = document.createElement("strong");
+              strongEl.className = "ink-primary";
               strongEl.textContent = `${rowRes.memory.total_required_gb} ${unitGb}`;
               const subEl = document.createElement("span");
-              subEl.className = "text-slate-400 block text-[11px]";
+              subEl.className = "ink-muted block text-[11px]";
               subEl.textContent = isEn
                 ? `${rowRes.memory.weights_gb}G weights + ${rowRes.memory.kv_cache_gb}G KV`
                 : `${rowRes.memory.weights_gb}G poids + ${rowRes.memory.kv_cache_gb}G KV`;
@@ -2057,7 +2005,7 @@ const structuredData = {
             const statusCell = row.querySelector(".cell-status");
             if (statusCell) {
               const badgeSpan = document.createElement("span");
-              badgeSpan.className = `inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${rowPres.badgeClass}`;
+              badgeSpan.className = `inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${rowPres.badgeClass}`;
               badgeSpan.textContent = rowPres.shortLabel;
               statusCell.replaceChildren(badgeSpan);
             }
@@ -2072,8 +2020,8 @@ const structuredData = {
                 : `/#model=${encodeURIComponent(rowModel.slug)}&hw=${encodeURIComponent(hw.slug)}`;
               actionLink.textContent = isIndexed
                 ? isEn
-                  ? "GPU Report →"
-                  : "Rapport GPU →"
+                  ? "Report →"
+                  : "Rapport →"
                 : isEn
                   ? "Simulate ↑"
                   : "Simuler ↑";
@@ -2082,13 +2030,12 @@ const structuredData = {
         }
       }
 
-      // 1-Click Browser Hardware Auto-Detection Handler
       autoDetectBtn?.addEventListener("click", async () => {
         const isEn = getActiveLocale() === "en";
         if (autoDetectLabel) {
           autoDetectLabel.textContent = isEn
-            ? "Scanning GPU / Mac..."
-            : "Analyse de votre machine...";
+            ? "Scanning device..."
+            : "Analyse en cours...";
         }
         try {
           const probe = await probeBrowserHardware();
@@ -2101,19 +2048,18 @@ const structuredData = {
           renderAll();
           if (autoDetectLabel) {
             autoDetectLabel.textContent = isEn
-              ? "Re-scan my hardware"
+              ? "Re-scan device"
               : "Relancer la détection";
           }
         } catch {
           if (autoDetectLabel) {
             autoDetectLabel.textContent = isEn
-              ? "Auto-detect my PC / Mac"
-              : "Détecter ma config automatiquement";
+              ? "Auto-detect my device"
+              : "Détecter mon appareil";
           }
         }
       });
 
-      // Quick Hardware Chips
       quickHwChips.forEach((chip) => {
         chip.addEventListener("click", () => {
           const slug = chip.dataset["quickHw"];
@@ -2125,7 +2071,6 @@ const structuredData = {
         });
       });
 
-      // Smart Recommended Best-Fit Model Button
       pickBestModelBtn?.addEventListener("click", () => {
         const slug = pickBestModelBtn.dataset["bestSlug"];
         if (slug && modelSelect && modelMap.has(slug)) {
@@ -2134,7 +2079,6 @@ const structuredData = {
         }
       });
 
-      // Usage Preset Buttons
       usagePresetButtons.forEach((btn) => {
         btn.addEventListener("click", () => {
           const key = btn.dataset["usagePreset"] ?? "";

@@ -93,42 +93,42 @@ const structuredData = [
 >
   <article class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
     <!-- Breadcrumbs & Cross-Guide Switcher -->
-    <div class="flex flex-wrap items-center justify-between gap-3 text-xs font-mono text-slate-400">
-      <nav aria-label="Fil d'Ariane" data-en-aria="Breadcrumb" class="flex items-center gap-2">
-        <a href="/" data-en="← Calculator" class="hover:text-amber-400 transition-colors">
+    <div class="flex flex-wrap items-center justify-between gap-3 text-xs">
+      <nav aria-label="Fil d'Ariane" data-en-aria="Breadcrumb" class="flex items-center gap-2 ink-muted">
+        <a href="/" data-en="← Calculator" class="hover:underline ink-secondary">
           ← Calculateur
         </a>
         <span>/</span>
-        <span class="text-emerald-300" data-en="Apple Silicon Mac Guide">Guide Mac Apple Silicon</span>
+        <span class="ink-primary font-medium" data-en="Apple Silicon Mac Guide">Guide Mac Apple Silicon</span>
       </nav>
       <a
         href="/guides/best-gpu-for-local-llm"
         data-en="Building a PC? See NVIDIA / AMD GPU Buying Guide →"
-        class="px-3 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/35 transition-colors"
+        class="ui-btn-soft"
       >
         PC Fixe ? Voir le Comparatif GPU NVIDIA / AMD →
       </a>
     </div>
 
     <!-- Hero -->
-    <header class="max-w-4xl space-y-4">
-      <span
+    <header class="max-w-4xl space-y-3">
+      <p
         data-en="Unified Memory Physics · macOS Metal Wired Cap (~72–75%)"
-        class="inline-flex items-center px-3 py-1 rounded-md text-xs font-mono font-semibold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-500/35"
+        class="text-xs font-mono uppercase tracking-wider ink-muted"
       >
-        Physique Mémoire Unifiée · Plafond Metal macOS (~72-75 %)
-      </span>
+        Physique Mémoire Unifiée · Plafond Metal macOS (~72–75 %)
+      </p>
       <h1
         data-en="Which Apple Silicon Mac (M4, M4 Pro, M4 Max, Studio) for Local LLMs?"
-        class="text-3xl sm:text-4xl font-bold text-slate-50 leading-tight"
+        class="text-3xl sm:text-4xl font-bold ink-primary leading-tight"
       >
         Quel Mac Apple Silicon (M4, M4 Pro, M4 Max, Studio) choisir pour les LLM locaux ?
       </h1>
-      <p data-lang-only="fr" class="text-base sm:text-lg text-slate-300 leading-relaxed">
-        La mémoire unifiée d'Apple est l'arme secrète pour faire tourner des modèles <strong>32B, 70B et 120B+ en silence (40 à 120 W)</strong> sans serveur multi-GPU bruyant. Mais deux pièges trompent 90 % des acheteurs : la <strong>limite d'allocation GPU par défaut de macOS (~72–75 %)</strong> et l'écart massif de <strong>bande passante</strong> entre M4 (120 Go/s), M4 Pro (273 Go/s), M4 Max (546 Go/s) et Ultra (819 Go/s).
+      <p data-lang-only="fr" class="text-base sm:text-lg ink-secondary leading-relaxed">
+        La mémoire unifiée d'Apple permet de faire tourner des modèles <strong class="ink-primary">32B, 70B et 120B+ en silence (40 à 120 W)</strong> sans serveur multi-GPU bruyant. Deux paramètres physiques doivent guider votre achat : la <strong class="ink-primary">limite d'allocation GPU par défaut de macOS (~72–75 %)</strong> et l'écart massif de <strong class="ink-primary">bande passante</strong> entre M4 (120 Go/s), M4 Pro (273 Go/s), M4 Max (546 Go/s) et Ultra (819 Go/s).
       </p>
-      <p data-lang-only="en" class="text-base sm:text-lg text-slate-300 leading-relaxed">
-        Apple Unified Memory is the quietest way to run <strong>32B, 70B, and 120B+ LLMs at 40–120W</strong> without a loud multi-GPU rig. Yet two traps catch 90% of buyers off guard: macOS's <strong>default ~72–75% Metal wired memory ceiling</strong> and the massive <strong>bandwidth gap</strong> between base M4 (120 GB/s), M4 Pro (273 GB/s), M4 Max (546 GB/s), and Ultra (819 GB/s).
+      <p data-lang-only="en" class="text-base sm:text-lg ink-secondary leading-relaxed">
+        Apple Unified Memory is the quietest way to run <strong class="ink-primary">32B, 70B, and 120B+ LLMs at 40–120W</strong> without a loud multi-GPU rig. Two physical constraints govern real performance: macOS's <strong class="ink-primary">default ~72–75% Metal wired memory ceiling</strong> and the massive <strong class="ink-primary">bandwidth gap</strong> between base M4 (120 GB/s), M4 Pro (273 GB/s), M4 Max (546 GB/s), and Ultra (819 GB/s).
       </p>
     </header>
 
@@ -137,32 +137,32 @@ const structuredData = [
       <h2
         id="mac-picks-heading"
         data-en="4 Best Apple Silicon Configurations by Use Case"
-        class="text-2xl font-bold text-slate-100"
+        class="text-2xl font-bold ink-primary"
       >
         Les 4 configurations Mac au meilleur ratio capacité / vitesse
       </h2>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <!-- Pick 1: Mac Mini M4 24GB -->
-        <div class="surface-panel p-5 flex flex-col justify-between gap-4 border-l-4 border-l-emerald-500">
-          <div class="space-y-2">
-            <div class="flex items-center justify-between gap-2">
+        <div class="ui-card p-6 flex flex-col justify-between gap-4">
+          <div class="space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
               <span
                 data-en="1. Compact Starter (~$799)"
-                class="text-xs font-mono font-semibold text-emerald-400 uppercase"
+                class="ui-badge font-semibold ink-accent"
               >
                 1. Compact Accessible (~800 €)
               </span>
-              <span class="text-xs font-mono text-slate-400">
+              <span class="text-xs font-mono ink-muted tabular-nums">
                 24 GB ({macMini24.usableVramGb}G Metal) · 120 GB/s
               </span>
             </div>
-            <h3 class="text-lg font-bold text-slate-100">{macMini24.hardware.name}</h3>
-            <p data-lang-only="fr" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              Idéal pour les modèles <strong>8B, 14B et surtout les MoE</strong> ! Avec 120 Go/s, un modèle dense 32B serait lent, mais <strong>{benchmarks.modelMoe30b.name}</strong> (seulement {benchmarks.modelMoe30b.active_parameters_b}B actifs) et <strong>{benchmarks.model8b.name}</strong> (~{macMini24.eval8b.estimated_tokens_per_sec} tok/s) tournent en silence absolu (25 W).
+            <h3 class="text-lg font-bold ink-primary">{macMini24.hardware.name}</h3>
+            <p data-lang-only="fr" class="text-xs sm:text-sm ink-secondary leading-relaxed">
+              Idéal pour les modèles <strong class="ink-primary">8B, 14B et surtout les MoE</strong>. Avec 120 Go/s, un modèle dense 32B serait lent, mais <strong class="ink-primary">{benchmarks.modelMoe30b.name}</strong> (seulement {benchmarks.modelMoe30b.active_parameters_b}B actifs) et <strong class="ink-primary">{benchmarks.model8b.name}</strong> (~{macMini24.eval8b.estimated_tokens_per_sec} tok/s) tournent en silence absolu (25 W).
             </p>
-            <p data-lang-only="en" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              Great silent 25W box for <strong>8B, 14B, and sparse MoE models</strong>. At 120 GB/s, dense 32B models feel sluggish, whereas <strong>{benchmarks.model8b.name}</strong> (~{macMini24.eval8b.estimated_tokens_per_sec} tok/s) and active-expert MoEs run effortlessly.
+            <p data-lang-only="en" class="text-xs sm:text-sm ink-secondary leading-relaxed">
+              Great silent 25W box for <strong class="ink-primary">8B, 14B, and sparse MoE models</strong>. At 120 GB/s, dense 32B models feel sluggish, whereas <strong class="ink-primary">{benchmarks.model8b.name}</strong> (~{macMini24.eval8b.estimated_tokens_per_sec} tok/s) and active-expert MoEs run effortlessly.
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-2.5 pt-1">
@@ -171,14 +171,14 @@ const structuredData = [
               target="_blank"
               rel="noopener noreferrer sponsored"
               data-en="Check Mac Mini M4 24GB on Amazon →"
-              class="px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs transition-colors"
+              class="ui-btn-primary text-xs"
             >
               Voir le Mac Mini M4 24 Go sur Amazon →
             </a>
             <a
               href={macMini24.simulateHref}
               data-en="Simulate in calculator"
-              class="px-3 py-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 font-mono text-xs transition-colors"
+              class="ui-btn-secondary text-xs"
             >
               Simuler dans le calculateur
             </a>
@@ -186,25 +186,25 @@ const structuredData = [
         </div>
 
         <!-- Pick 2: Mac Mini M4 Pro 48GB -->
-        <div class="surface-panel p-5 flex flex-col justify-between gap-4 border-l-4 border-l-amber-400">
-          <div class="space-y-2">
-            <div class="flex items-center justify-between gap-2">
+        <div class="ui-card p-6 flex flex-col justify-between gap-4">
+          <div class="space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
               <span
                 data-en="2. 32B Coding Sweet Spot (~$1,999)"
-                class="text-xs font-mono font-semibold text-amber-400 uppercase"
+                class="ui-badge font-semibold ink-accent"
               >
                 2. Sweet Spot Développeur 32B (~1 999 €)
               </span>
-              <span class="text-xs font-mono text-slate-400">
+              <span class="text-xs font-mono ink-muted tabular-nums">
                 48 GB ({macMiniPro48.usableVramGb}G Metal) · 273 GB/s
               </span>
             </div>
-            <h3 class="text-lg font-bold text-slate-100">{macMiniPro48.hardware.name}</h3>
-            <p data-lang-only="fr" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              Le meilleur Mini-PC IA du marché : <strong>36 Go GPU par défaut</strong> (41 Go via <code class="text-amber-300">sysctl</code>) et bande passante doublée à <strong>273 Go/s</strong>. Fait tourner <strong>{macMiniPro48.compatibleCount}/{macMiniPro48.totalCatalogModels} modèles</strong>, dont {benchmarks.model32b.name} avec 32K+ de contexte et {benchmarks.modelMoe30b.name} à <strong>~{macMiniPro48.evalMoe30b.estimated_tokens_per_sec} tok/s</strong>.
+            <h3 class="text-lg font-bold ink-primary">{macMiniPro48.hardware.name}</h3>
+            <p data-lang-only="fr" class="text-xs sm:text-sm ink-secondary leading-relaxed">
+              Le meilleur Mini-PC IA du marché : <strong class="ink-primary">36 Go GPU par défaut</strong> (41 Go via <code class="px-1.5 py-0.5 rounded ui-well font-mono text-xs ink-primary">sysctl</code>) et bande passante doublée à <strong class="ink-primary">273 Go/s</strong>. Fait tourner <strong class="ink-primary">{macMiniPro48.compatibleCount}/{macMiniPro48.totalCatalogModels} modèles</strong>, dont {benchmarks.model32b.name} avec 32K+ de contexte et {benchmarks.modelMoe30b.name} à <strong class="ink-primary">~{macMiniPro48.evalMoe30b.estimated_tokens_per_sec} tok/s</strong>.
             </p>
-            <p data-lang-only="en" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              The ultimate compact AI dev workstation: <strong>36 GB default Metal VRAM</strong> (41 GB tuned) plus <strong>273 GB/s</strong> bandwidth. Runs <strong>{macMiniPro48.compatibleCount}/{macMiniPro48.totalCatalogModels} models</strong> natively, including {benchmarks.model32b.name} with large 32K context and {benchmarks.modelMoe30b.name} at <strong>~{macMiniPro48.evalMoe30b.estimated_tokens_per_sec} tok/s</strong>.
+            <p data-lang-only="en" class="text-xs sm:text-sm ink-secondary leading-relaxed">
+              The ultimate compact AI dev workstation: <strong class="ink-primary">36 GB default Metal VRAM</strong> (41 GB tuned) plus <strong class="ink-primary">273 GB/s</strong> bandwidth. Runs <strong class="ink-primary">{macMiniPro48.compatibleCount}/{macMiniPro48.totalCatalogModels} models</strong> natively, including {benchmarks.model32b.name} with large 32K context and {benchmarks.modelMoe30b.name} at <strong class="ink-primary">~{macMiniPro48.evalMoe30b.estimated_tokens_per_sec} tok/s</strong>.
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-2.5 pt-1">
@@ -213,14 +213,14 @@ const structuredData = [
               target="_blank"
               rel="noopener noreferrer sponsored"
               data-en="Check Mac Mini M4 Pro 48GB on Amazon →"
-              class="px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs transition-colors"
+              class="ui-btn-primary text-xs"
             >
               Voir le Mac Mini M4 Pro 48 Go sur Amazon →
             </a>
             <a
               href={macMiniPro48.simulateHref}
               data-en="Simulate in calculator"
-              class="px-3 py-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 font-mono text-xs transition-colors"
+              class="ui-btn-secondary text-xs"
             >
               Simuler dans le calculateur
             </a>
@@ -228,25 +228,25 @@ const structuredData = [
         </div>
 
         <!-- Pick 3: MacBook Pro M4 Max 64GB / 128GB -->
-        <div class="surface-panel p-5 flex flex-col justify-between gap-4 border-l-4 border-l-sky-400">
-          <div class="space-y-2">
-            <div class="flex items-center justify-between gap-2">
+        <div class="ui-card p-6 flex flex-col justify-between gap-4">
+          <div class="space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
               <span
                 data-en="3. High-Bandwidth 70B Laptop (~$3,999)"
-                class="text-xs font-mono font-semibold text-sky-400 uppercase"
+                class="ui-badge font-semibold ink-accent"
               >
                 3. Portable Haute Vitesse 70B (~3 999 €)
               </span>
-              <span class="text-xs font-mono text-slate-400">
+              <span class="text-xs font-mono ink-muted tabular-nums">
                 64 GB ({mbpMax64.usableVramGb}G Metal) · 546 GB/s
               </span>
             </div>
-            <h3 class="text-lg font-bold text-slate-100">{mbpMax64.hardware.name}</h3>
-            <p data-lang-only="fr" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              Avec <strong>546 Go/s</strong> (2× plus rapide que le M4 Pro) et <strong>48 Go GPU par défaut</strong> (55 Go via <code class="text-amber-300">sysctl</code>), il avale {benchmarks.model70b.name} en Q4_K_M sur batterie et propulse {benchmarks.model32b.name} à <strong>~{mbpMax64.eval32b.estimated_tokens_per_sec} tok/s</strong>.
+            <h3 class="text-lg font-bold ink-primary">{mbpMax64.hardware.name}</h3>
+            <p data-lang-only="fr" class="text-xs sm:text-sm ink-secondary leading-relaxed">
+              Avec <strong class="ink-primary">546 Go/s</strong> (2× plus rapide que le M4 Pro) et <strong class="ink-primary">48 Go GPU par défaut</strong> (55 Go via <code class="px-1.5 py-0.5 rounded ui-well font-mono text-xs ink-primary">sysctl</code>), il exécute {benchmarks.model70b.name} en Q4_K_M sur batterie et propulse {benchmarks.model32b.name} à <strong class="ink-primary">~{mbpMax64.eval32b.estimated_tokens_per_sec} tok/s</strong>.
             </p>
-            <p data-lang-only="en" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              With <strong>546 GB/s</strong> bandwidth (2× M4 Pro) and <strong>48 GB default Metal VRAM</strong> (55 GB via <code class="text-amber-300">sysctl</code>), it runs {benchmarks.model70b.name} in Q4_K_M entirely on battery and drives {benchmarks.model32b.name} at <strong>~{mbpMax64.eval32b.estimated_tokens_per_sec} tok/s</strong>.
+            <p data-lang-only="en" class="text-xs sm:text-sm ink-secondary leading-relaxed">
+              With <strong class="ink-primary">546 GB/s</strong> bandwidth (2× M4 Pro) and <strong class="ink-primary">48 GB default Metal VRAM</strong> (55 GB via <code class="px-1.5 py-0.5 rounded ui-well font-mono text-xs ink-primary">sysctl</code>), it runs {benchmarks.model70b.name} in Q4_K_M entirely on battery and drives {benchmarks.model32b.name} at <strong class="ink-primary">~{mbpMax64.eval32b.estimated_tokens_per_sec} tok/s</strong>.
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-2.5 pt-1">
@@ -255,14 +255,14 @@ const structuredData = [
               target="_blank"
               rel="noopener noreferrer sponsored"
               data-en="Check MacBook Pro M4 Max on Amazon →"
-              class="px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs transition-colors"
+              class="ui-btn-primary text-xs"
             >
               Voir le MacBook Pro M4 Max sur Amazon →
             </a>
             <a
               href={mbpMax64.simulateHref}
               data-en="Simulate in calculator"
-              class="px-3 py-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 font-mono text-xs transition-colors"
+              class="ui-btn-secondary text-xs"
             >
               Simuler dans le calculateur
             </a>
@@ -270,25 +270,25 @@ const structuredData = [
         </div>
 
         <!-- Pick 4: Mac Studio Ultra + External Thunderbolt NVMe Tip -->
-        <div class="surface-panel p-5 flex flex-col justify-between gap-4 border-l-4 border-l-purple-400">
-          <div class="space-y-2">
-            <div class="flex items-center justify-between gap-2">
+        <div class="ui-card p-6 flex flex-col justify-between gap-4">
+          <div class="space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
               <span
-                data-en="4. Frontier 192–256GB & Storage Hack"
-                class="text-xs font-mono font-semibold text-purple-300 uppercase"
+                data-en="4. Frontier 192–256GB & Storage Strategy"
+                class="ui-badge font-semibold ink-accent"
               >
                 4. Station 192–256 Go &amp; Astuce Stockage Apple
               </span>
-              <span class="text-xs font-mono text-slate-400">
+              <span class="text-xs font-mono ink-muted tabular-nums">
                 256 GB ({studioUltra.usableVramGb}G Metal) · 819 GB/s
               </span>
             </div>
-            <h3 class="text-lg font-bold text-slate-100">{studioUltra.hardware.name}</h3>
-            <p data-lang-only="fr" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              Exécute <strong>{studioUltra.compatibleCount}/{studioUltra.totalCatalogModels} modèles</strong> (dont Qwen3-235B-A22B) en local ! <strong>Astuce budget Apple :</strong> ne payez jamais l'option SSD interne Apple hors de prix — stockez vos fichiers GGUF sur un <strong>SSD externe NVMe Thunderbolt 2 To (~160 €)</strong> à 3 800 Mo/s.
+            <h3 class="text-lg font-bold ink-primary">{studioUltra.hardware.name}</h3>
+            <p data-lang-only="fr" class="text-xs sm:text-sm ink-secondary leading-relaxed">
+              Exécute <strong class="ink-primary">{studioUltra.compatibleCount}/{studioUltra.totalCatalogModels} modèles</strong> (dont Qwen3-235B-A22B) en local. <strong class="ink-primary">Astuce budget Apple :</strong> évitez l'option SSD interne Apple coûteuse et stockez vos fichiers GGUF sur un <strong class="ink-primary">SSD externe NVMe Thunderbolt 2 To (~160 €)</strong> à 3 800 Mo/s.
             </p>
-            <p data-lang-only="en" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              Runs <strong>{studioUltra.compatibleCount}/{studioUltra.totalCatalogModels} catalog models</strong> (including Qwen3-235B-A22B) locally! <strong>Pro budget tip:</strong> never overpay for Apple internal SSD tiers — store your `~/.ollama/models` library on an external <strong>2TB Thunderbolt NVMe SSD (~$159)</strong> at 3,800 MB/s.
+            <p data-lang-only="en" class="text-xs sm:text-sm ink-secondary leading-relaxed">
+              Runs <strong class="ink-primary">{studioUltra.compatibleCount}/{studioUltra.totalCatalogModels} catalog models</strong> (including Qwen3-235B-A22B) locally. <strong class="ink-primary">Pro budget tip:</strong> skip expensive Apple internal SSD tiers and store your <code class="px-1 py-0.5 rounded ui-well font-mono text-xs ink-primary">~/.ollama/models</code> library on an external <strong class="ink-primary">2TB Thunderbolt NVMe SSD (~$159)</strong> at 3,800 MB/s.
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-2.5 pt-1">
@@ -297,7 +297,7 @@ const structuredData = [
               target="_blank"
               rel="noopener noreferrer sponsored"
               data-en="Check 2TB Thunderbolt NVMe SSD (~$159) →"
-              class="px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs transition-colors"
+              class="ui-btn-primary text-xs"
             >
               Voir SSD Externe Thunderbolt 2 To (~160 €) →
             </a>
@@ -306,7 +306,7 @@ const structuredData = [
               target="_blank"
               rel="noopener noreferrer sponsored"
               data-en="Or rent Cloud H100/A100 on RunPod →"
-              class="px-3.5 py-2 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 font-semibold text-xs transition-colors"
+              class="ui-btn-secondary text-xs"
             >
               Ou louer A100/H200 sur RunPod →
             </a>
@@ -321,15 +321,15 @@ const structuredData = [
         <h2
           id="mac-matrix-heading"
           data-en="Complete Apple Silicon & Unified Memory Matrix (Q4_K_M @ 8,192 Tokens)"
-          class="text-2xl font-bold text-slate-100"
+          class="text-2xl font-bold ink-primary"
         >
           Matrice complète Apple Silicon &amp; Mémoire Unifiée (Q4_K_M · Contexte 8K)
         </h2>
         <p
           data-en="Includes default macOS Metal usable ceiling, tuned sysctl ceiling, and AMD Strix Halo 128GB unified Mini-PC comparison."
-          class="text-sm text-slate-400"
+          class="text-sm ink-secondary"
         >
-          Inclut le plafond Metal par défaut de macOS, le plafond débloqué via <code class="text-slate-300">sysctl</code> et le comparatif Mini-PC AMD Strix Halo 128 Go.
+          Inclut le plafond Metal par défaut de macOS, le plafond débloqué via <code class="px-1 py-0.5 rounded ui-well font-mono text-xs ink-primary">sysctl</code> et le comparatif Mini-PC AMD Strix Halo 128 Go.
         </p>
       </div>
 
@@ -372,71 +372,71 @@ const structuredData = [
                       <div class="flex flex-col">
                         <a
                           href={r.simulateHref}
-                          class="font-semibold hover:text-emerald-300 transition-colors"
+                          class="font-semibold ink-primary hover:underline underline-offset-2"
                         >
                           {r.hardware.name}
                         </a>
-                        <span class="text-[11px] font-mono text-slate-400 font-normal">
+                        <span class="text-[11px] font-mono ink-muted font-normal tabular-nums">
                           ~${r.hardware.approx_price_usd} · {r.compatibleCount}/{r.totalCatalogModels} LLMs OK
                         </span>
                       </div>
                     </th>
-                    <td class="font-mono text-xs text-slate-200">
+                    <td class="font-mono text-xs ink-primary tabular-nums">
                       <strong>{r.hardware.vram_gb} GB</strong> →{" "}
-                      <span class="text-emerald-300">{r.usableVramGb}G</span>
-                      <span class="block text-[11px] text-slate-400">
+                      <span class="ink-accent font-semibold">{r.usableVramGb}G</span>
+                      <span class="block text-[11px] ink-muted">
                         max sysctl: {r.tunedVramGb} GB
                       </span>
                     </td>
-                    <td class="font-mono text-xs text-slate-200">
+                    <td class="font-mono text-xs ink-primary tabular-nums">
                       <strong>{r.hardware.bandwidth_gbps} GB/s</strong>
                     </td>
-                    <td class="font-mono text-xs text-emerald-300 font-semibold">
+                    <td class="font-mono text-xs ink-primary font-semibold tabular-nums">
                       ~{r.eval8b.estimated_tokens_per_sec} tok/s
                     </td>
-                    <td class="font-mono text-xs text-slate-200">
+                    <td class="font-mono text-xs ink-primary tabular-nums">
                       {r.eval32b.fits_in_vram ? (
                         <span>
                           ~{r.eval32b.estimated_tokens_per_sec} t/s{" "}
-                          <span class="text-amber-300">
+                          <span class="ink-accent font-semibold">
                             (MoE ~{r.evalMoe30b.estimated_tokens_per_sec} t/s)
                           </span>
                         </span>
                       ) : r.evalMoe30b.fits_in_vram ? (
-                        <span class="text-amber-300">
+                        <span class="ink-accent font-semibold">
                           MoE ~{r.evalMoe30b.estimated_tokens_per_sec} tok/s
                         </span>
                       ) : (
-                        <span class="text-slate-500" data-en="Overflow">
+                        <span class="ink-muted" data-en="Overflow">
                           Débordement
                         </span>
                       )}
                     </td>
-                    <td class="font-mono text-xs">
+                    <td class="font-mono text-xs tabular-nums">
                       {r.eval70b.fits_in_vram ? (
-                        <span class="text-emerald-300 font-semibold">
+                        <span class="ink-accent font-semibold">
                           ~{r.eval70b.estimated_tokens_per_sec} tok/s
                         </span>
                       ) : (
-                        <span data-en={pres70En.shortLabel} class="text-slate-500">
+                        <span data-en={pres70En.shortLabel} class="ink-muted">
                           {pres70.shortLabel}
                         </span>
                       )}
                     </td>
-                    <td class="text-xs font-mono">
+                    <td class="text-xs">
                       <div class="flex flex-wrap items-center gap-2">
                         <a
                           href={r.amazonUrl}
                           target="_blank"
                           rel="noopener noreferrer sponsored"
-                          class="px-2.5 py-1 rounded bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 border border-amber-500/40 font-semibold transition-colors"
+                          class="ui-btn-soft"
                         >
                           Amazon ↗
                         </a>
                         <a
                           href={r.simulateHref}
                           data-en="Test"
-                          class="text-slate-300 hover:text-emerald-300 underline underline-offset-2"
+                          class="ink-secondary hover:underline underline-offset-2 font-medium"
                         >
                           Tester
                         </a>
@@ -452,20 +452,28 @@ const structuredData = [
     </section>
 
     <!-- macOS Metal Wired Limit Explainer -->
-    <section class="surface-panel p-6 sm:p-8 space-y-4">
+    <section class="ui-card p-6 sm:p-8 space-y-4">
       <h2
         data-en="Understanding macOS iogpu.wired_limit_mb (Unlocking 85% Unified Memory Safely)"
-        class="text-xl sm:text-2xl font-bold text-slate-100"
+        class="text-xl sm:text-2xl font-bold ink-primary"
       >
-        Comprendre <code class="text-amber-300">iogpu.wired_limit_mb</code> sur macOS (Débloquer ~85 % de RAM en sécurité)
+        Comprendre <code class="px-1.5 py-0.5 rounded ui-well font-mono text-base sm:text-lg ink-primary">iogpu.wired_limit_mb</code> sur macOS (Débloquer ~85 % de RAM en sécurité)
       </h2>
-      <p data-lang-only="fr" class="text-sm text-slate-300 leading-relaxed">
+      <p data-lang-only="fr" class="text-sm ink-secondary leading-relaxed">
         Par défaut, macOS empêche Metal d'allouer plus de ~72 % à 75 % de la mémoire unifiée afin d'éviter tout gel de WindowServer. Si un modèle 70B (~42.5 Go en Q4_K_M) déborde de peu sur un Mac 64 Go (plafond par défaut ~48 Go avec grand contexte), notre calculateur génère automatiquement la commande temporaire exacte (réinitialisée au redémarrage) tout en gardant au moins 6 Go réservés à macOS :
       </p>
-      <p data-lang-only="en" class="text-sm text-slate-300 leading-relaxed">
+      <p data-lang-only="en" class="text-sm ink-secondary leading-relaxed">
         Out of the box, macOS caps Metal GPU wired allocations at ~72–75% of unified RAM to protect WindowServer from kernel memory pressure. Whenever a model sits between the default 75% cap and a safe 85% ceiling (keeping at least 6 GB reserved for macOS), our calculator automatically generates the exact non-persistent command (resets cleanly on reboot):
       </p>
-      <pre class="overflow-x-auto text-xs sm:text-sm text-amber-300 bg-[#0b0e11] rounded-xl p-4 border border-slate-800"><code>sudo sysctl iogpu.wired_limit_mb=55296  # Example for 64GB Mac (leaves ~10GB for macOS)</code></pre>
+      <div class="terminal-block">
+        <div class="terminal-header">
+          <span class="font-mono">macOS Terminal · Metal Wired Limit</span>
+          <span class="font-mono text-[11px]" data-en="Resets automatically on reboot">
+            Réinitialisé au redémarrage
+          </span>
+        </div>
+        <pre class="terminal-code"><code>sudo sysctl iogpu.wired_limit_mb=55296  # Example for 64GB Mac (leaves ~10GB for macOS)</code></pre>
+      </div>
     </section>
 
     <section class="space-y-4">
