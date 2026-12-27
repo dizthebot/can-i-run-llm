@@ -36,9 +36,10 @@ export const GET: APIRoute = ({ site }) => {
       return `- [${pair.model.name} on ${pair.hardware.name}](${origin}/run/${slug})`;
     }),
     "",
-    "## Sister Deterministic Engineering Tools",
-    "- [Switch-to-EU](https://switch-to-eu.jybzer.workers.dev/): French 2026-2027 Factur-X e-invoicing (159 DGFiP Approved Platforms) & European GDPR SaaS alternatives simulator.",
-    "- [Can-I-3D-Print](https://can-i-3d-print.jybzer.workers.dev/): 3D Printer × Filament compatibility, Bambu AMS anti-jam checker & free OrcaSlicer .JSON preset engine.",
+    "## Sister Can I ? Hardware Compatibility Calculators",
+    "- [Can I ? Hardware Hub](https://can-i.jybzer.workers.dev/): Central portal for all 3 Can I ? hardware compatibility calculators.",
+    "- [Can-I-Self-Host](https://can-i-self-host.jybzer.workers.dev/): Quiet Mini-PC & NAS × 39 free self-hosted apps compatibility, electricity cost & Ready-to-Run .ZIP compiler.",
+    "- [Can-I-3D-Print](https://can-i-3d-print.jybzer.workers.dev/): 3D Printer × Filament compatibility, Bambu AMS anti-jam checker & OrcaSlicer .JSON preset engine.",
     "",
   ];
 
