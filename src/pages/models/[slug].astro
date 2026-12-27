@@ -257,6 +257,14 @@ const structuredData = [
           >
             Ouvrir dans le simulateur interactif →
           </a>
+          <button
+            type="button"
+            data-activate-tab="model-cli-tab-pack"
+            data-en="1-Click Visual Pack (14.90 €) →"
+            class="ui-btn-amber text-xs text-center"
+          >
+            Pack Visuel 1-Clic (14,90 €) →
+          </button>
           <a
             href={`https://huggingface.co/${model.hf_repo_id}`}
             target="_blank"
@@ -270,7 +278,7 @@ const structuredData = [
 
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
         <div class="ui-well p-4">
-          <span class="text-xs font-medium ink-muted block">VRAM Q4_K_M (8K)</span>
+          <span class="foundry-kicker block">VRAM Q4_K_M (8K)</span>
           <strong
             data-en={`${q4Vram8k} GB`}
             class="text-xl sm:text-2xl font-mono font-bold tabular-nums ink-accent mt-1 block"
@@ -280,10 +288,10 @@ const structuredData = [
         </div>
         <div class="ui-well p-4">
           <span
-            data-en="Native FP16 VRAM (8K)"
-            class="text-xs font-medium ink-muted block"
+            data-en="NATIVE FP16 VRAM (8K)"
+            class="foundry-kicker block"
           >
-            VRAM FP16 Natif (8K)
+            VRAM FP16 NATIF (8K)
           </span>
           <strong
             data-en={`${quantRows[0]?.total8k} GB`}
@@ -294,10 +302,10 @@ const structuredData = [
         </div>
         <div class="ui-well p-4">
           <span
-            data-en="KV-Cache Layout"
-            class="text-xs font-medium ink-muted block"
+            data-en="KV-CACHE LAYOUT"
+            class="foundry-kicker block"
           >
-            Structure KV-Cache
+            STRUCTURE KV-CACHE
           </span>
           <strong class="text-base sm:text-lg font-mono font-semibold tabular-nums ink-primary mt-1 block">
             {model.architecture.attention_type === "mla"
@@ -307,10 +315,10 @@ const structuredData = [
         </div>
         <div class="ui-well p-4">
           <span
-            data-en="Minimum GPU (Q4_K_M)"
-            class="text-xs font-medium ink-muted block"
+            data-en="MINIMUM GPU (Q4_K_M)"
+            class="foundry-kicker block"
           >
-            GPU Minimal (Q4_K_M)
+            GPU MINIMAL (Q4_K_M)
           </span>
           <strong
             {...(!cheapestQ4 ? { "data-en": "Cloud Cluster / Multi-GPU" } : {})}

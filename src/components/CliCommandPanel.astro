@@ -18,153 +18,225 @@ const {
 const ollamaId = `${idPrefix}-ollama-code`;
 const llamaId = `${idPrefix}-llamacpp-code`;
 const sysctlId = `${idPrefix}-sysctl-code`;
+const cliTabId = `${idPrefix}-tab-cli`;
+const packTabId = `${idPrefix}-tab-pack`;
 ---
 
-<section class="ui-card p-5 sm:p-6 space-y-5">
-  <div class="flex flex-wrap items-baseline justify-between gap-2 pb-3 border-b border-[var(--border-subtle)]">
-    <h2
-      class="text-base sm:text-lg font-semibold ink-primary"
-      data-en="Run This Model Locally for Free"
-    >
-      Installer et lancer ce modèle gratuitement en local
-    </h2>
-    <span
-      class="text-xs ink-muted"
-      data-en="100% private & offline once downloaded"
-    >
-      Exécution 100 % privée et hors-ligne après téléchargement
-    </span>
-  </div>
-
-  <!-- Smartphone / Tablet App Guide -->
+<section id={`${idPrefix}-panel`} class="ui-card overflow-hidden">
+  <!-- Accessible Dual-Mode Launch Tablist (CLI Free vs 1-Click Visual Pack 14,90 €) -->
   <div
-    id={`${idPrefix}-mobile-box`}
-    hidden={!isMobileDevice}
-    class="ui-well p-4 space-y-2"
+    role="tablist"
+    aria-label="Méthode d'installation locale"
+    data-en-aria="Local installation mode"
+    class="foundry-tablist"
   >
-    <p
-      class="text-xs sm:text-sm font-semibold ink-primary"
-      data-en="Running on iPhone, iPad, or Android (No command line)"
+    <button
+      type="button"
+      role="tab"
+      id={cliTabId}
+      aria-selected="true"
+      tabindex="0"
+      class="foundry-tab"
     >
-      Utilisation sur iPhone, iPad ou Android (sans ligne de commande)
-    </p>
-    <p data-lang-only="fr" class="text-xs sm:text-sm ink-secondary leading-relaxed">
-      1. Installez l'application gratuite open-source <strong>PocketPal AI</strong> depuis l'App Store ou Google Play.<br />
-      2. Dans l'onglet <em>Models → Hugging Face</em>, recherchez <strong id={`${idPrefix}-mobile-model-fr`} class="ink-primary">{modelName}</strong> (variante <code>Q4_K_M</code>) pour l'utiliser hors-ligne.
-    </p>
-    <p data-lang-only="en" class="text-xs sm:text-sm ink-secondary leading-relaxed">
-      1. Install the free open-source <strong>PocketPal AI</strong> app from the App Store or Google Play.<br />
-      2. Open <em>Models → Hugging Face</em>, search for <strong id={`${idPrefix}-mobile-model-en`} class="ink-primary">{modelName}</strong> (<code>Q4_K_M</code> variant), download once, and chat offline.
-    </p>
+      <span class="font-mono text-xs ink-accent">&gt;_</span>
+      <span data-en="Developer Terminal · Free (Ollama / llama.cpp)">
+        Mode Terminal · Gratuit (Ollama / llama.cpp)
+      </span>
+    </button>
+
+    <button
+      type="button"
+      role="tab"
+      id={packTabId}
+      aria-selected="false"
+      tabindex="-1"
+      data-tab-tone="amber"
+      class="foundry-tab"
+    >
+      <span class="font-mono text-[10.5px] px-1.5 py-0.5 rounded bg-[var(--amber-soft)] border border-[var(--amber-border)] ink-amber">
+        1-CLIC
+      </span>
+      <span data-en="No-Terminal Visual & PDF Installer (14.90 €)">
+        Sans Terminal · Installateur Visuel &amp; PDF (14,90 €)
+      </span>
+    </button>
   </div>
 
-  <!-- Optional macOS Metal Memory Ceiling Command -->
-  <div
-    id={`${idPrefix}-sysctl-box`}
-    hidden={!commands.preRunSysctlCommand}
-    class="terminal-block"
-  >
-    <div class="terminal-header">
-      <span data-en="macOS Metal Memory Override (run once before launching)">
-        Déplafonnement mémoire Metal macOS (à exécuter avant le lancement)
-      </span>
-      <span class="copy-control">
-        <button
-          type="button"
-          class="copy-button"
-          {...({
-            command: "--copy",
-            commandfor: sysctlId,
-          } as Record<string, string>)}
+  <!-- TAB PANEL 1: Developer CLI (No padding on panel root per Modern Web Guidance hidden=until-found rule) -->
+  <div role="tabpanel" aria-labelledby={cliTabId}>
+    <div class="p-5 sm:p-6 space-y-4">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <h2
+          class="text-base font-bold ink-primary"
+          data-en="Deploy Locally via Command Line"
         >
-          <span class="icon-copy" aria-hidden="true">Copier</span>
-          <span class="icon-check" aria-hidden="true">✓</span>
-        </button>
-        <span class="copy-tip" role="status"></span>
-      </span>
-    </div>
-    <pre class="terminal-code"><code id={sysctlId}>{commands.preRunSysctlCommand ?? ""}</code></pre>
-  </div>
-
-  <!-- Primary Ollama Terminal Block -->
-  <div class="space-y-2">
-    <div class="flex flex-wrap items-center justify-between gap-2 text-xs ink-secondary">
-      <span>
-        <strong class="ink-primary font-semibold" data-en="Standard method (Ollama):">
-          Méthode recommandée (Ollama) :
-        </strong>{" "}
-        <span data-en="install the free runtime from">installez le moteur gratuit sur</span>{" "}
-        <a
-          href="https://ollama.com"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="ink-accent font-medium hover:underline"
+          Déploiement local en ligne de commande
+        </h2>
+        <span
+          class="font-mono text-xs ink-muted"
+          data-en="100% offline after initial weight pull"
         >
-          ollama.com
-        </a>{" "}
-        <span data-en="then run this command in your Terminal:">
-          puis exécutez cette commande dans votre Terminal :
-        </span>
-      </span>
-    </div>
-
-    <div class="terminal-block">
-      <div class="terminal-header">
-        <span class="font-mono text-[11px]">Terminal · Ollama (Windows / macOS / Linux)</span>
-        <span class="copy-control">
-          <button
-            type="button"
-            id={`${idPrefix}-copy-ollama-btn`}
-            class="copy-button"
-            {...({
-              command: "--copy",
-              commandfor: ollamaId,
-            } as Record<string, string>)}
-          >
-            <span class="icon-copy" aria-hidden="true">⧉</span>
-            <span class="icon-check" aria-hidden="true">✓</span>
-            <span data-en="Copy command">Copier</span>
-          </button>
-          <span class="copy-tip" role="status"></span>
+          100 % hors-ligne après téléchargement des poids
         </span>
       </div>
-      <pre class="terminal-code"><code id={ollamaId}>{commands.ollamaCommand}</code></pre>
-    </div>
-  </div>
 
-  <!-- Collapsible Developer Command (llama.cpp) -->
-  <details class="ui-well px-4 py-3">
-    <summary class="cursor-pointer select-none text-xs font-medium ink-secondary hover:ink-primary">
-      <span data-en="Developer CLI command (llama.cpp / llama-cli with explicit layer flags)">
-        Commande développeur avancée (llama.cpp / llama-cli avec paramètres de couches)
-      </span>
-    </summary>
-    <div class="pt-3">
-      <div class="terminal-block">
+      <!-- Smartphone / Tablet App Guide -->
+      <div
+        id={`${idPrefix}-mobile-box`}
+        hidden={!isMobileDevice}
+        class="ui-well p-4 space-y-2"
+      >
+        <p
+          class="text-xs sm:text-sm font-semibold ink-primary"
+          data-en="Running on iPhone, iPad, or Android (No command line)"
+        >
+          Utilisation sur iPhone, iPad ou Android (sans ligne de commande)
+        </p>
+        <p data-lang-only="fr" class="text-xs sm:text-sm ink-secondary leading-relaxed">
+          1. Installez l'application gratuite open-source <strong>PocketPal AI</strong> depuis l'App Store ou Google Play.<br />
+          2. Dans l'onglet <em>Models → Hugging Face</em>, recherchez <strong id={`${idPrefix}-mobile-model-fr`} class="ink-primary">{modelName}</strong> (variante <code>Q4_K_M</code>) pour l'utiliser hors-ligne.
+        </p>
+        <p data-lang-only="en" class="text-xs sm:text-sm ink-secondary leading-relaxed">
+          1. Install the free open-source <strong>PocketPal AI</strong> app from the App Store or Google Play.<br />
+          2. Open <em>Models → Hugging Face</em>, search for <strong id={`${idPrefix}-mobile-model-en`} class="ink-primary">{modelName}</strong> (<code>Q4_K_M</code> variant), download once, and chat offline.
+        </p>
+      </div>
+
+      <!-- Optional macOS Metal Memory Ceiling Command -->
+      <div
+        id={`${idPrefix}-sysctl-box`}
+        hidden={!commands.preRunSysctlCommand}
+        class="terminal-block"
+      >
         <div class="terminal-header">
-          <span class="font-mono text-[11px]">llama.cpp · llama-cli</span>
+          <span data-en="macOS Metal Wired Memory Override (run once)">
+            Déplafonnement mémoire Metal macOS (à exécuter avant lancement)
+          </span>
           <span class="copy-control">
             <button
               type="button"
-              id={`${idPrefix}-copy-llama-btn`}
               class="copy-button"
               {...({
                 command: "--copy",
-                commandfor: llamaId,
+                commandfor: sysctlId,
               } as Record<string, string>)}
             >
-              <span class="icon-copy" aria-hidden="true">⧉</span>
+              <span class="icon-copy" aria-hidden="true">Copier</span>
               <span class="icon-check" aria-hidden="true">✓</span>
-              <span data-en="Copy llama-cli">Copier</span>
             </button>
             <span class="copy-tip" role="status"></span>
           </span>
         </div>
-        <pre class="terminal-code"><code id={llamaId}>{commands.llamaCppCommand}</code></pre>
+        <pre class="terminal-code"><code id={sysctlId}>{commands.preRunSysctlCommand ?? ""}</code></pre>
+      </div>
+
+      <!-- Primary Ollama Terminal Block -->
+      <div class="space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs ink-secondary">
+          <span>
+            <strong class="ink-primary font-semibold" data-en="Recommended runtime (Ollama):">
+              Runtime recommandé (Ollama) :
+            </strong>{" "}
+            <span data-en="install from">installez le moteur sur</span>{" "}
+            <a
+              href="https://ollama.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="ink-accent font-medium hover:underline"
+            >
+              ollama.com
+            </a>{" "}
+            <span data-en="then paste into your Terminal:">
+              puis exécutez dans votre Terminal :
+            </span>
+          </span>
+        </div>
+
+        <div class="terminal-block">
+          <div class="terminal-header">
+            <span>SHELL · OLLAMA (WIN / MAC / LINUX)</span>
+            <span class="copy-control">
+              <button
+                type="button"
+                id={`${idPrefix}-copy-ollama-btn`}
+                class="copy-button"
+                {...({
+                  command: "--copy",
+                  commandfor: ollamaId,
+                } as Record<string, string>)}
+              >
+                <span class="icon-copy" aria-hidden="true">⧉</span>
+                <span class="icon-check" aria-hidden="true">✓</span>
+                <span data-en="Copy">Copier</span>
+              </button>
+              <span class="copy-tip" role="status"></span>
+            </span>
+          </div>
+          <pre class="terminal-code"><code id={ollamaId}>{commands.ollamaCommand}</code></pre>
+        </div>
+      </div>
+
+      <!-- Collapsible Developer Command (llama.cpp) -->
+      <details class="ui-well px-4 py-3">
+        <summary class="cursor-pointer select-none text-xs font-medium ink-secondary hover:ink-primary">
+          <span data-en="Low-level C++ flags (llama.cpp / llama-cli explicit GPU layers)">
+            Drapeaux bas-niveau C++ (llama.cpp / llama-cli avec couches GPU explicites)
+          </span>
+        </summary>
+        <div class="pt-3">
+          <div class="terminal-block">
+            <div class="terminal-header">
+              <span>LLAMA.CPP · LLAMA-CLI</span>
+              <span class="copy-control">
+                <button
+                  type="button"
+                  id={`${idPrefix}-copy-llama-btn`}
+                  class="copy-button"
+                  {...({
+                    command: "--copy",
+                    commandfor: llamaId,
+                  } as Record<string, string>)}
+                >
+                  <span class="icon-copy" aria-hidden="true">⧉</span>
+                  <span class="icon-check" aria-hidden="true">✓</span>
+                  <span data-en="Copy">Copier</span>
+                </button>
+                <span class="copy-tip" role="status"></span>
+              </span>
+            </div>
+            <pre class="terminal-code"><code id={llamaId}>{commands.llamaCppCommand}</code></pre>
+          </div>
+        </div>
+      </details>
+
+      <!-- Compact 1-Line CRO Bridge to Tab 2 for Non-CLI Visitors -->
+      <div class="ui-well-amber px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span
+          data-en="Prefer a 1-click visual installer + private offline PDF reader without touching the Terminal?"
+          class="ink-primary font-medium"
+        >
+          Vous préférez éviter le Terminal ? Installez l'interface visuelle + lecteur PDF privé en 1 clic.
+        </span>
+        <button
+          type="button"
+          data-activate-tab={packTabId}
+          data-en="Switch to 1-Click Pack (14.90 €) →"
+          class="font-mono font-semibold ink-amber hover:underline cursor-pointer shrink-0"
+        >
+          Voir le Pack 1-Clic (14,90 €) →
+        </button>
       </div>
     </div>
-  </details>
+  </div>
 
-  <!-- Lever #3: No-Code Turnkey Installer Option (Placed cleanly below free CLI commands) -->
-  <StarterPackCard idPrefix={`${idPrefix}-pack`} />
+  <!-- TAB PANEL 2: Turnkey 1-Click Starter Pack (Searchable via hidden="until-found") -->
+  <div
+    role="tabpanel"
+    aria-labelledby={packTabId}
+    {...({ hidden: "until-found" } as Record<string, string>)}
+  >
+    <div class="p-5 sm:p-6">
+      <StarterPackCard idPrefix={`${idPrefix}-pack`} />
+    </div>
+  </div>
 </section>

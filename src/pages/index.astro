@@ -168,21 +168,43 @@ const structuredData = {
   canonicalPath="/"
   structuredData={structuredData}
 >
-  <!-- Editorial Hero Header (No Biscuit Pills, Clean Typography) -->
-  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-7 sm:pt-10 pb-4">
-    <div class="max-w-3xl space-y-2.5">
-      <h1
-        data-en="Which Local AI Models Can Run on Your Device?"
-        class="text-[clamp(1.65rem,1.25rem+1.7vw,2.4rem)] font-bold ink-primary"
-      >
-        Quelle IA locale peut tourner sur votre appareil ?
-      </h1>
-      <p data-lang-only="fr" class="text-sm sm:text-base ink-secondary leading-relaxed max-w-2xl">
-        Vérifiez en deux secondes quelles intelligences artificielles gratuites et privées (<strong>Llama, Qwen, DeepSeek, Mistral, Gemma</strong>) fonctionnent sur votre <strong>PC, Mac ou smartphone</strong>, avec estimation réelle de la mémoire et de la vitesse de réponse.
-      </p>
-      <p data-lang-only="en" class="text-sm sm:text-base ink-secondary leading-relaxed max-w-2xl">
-        Check in two seconds which free, private AI assistants (<strong>Llama, Qwen, DeepSeek, Mistral, Gemma</strong>) run smoothly on your <strong>PC, Mac, or phone</strong>, with deterministic memory and response-speed benchmarks.
-      </p>
+  <!-- Silicon Foundry Hero Header (Zero Biscuit Pill, Pure Precision Typography) -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-9 pb-4">
+    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+      <div class="max-w-3xl space-y-2">
+        <p
+          data-en="LOCAL AI HARDWARE & MEMORY BENCHMARK"
+          class="foundry-kicker ink-accent"
+        >
+          BANC DE COMPATIBILITÉ MATÉRIELLE &amp; MÉMOIRE VRAM
+        </p>
+        <h1
+          data-en="Which Local AI Models Can Run on Your Silicon?"
+          class="text-[clamp(1.75rem,1.3rem+1.85vw,2.55rem)] font-bold ink-primary"
+        >
+          Quelle IA locale peut tourner sur votre matériel ?
+        </h1>
+        <p data-lang-only="fr" class="text-sm sm:text-[0.95rem] ink-secondary leading-relaxed max-w-2xl">
+          Calculez en temps réel l'empreinte VRAM exacte (poids GGUF + KV-Cache GQA/MLA + réserve OS) et la cadence en <strong>tokens/s</strong> de <strong>60 LLMs open-weights</strong> sur votre <strong>GPU NVIDIA/AMD, Mac Apple Silicon ou mobile</strong>.
+        </p>
+        <p data-lang-only="en" class="text-sm sm:text-[0.95rem] ink-secondary leading-relaxed max-w-2xl">
+          Compute exact physical VRAM footprint (GGUF weights + GQA/MLA KV-Cache + OS wired buffers) and real-world <strong>tokens/s</strong> throughput across <strong>60 open-weights LLMs</strong> on your <strong>NVIDIA/AMD GPU, Apple Silicon Mac, or phone</strong>.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 font-mono text-[11px] shrink-0">
+        <span class="ui-badge">
+          <strong class="ink-accent">{MODELS_CATALOG.length}</strong>
+          <span data-en="LLMs">LLMs</span>
+        </span>
+        <span class="ui-badge">
+          <strong class="ink-primary">{HARDWARE_CATALOG.length}</strong>
+          <span data-en="GPUs / Macs">GPUs / Macs</span>
+        </span>
+        <span class="ui-badge">
+          <span data-en="FP16 → IQ2_XXS">FP16 → IQ2_XXS</span>
+        </span>
+      </div>
     </div>
   </section>
 
@@ -332,40 +354,55 @@ const structuredData = {
           </select>
 
           <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
-            <span data-en="Quick presets:" class="text-[11px] ink-muted me-1">
-              Accès rapide :
-            </span>
             <button
               type="button"
-              data-quick-hw="android-phone-8gb"
-              data-en="Android"
+              data-quick-hw="rtx-3060-12gb"
               class="quick-hw-chip"
             >
-              Android
+              RTX 3060 12G
             </button>
             <button
               type="button"
-              data-quick-hw="iphone-8gb"
-              data-en="iPhone"
+              data-quick-hw="rtx-4090-24gb"
               class="quick-hw-chip"
             >
-              iPhone
-            </button>
-            <button
-              type="button"
-              data-quick-hw="laptop-cpu-16gb"
-              data-en="PC"
-              class="quick-hw-chip"
-            >
-              PC
+              RTX 4090 24G
             </button>
             <button
               type="button"
               data-quick-hw="mac-mini-m4-16gb"
-              data-en="Mac"
               class="quick-hw-chip"
             >
-              Mac
+              Mac M4 16G
+            </button>
+            <button
+              type="button"
+              data-quick-hw="macbook-pro-m4-max-64gb"
+              class="quick-hw-chip"
+            >
+              M4 Max 64G
+            </button>
+            <button
+              type="button"
+              data-quick-hw="rx-7900-xtx-24gb"
+              class="quick-hw-chip"
+            >
+              7900 XTX
+            </button>
+            <button
+              type="button"
+              data-quick-hw="laptop-cpu-16gb"
+              data-en="PC 16G"
+              class="quick-hw-chip"
+            >
+              PC 16G
+            </button>
+            <button
+              type="button"
+              data-quick-hw="iphone-8gb"
+              class="quick-hw-chip"
+            >
+              iPhone / Android
             </button>
           </div>
         </div>
@@ -610,16 +647,16 @@ const structuredData = {
         </div>
       </div>
 
-      <!-- RIGHT COLUMN: Cohesive Live Diagnostic, KPIs & Memory Breakdown -->
+      <!-- RIGHT COLUMN: Silicon Foundry Live Diagnostic, 24px VRAM Instrument & CRO Bridge -->
       <div class="lg:col-span-7 ui-card p-5 sm:p-6 space-y-5">
         <!-- Verdict Header -->
         <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[var(--border-subtle)]">
-          <div class="space-y-0.5">
+          <div class="space-y-1">
             <p
-              data-en="Compatibility Diagnostic"
-              class="text-xs font-medium ink-muted"
+              data-en="LIVE SILICON DIAGNOSTIC"
+              class="foundry-kicker"
             >
-              Diagnostic de compatibilité
+              DIAGNOSTIC MATÉRIEL TEMPS RÉEL
             </p>
             <h2
               id="live-verdict-title"
@@ -633,7 +670,7 @@ const structuredData = {
             <span
               id="live-status-badge"
               class:list={[
-                "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap",
+                "inline-flex items-center gap-1.5 px-3 py-1 rounded-md font-mono text-xs font-semibold whitespace-nowrap",
                 initialStatus.badgeClass,
               ]}
             >
@@ -680,18 +717,18 @@ const structuredData = {
           Exécution ultra-fluide : le modèle génère du texte bien plus vite que la vitesse de lecture humaine, sans aucun ralentissement.
         </p>
 
-        <!-- Clean 3-Metric Tabular KPI Strip -->
+        <!-- 3-Metric Tabular Telemetry Readout -->
         <div class="ui-well grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[var(--border-subtle)]">
           <div class="p-3.5 sm:p-4">
             <span
-              data-en="Estimated Speed"
-              class="text-xs ink-muted block"
+              data-en="THROUGHPUT"
+              class="foundry-kicker block"
             >
-              Vitesse estimée
+              CADENCE RÉELLE
             </span>
             <span
               id="live-speed-value"
-              class="text-xl sm:text-2xl font-bold ink-primary tabular-nums mt-0.5 block"
+              class="text-xl sm:text-2xl font-bold ink-accent tabular-nums mt-1 block"
             >
               {initialWordsPerSec > 0
                 ? `~${initialWordsPerSec} mots/s`
@@ -699,7 +736,7 @@ const structuredData = {
             </span>
             <span
               id="live-speed-sub"
-              class="text-xs font-mono ink-muted tabular-nums block mt-0.5"
+              class="text-xs font-mono ink-secondary tabular-nums block mt-0.5"
             >
               ~{initialResult.estimated_tokens_per_sec} tok/s
             </span>
@@ -707,12 +744,12 @@ const structuredData = {
 
           <div class="p-3.5 sm:p-4">
             <span
-              data-en="Memory Footprint"
-              class="text-xs ink-muted block"
+              data-en="VRAM FOOTPRINT"
+              class="foundry-kicker block"
             >
-              Empreinte mémoire
+              EMPREINTE VRAM
             </span>
-            <span class="text-xl sm:text-2xl font-bold ink-primary tabular-nums mt-0.5 block">
+            <span class="text-xl sm:text-2xl font-bold ink-primary tabular-nums mt-1 block">
               <span id="live-req-vram">{initialResult.memory.total_required_gb}</span>
               <span class="text-sm font-normal ink-muted"> / </span>
               <span id="live-usable-vram" class="text-base font-semibold ink-secondary">
@@ -722,88 +759,181 @@ const structuredData = {
             </span>
             <span
               id="live-util-pct"
-              class="text-xs font-mono ink-muted tabular-nums block mt-0.5"
+              class="text-xs font-mono ink-secondary tabular-nums block mt-0.5"
             >
-              {initialResult.memory.vram_utilization_pct}% de la mémoire dispo
+              {initialResult.memory.vram_utilization_pct}% mémoire exploitable
             </span>
           </div>
 
           <div class="p-3.5 sm:p-4">
             <span
-              data-en="Hardware Offload"
-              class="text-xs ink-muted block"
+              data-en="SILICON OFFLOAD"
+              class="foundry-kicker block"
             >
-              Accélération locale
+              COUCHES GPU
             </span>
             <span
               id="live-layers-value"
-              class="text-xl sm:text-2xl font-bold ink-primary tabular-nums mt-0.5 block"
+              class="text-xl sm:text-2xl font-bold ink-primary tabular-nums mt-1 block"
             >
               100 %
             </span>
             <span
               id="live-layers-sub"
-              class="text-xs font-mono ink-muted tabular-nums block mt-0.5"
+              class="text-xs font-mono ink-secondary tabular-nums block mt-0.5"
             >
               {initialResult.gpu_offload_layers}/{initialResult.total_layers} couches
             </span>
           </div>
         </div>
 
-        <!-- Proportional Memory Meter -->
-        <div class="space-y-2.5">
+        <!-- Precision 24px Graduated VRAM Instrument Gauge -->
+        <div class="space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span data-en="Memory Allocation Breakdown" class="font-medium ink-primary">
-              Répartition de la mémoire occupée
+            <span data-en="PHYSICAL MEMORY ALLOCATION" class="foundry-kicker ink-primary">
+              JAUGE D'ALLOCATION MÉMOIRE PHYSIQUE
             </span>
-            <span id="live-usable-suffix" class="ink-muted font-mono tabular-nums">
+            <span id="live-usable-suffix" class="ink-muted font-mono text-[11.5px] tabular-nums">
               {initialResult.memory.usable_vram_default_gb} Go exploitables sur {defaultHardware.vram_gb} Go physiques
             </span>
           </div>
 
-          <div class="h-3 w-full rounded-full bg-[var(--bg-muted)] overflow-hidden flex">
+          <div
+            id="vram-gauge-track"
+            class="vram-gauge-track"
+            data-overflow={initialResult.fits_in_vram ? "false" : "true"}
+          >
             <div
               id="bar-weights"
-              class="bg-blue-600 h-full transition-all duration-200"
+              class="vram-seg-weights"
               style={`width: ${Math.min(100, (initialResult.memory.weights_gb / Math.max(initialResult.memory.usable_vram_default_gb, initialResult.memory.total_required_gb)) * 100)}%`}
             ></div>
             <div
               id="bar-kv"
-              class="bg-teal-500 h-full transition-all duration-200"
+              class="vram-seg-kv"
               style={`width: ${Math.min(100, (initialResult.memory.kv_cache_gb / Math.max(initialResult.memory.usable_vram_default_gb, initialResult.memory.total_required_gb)) * 100)}%`}
             ></div>
             <div
               id="bar-overhead"
-              class="bg-slate-400 h-full transition-all duration-200"
+              class="vram-seg-overhead"
               style={`width: ${Math.min(100, (initialResult.memory.runtime_overhead_gb / Math.max(initialResult.memory.usable_vram_default_gb, initialResult.memory.total_required_gb)) * 100)}%`}
             ></div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs tabular-nums">
+          <div class="vram-ruler" aria-hidden="true">
+            <span>0%</span>
+            <span>25%</span>
+            <span>50%</span>
+            <span>75% OS</span>
+            <span>100% MAX</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 text-xs tabular-nums">
             <div class="flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-xs bg-blue-600 shrink-0"></span>
+              <span id="legend-dot-weights" class="w-2.5 h-2.5 rounded-xs bg-[#00d4aa] shrink-0"></span>
               <span class="ink-secondary">
-                <span data-en="Model weights:">Poids du modèle :</span>{" "}
+                <span data-en="GGUF weights:">Poids GGUF :</span>{" "}
                 <strong id="live-weights-gb" class="font-mono ink-primary">{initialResult.memory.weights_gb}</strong>{" "}
                 <span data-en="GB">Go</span>
               </span>
             </div>
             <div class="flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-xs bg-teal-500 shrink-0"></span>
+              <span class="w-2.5 h-2.5 rounded-xs bg-[#38bdf8] shrink-0"></span>
               <span class="ink-secondary">
-                <span data-en="Chat memory:">Mémoire discussion :</span>{" "}
+                <span data-en="KV-Cache:">KV-Cache :</span>{" "}
                 <strong id="live-kv-gb" class="font-mono ink-primary">{initialResult.memory.kv_cache_gb}</strong>{" "}
                 <span data-en="GB">Go</span>
               </span>
             </div>
             <div class="flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-xs bg-slate-400 shrink-0"></span>
+              <span class="w-2.5 h-2.5 rounded-xs bg-[#64748b] shrink-0"></span>
               <span class="ink-secondary">
-                <span data-en="System buffer:">Réserve système :</span>{" "}
+                <span data-en="OS buffer:">Buffer OS :</span>{" "}
                 <strong id="live-overhead-gb" class="font-mono ink-primary">{initialResult.memory.runtime_overhead_gb}</strong>{" "}
                 <span data-en="GB">Go</span>
               </span>
             </div>
+          </div>
+        </div>
+
+        <!-- CRO Above-the-Fold Contextual Action Bridge -->
+        <div
+          id="verdict-bridge-compatible"
+          hidden={!initialResult.fits_in_vram || initialResult.status === "slow"}
+          class="ui-well p-3.5 flex flex-wrap items-center justify-between gap-2.5"
+        >
+          <div class="space-y-0.5">
+            <span
+              data-en="READY TO DEPLOY ON YOUR HARDWARE"
+              class="foundry-kicker ink-accent block"
+            >
+              PRÊT À TOURNER SUR VOTRE MACHINE
+            </span>
+            <span
+              data-en="Choose free Terminal CLI or 1-Click Visual & PDF Installer:"
+              class="text-xs ink-secondary block"
+            >
+              Lancez gratuitement via Terminal ou en 1 clic sans ligne de commande :
+            </span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <a
+              href="#live-cli-panel"
+              data-activate-tab="live-cli-tab-cli"
+              data-en="Terminal CLI (Free) ↓"
+              class="ui-btn-secondary text-xs"
+            >
+              Commande CLI (Gratuit) ↓
+            </a>
+            <button
+              type="button"
+              data-activate-tab="live-cli-tab-pack"
+              data-en="1-Click Visual Pack (14.90 €) →"
+              class="ui-btn-amber text-xs"
+            >
+              Pack Visuel 1-Clic (14,90 €) →
+            </button>
+          </div>
+        </div>
+
+        <div
+          id="verdict-bridge-rescue"
+          hidden={initialResult.fits_in_vram && initialResult.status !== "slow"}
+          class="ui-well-amber p-4 space-y-3"
+        >
+          <div class="space-y-0.5">
+            <span
+              data-en="VRAM CAPACITY BOTTLENECK · INSTANT SOLUTIONS"
+              class="foundry-kicker ink-amber block"
+            >
+              DÉFICIT MÉMOIRE VRAM · SOLUTIONS IMMÉDIATES
+            </span>
+            <p
+              id="bridge-rescue-headline"
+              class="text-xs sm:text-sm font-semibold ink-primary"
+            >
+              {initialMonetization.hardwareOffer.title}
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <a
+              id="bridge-hw-cta"
+              href={initialMonetization.hardwareOffer.url}
+              target="_blank"
+              rel="sponsored noopener noreferrer"
+              class="ui-btn-amber text-xs"
+            >
+              {initialMonetization.hardwareOffer.ctaLabel} →
+            </a>
+            <a
+              id="bridge-cloud-cta"
+              href={initialMonetization.runpodUrl}
+              target="_blank"
+              rel="sponsored noopener noreferrer"
+              class="ui-btn-primary text-xs"
+            >
+              {initialMonetization.runpodCtaLabel} →
+            </a>
           </div>
         </div>
 
@@ -814,13 +944,13 @@ const structuredData = {
               initialResult.notes.length > 0 ? (
                 initialResult.notes.map((note) => (
                   <li class="flex items-start gap-2">
-                    <span class="ink-accent">•</span>
+                    <span class="ink-accent font-mono">›</span>
                     <span>{note}</span>
                   </li>
                 ))
               ) : (
                 <li class="flex items-start gap-2">
-                  <span class="ink-accent">•</span>
+                  <span class="ink-accent font-mono">›</span>
                   <span>
                     Ce modèle tient intégralement dans la mémoire rapide de votre appareil, sans swap disque.
                   </span>
@@ -829,7 +959,7 @@ const structuredData = {
             }
           </ul>
 
-          <div class="flex flex-wrap items-center gap-4 text-xs font-medium pt-1">
+          <div class="flex flex-wrap items-center gap-4 text-xs font-semibold pt-1">
             <a
               id="live-model-link"
               href={`/models/${defaultModel.slug}`}
@@ -1729,6 +1859,15 @@ const structuredData = {
               : isEn
                 ? "Too heavy"
                 : "Trop lourd";
+          speedEl.className = `text-xl sm:text-2xl font-bold tabular-nums mt-1 block ${
+            wordsPerSec > 0 ? "ink-accent" : "ink-amber"
+          }`;
+        }
+        const legendDotWeights = document.getElementById("legend-dot-weights");
+        if (legendDotWeights) {
+          legendDotWeights.style.backgroundColor = res.fits_in_vram
+            ? "#00d4aa"
+            : "#ef4444";
         }
         if (speedSubEl) {
           speedSubEl.textContent =
@@ -1825,6 +1964,10 @@ const structuredData = {
           res.memory.total_required_gb,
           0.5
         );
+        const gaugeTrack = document.getElementById("vram-gauge-track");
+        if (gaugeTrack) {
+          gaugeTrack.dataset["overflow"] = res.fits_in_vram ? "false" : "true";
+        }
         const barW = document.getElementById("bar-weights");
         const barKv = document.getElementById("bar-kv");
         const barOh = document.getElementById("bar-overhead");
@@ -1849,13 +1992,42 @@ const structuredData = {
             const li = document.createElement("li");
             li.className = "flex items-start gap-2";
             const bullet = document.createElement("span");
-            bullet.className = "ink-accent";
-            bullet.textContent = "•";
+            bullet.className = "ink-accent font-mono";
+            bullet.textContent = "›";
             const textSpan = document.createElement("span");
             textSpan.textContent = note;
             li.append(bullet, textSpan);
             notesList.append(li);
           }
+        }
+
+        // Update Above-the-Fold CRO Action Bridge inside Verdict Card
+        const bridgeCompat = document.getElementById(
+          "verdict-bridge-compatible"
+        );
+        const bridgeRescue = document.getElementById("verdict-bridge-rescue");
+        const bridgeRescueHeadline = document.getElementById(
+          "bridge-rescue-headline"
+        );
+        const bridgeHwCta = document.getElementById(
+          "bridge-hw-cta"
+        ) as HTMLAnchorElement | null;
+        const bridgeCloudCta = document.getElementById(
+          "bridge-cloud-cta"
+        ) as HTMLAnchorElement | null;
+        const needsRescue = !res.fits_in_vram || res.status === "slow";
+        if (bridgeCompat) bridgeCompat.hidden = needsRescue;
+        if (bridgeRescue) bridgeRescue.hidden = !needsRescue;
+        if (bridgeRescueHeadline) {
+          bridgeRescueHeadline.textContent = monetization.hardwareOffer.title;
+        }
+        if (bridgeHwCta) {
+          bridgeHwCta.href = monetization.hardwareOffer.url;
+          bridgeHwCta.textContent = `${monetization.hardwareOffer.ctaLabel} →`;
+        }
+        if (bridgeCloudCta) {
+          bridgeCloudCta.href = monetization.runpodUrl;
+          bridgeCloudCta.textContent = `${monetization.runpodCtaLabel} →`;
         }
 
         // Update Launch Panel
@@ -1908,12 +2080,12 @@ const structuredData = {
         if (monBadge) {
           monBadge.textContent = isRescue
             ? isEn
-              ? "Recommended Alternatives"
-              : "Alternatives recommandées"
+              ? "VRAM BOTTLENECK SOLUTIONS"
+              : "SOLUTIONS DÉFICIT VRAM"
             : isEn
-              ? "Hardware & Cloud Comparison"
-              : "Comparatif Cloud & Matériel";
-          monBadge.className = `inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium ${
+              ? "SILICON & CLOUD BENCHMARK OPTIONS"
+              : "COMPARATIF MATÉRIEL & CLOUD";
+          monBadge.className = `inline-flex items-center px-2.5 py-0.5 rounded font-mono text-[11px] font-semibold uppercase tracking-wider ${
             isRescue ? "status-badge--slow" : "status-badge--optimal"
           }`;
         }
@@ -1996,16 +2168,31 @@ const structuredData = {
 
             const speedCell = row.querySelector(".cell-speed");
             if (speedCell) {
-              speedCell.textContent =
-                rowRes.estimated_tokens_per_sec > 0
-                  ? `~${rowRes.estimated_tokens_per_sec} tok/s`
-                  : "—";
+              if (rowRes.estimated_tokens_per_sec > 0) {
+                const labelSpan = document.createElement("span");
+                labelSpan.className = "block ink-primary";
+                labelSpan.textContent = `~${rowRes.estimated_tokens_per_sec} tok/s`;
+                const barTrack = document.createElement("span");
+                barTrack.className =
+                  "block h-1.5 w-20 rounded-xs bg-[var(--bg-muted)] overflow-hidden mt-1";
+                const barFill = document.createElement("span");
+                barFill.className = "block h-full bg-[var(--accent-primary)]";
+                const ratio = Math.min(
+                  100,
+                  Math.max(8, (rowRes.estimated_tokens_per_sec / 120) * 100)
+                );
+                barFill.style.width = `${ratio}%`;
+                barTrack.append(barFill);
+                speedCell.replaceChildren(labelSpan, barTrack);
+              } else {
+                speedCell.textContent = "—";
+              }
             }
 
             const statusCell = row.querySelector(".cell-status");
             if (statusCell) {
               const badgeSpan = document.createElement("span");
-              badgeSpan.className = `inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${rowPres.badgeClass}`;
+              badgeSpan.className = `inline-flex items-center px-2.5 py-0.5 rounded-md font-mono text-xs font-medium ${rowPres.badgeClass}`;
               badgeSpan.textContent = rowPres.shortLabel;
               statusCell.replaceChildren(badgeSpan);
             }
