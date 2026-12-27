@@ -144,7 +144,7 @@ export default {
       return new Response("Not Found", { status: 404 });
     }
 
-    if (request.method !== "GET") {
+    if (request.method !== "GET" && request.method !== "HEAD") {
       return jsonResponse({ ok: false, error: "method_not_allowed" }, 405);
     }
 
@@ -187,7 +187,15 @@ export default {
     const stripeKey = env.STRIPE_RESTRICTED_KEY?.trim();
     const ghToken = env.PRIVATE_PACK_GH_TOKEN?.trim();
     if (!stripeKey || !ghToken) {
-      return jsonResponse({ ok: false, error: "delivery_not_configured" }, 503);
+      return jsonResponse(
+        {
+          ok: false,
+          error: "delivery_not_configured",
+          missingStripeKey: !stripeKey,
+          missingVaultToken: !ghToken,
+        },
+        503
+      );
     }
 
     let stripeLookup: Awaited<ReturnType<typeof fetchStripeSession>>;

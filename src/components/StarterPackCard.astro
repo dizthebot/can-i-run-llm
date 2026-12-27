@@ -8,8 +8,7 @@ interface Props {
 const { idPrefix = "pack" } = Astro.props;
 const pack = getStarterPackConfigFromEnv();
 const checkoutHref =
-  pack.checkoutUrl ??
-  "https://can-i-run-llm.jybzer.workers.dev/api/checkout?target=pack";
+  pack.checkoutUrl ?? "https://buy.stripe.com/6oUbJ38UP7SYacaeGh8Vi00";
 const dialogId = `${idPrefix}-starter-dialog`;
 const titleId = `${idPrefix}-starter-dialog-title`;
 ---
