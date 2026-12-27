@@ -1,5 +1,13 @@
 ---
+import "@fontsource-variable/space-grotesk";
+import "@fontsource/ibm-plex-mono/latin-400.css";
+import "@fontsource/ibm-plex-mono/latin-500.css";
+import "@fontsource/ibm-plex-mono/latin-600.css";
+import "@fontsource/ibm-plex-mono/latin-700.css";
+import "@fontsource/ibm-plex-mono/latin-ext-400.css";
+import "@fontsource/ibm-plex-mono/latin-ext-600.css";
 import "../styles/global.css";
+import SponsorSlotBanner from "../components/SponsorSlotBanner.astro";
 import { SEO_CONFIG } from "../lib/calculator.js";
 import { safeJsonForHtmlScript } from "../lib/security.js";
 
@@ -35,14 +43,14 @@ const canonicalUrl = `${siteOrigin}${cleanPath || "/"}`;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="dark" />
     <script is:inline>
       (function () {
         try {
           var cs = localStorage.getItem("color-scheme");
-          if (cs === "light" || cs === "dark") {
-            var metaCs = document.querySelector('meta[name="color-scheme"]');
-            if (metaCs) metaCs.setAttribute("content", cs);
+          var metaCs = document.querySelector('meta[name="color-scheme"]');
+          if (metaCs && (cs === "light" || cs === "dark")) {
+            metaCs.setAttribute("content", cs);
           }
         } catch (_) {}
         try {
@@ -100,13 +108,6 @@ const canonicalUrl = `${siteOrigin}${cleanPath || "/"}`;
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={`${siteOrigin}/og-banner.jpg`} />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
-      rel="stylesheet"
-    />
-
     {
       structuredData && (
         <script
@@ -125,29 +126,29 @@ const canonicalUrl = `${siteOrigin}${cleanPath || "/"}`;
       Aller au contenu principal
     </a>
 
-    <header class="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/92 backdrop-blur-md">
+    <header class="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/94 backdrop-blur-md">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-y-2.5 gap-x-4">
         <a
           href="/"
           id="nav-brand-link"
-          class="flex items-center gap-2.5 group focus:outline-none shrink-0"
+          class="flex items-center gap-3 group focus:outline-none shrink-0"
         >
-          <span class="w-8 h-8 rounded-lg bg-[var(--accent-soft)] border border-[var(--accent-border)] flex items-center justify-center text-[var(--accent-primary)] shrink-0">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <span class="w-9 h-9 rounded-md bg-[var(--bg-subtle)] border border-[var(--accent-border)] flex items-center justify-center text-[var(--accent-primary)] shrink-0 shadow-inner">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect x="4" y="4" width="16" height="16" rx="2" />
               <rect x="9" y="9" width="6" height="6" />
               <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3" />
             </svg>
           </span>
           <span class="flex flex-col">
-            <span class="font-semibold text-[0.95rem] sm:text-base tracking-tight ink-primary leading-none whitespace-nowrap">
-              Can I Run This LLM<span class="ink-accent">?</span>
+            <span class="font-bold text-base sm:text-[1.05rem] tracking-tight ink-primary leading-none whitespace-nowrap">
+              CAN I RUN THIS <span class="ink-accent">LLM</span><span class="ink-muted">?</span>
             </span>
             <span
-              data-en="Local AI Hardware & Memory Benchmark"
-              class="hidden xl:block text-[11px] ink-muted mt-1 whitespace-nowrap"
+              data-en="SILICON FOUNDRY · VRAM & BANDWIDTH LAB"
+              class="font-mono text-[10px] tracking-wider uppercase ink-muted mt-1 whitespace-nowrap"
             >
-              Compatibilité matérielle &amp; mémoire pour IA locales
+              SILICON FOUNDRY · BANC D'ESSAI VRAM &amp; GPU
             </span>
           </span>
         </a>
@@ -156,9 +157,9 @@ const canonicalUrl = `${siteOrigin}${cleanPath || "/"}`;
           <button
             type="button"
             id="theme-toggle-btn"
-            aria-label="Basculer le thème clair ou sombre"
-            data-en-aria="Toggle light or dark color theme"
-            class="w-8 h-8 inline-flex items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)] ink-secondary hover:ink-primary cursor-pointer transition-colors"
+            aria-label="Basculer entre Carbone Sombre et Aluminium Clair"
+            data-en-aria="Switch between Dark Carbon and Light Aluminum finish"
+            class="w-8 h-8 inline-flex items-center justify-center rounded-md border border-[var(--border-strong)] bg-[var(--bg-subtle)] ink-secondary hover:ink-primary cursor-pointer transition-colors"
           >
             <svg class="theme-icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="12" r="4" />
@@ -173,14 +174,14 @@ const canonicalUrl = `${siteOrigin}${cleanPath || "/"}`;
             role="group"
             aria-label="Sélecteur de langue"
             data-en-aria="Language switcher"
-            class="inline-flex items-center rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-subtle)] p-0.5 text-xs shrink-0"
+            class="inline-flex items-center rounded-md bg-[var(--bg-subtle)] border border-[var(--border-strong)] p-0.5 text-xs shrink-0"
           >
             <button
               type="button"
               data-set-lang="fr"
               data-active="true"
               aria-pressed="true"
-              class="lang-toggle-btn px-2 py-1 rounded-md transition-colors cursor-pointer"
+              class="lang-toggle-btn px-2 py-1 rounded-sm transition-colors cursor-pointer"
             >
               FR
             </button>
@@ -189,7 +190,7 @@ const canonicalUrl = `${siteOrigin}${cleanPath || "/"}`;
               data-set-lang="en"
               data-active="false"
               aria-pressed="false"
-              class="lang-toggle-btn px-2 py-1 rounded-md transition-colors cursor-pointer"
+              class="lang-toggle-btn px-2 py-1 rounded-sm transition-colors cursor-pointer"
             >
               EN
             </button>
@@ -199,38 +200,40 @@ const canonicalUrl = `${siteOrigin}${cleanPath || "/"}`;
         <nav
           aria-label="Navigation principale"
           data-en-aria="Main navigation"
-          class="w-full sm:w-auto sm:order-2 sm:ml-auto flex items-center justify-between sm:justify-end gap-1 sm:gap-2 pt-2 sm:pt-0 border-t border-[var(--border-subtle)] sm:border-t-0 text-xs sm:text-[0.8125rem] font-medium"
+          class="w-full sm:w-auto sm:order-2 sm:ml-auto flex items-center justify-between sm:justify-end gap-1 sm:gap-2 pt-2 sm:pt-0 border-t border-[var(--border-subtle)] sm:border-t-0 text-xs sm:text-[0.8125rem] font-semibold"
         >
           <a
             href="/#calculator"
             id="nav-calc-link"
-            data-en="Simulator"
+            data-en="Workbench"
             class="px-2.5 py-1.5 rounded-md ink-secondary hover:ink-primary hover:bg-[var(--bg-subtle)] transition-colors whitespace-nowrap"
           >
-            Simulateur
+            Banc d'essai
           </a>
           <a
             href="/#models-matrix"
             id="nav-models-link"
-            data-en="60 Models Matrix"
+            data-en="60-Model Matrix"
             class="px-2.5 py-1.5 rounded-md ink-secondary hover:ink-primary hover:bg-[var(--bg-subtle)] transition-colors whitespace-nowrap"
           >
-            Comparatif 60 IA
+            Matrice 60 IA
           </a>
           <a
             href="/guides/best-gpu-for-local-llm"
             id="nav-guides-link"
-            data-en="Hardware Guides"
-            class="px-2.5 py-1.5 rounded-md ink-accent bg-[var(--accent-soft)] border border-[var(--accent-border)] transition-colors whitespace-nowrap"
+            data-en="GPU & Mac Guides"
+            class="px-2.5 py-1.5 rounded-md ink-amber bg-[var(--amber-soft)] border border-[var(--amber-border)] hover:border-[var(--amber-primary)] transition-colors whitespace-nowrap"
           >
-            Guides matériel
+            Guides GPU &amp; Mac
           </a>
-          <code class="hidden lg:inline-flex items-center px-2.5 py-1 rounded-md bg-[var(--bg-subtle)] border border-[var(--border-subtle)] text-xs ink-secondary whitespace-nowrap">
-            npx can-i-run-this-llm
+          <code class="hidden xl:inline-flex items-center px-2.5 py-1 rounded-md bg-[var(--bg-subtle)] border border-[var(--border-subtle)] text-[11px] ink-secondary whitespace-nowrap">
+            $ npx can-i-run-this-llm
           </code>
         </nav>
       </div>
     </header>
+
+    {!noindex && <SponsorSlotBanner idPrefix="topbar-sponsor" variant="topbar" />}
 
     <main
       id="main-content"
@@ -242,35 +245,38 @@ const canonicalUrl = `${siteOrigin}${cleanPath || "/"}`;
 
     <footer class="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] mt-16">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid grid-cols-1 md:grid-cols-12 gap-8 text-xs ink-secondary">
-        <div class="md:col-span-6 space-y-2 max-w-xl">
-          <p
-            class="font-semibold ink-primary text-sm"
-            data-en="Can I Run This LLM? — Hardware & Memory Benchmark for Open-Weights AI"
-          >
-            Can I Run This LLM? — Référentiel matériel pour IA open-weights
-          </p>
+        <div class="md:col-span-6 space-y-2.5 max-w-xl">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-xs bg-[var(--accent-primary)]"></span>
+            <p
+              class="font-bold ink-primary text-sm tracking-tight"
+              data-en="CAN I RUN THIS LLM? — Open-Weights Silicon & VRAM Telemetry"
+            >
+              CAN I RUN THIS LLM? — Télémétrie VRAM &amp; Silicium pour IA Locales
+            </p>
+          </div>
           <p data-lang-only="fr" class="leading-relaxed">
-            Calculs déterministes basés sur les tenseurs réels Hugging Face (<code class="ink-primary">config.json</code> : GQA, MQA, DeepSeek MLA, experts actifs MoE) et les limites d'allocation système réelles (plafond Metal macOS <code class="ink-primary">iogpu.wired_limit_mb</code> ~72–75 % et réserves CUDA/Windows).
+            Calculs physiques déterministes dérivés des tenseurs officiels Hugging Face (<code class="ink-primary">config.json</code> : GQA, MQA, DeepSeek MLA, experts actifs MoE) et des plafonds d'allocation OS réels (Metal macOS <code class="ink-primary">iogpu.wired_limit_mb</code> ~72–75 % et réserves CUDA/WDDM).
           </p>
           <p data-lang-only="en" class="leading-relaxed">
-            Deterministic calculations derived from official Hugging Face <code class="ink-primary">config.json</code> tensors (GQA, MQA, DeepSeek MLA, active MoE experts) and real OS memory limits (macOS <code class="ink-primary">iogpu.wired_limit_mb</code> ~72–75% cap and CUDA/Windows runtime overhead).
+            Deterministic physical benchmarks derived from Hugging Face <code class="ink-primary">config.json</code> tensors (GQA, MQA, DeepSeek MLA, active MoE experts) and real OS allocation limits (macOS <code class="ink-primary">iogpu.wired_limit_mb</code> ~72–75% cap and CUDA/WDDM runtime buffers).
           </p>
           <p class="ink-muted pt-1" data-lang-only="fr">
-            Transparence : certains liens vers du matériel ou du GPU Cloud (RunPod / Amazon) sont affiliés afin de financer l'hébergement gratuit sans bannière publicitaire. En tant que Partenaire Amazon, nous réalisons un bénéfice sur les achats remplissant les conditions requises.
+            Transparence : certains liens vers du matériel ou du GPU Cloud (RunPod / Amazon) sont affiliés afin de financer cet instrument gratuit sans régie publicitaire intrusive. En tant que Partenaire Amazon, nous réalisons un bénéfice sur les achats remplissant les conditions requises.
           </p>
           <p class="ink-muted pt-1" data-lang-only="en">
-            Disclosure: select hardware and Cloud GPU links (RunPod / Amazon) are affiliate links supporting free ad-free hosting. As an Amazon Associate, we earn from qualifying purchases.
+            Disclosure: select hardware and Cloud GPU links (RunPod / Amazon) are affiliate links funding this ad-free engineering tool. As an Amazon Associate, we earn from qualifying purchases.
           </p>
         </div>
 
         <div class="md:col-span-3 space-y-2">
-          <p class="font-semibold ink-primary text-xs" data-en="Resources & Guides">
-            Ressources &amp; Guides
+          <p class="foundry-kicker" data-en="HARDWARE & BENCHMARKS">
+            MATÉRIEL &amp; GUIDES
           </p>
-          <ul class="space-y-1.5">
+          <ul class="space-y-1.5 pt-0.5">
             <li>
-              <a href="/" data-en="Interactive Simulator" class="hover:ink-primary hover:underline">
-                Simulateur interactif
+              <a href="/" data-en="Interactive VRAM Workbench" class="hover:ink-primary hover:underline">
+                Banc d'essai interactif
               </a>
             </li>
             <li>
@@ -284,8 +290,8 @@ const canonicalUrl = `${siteOrigin}${cleanPath || "/"}`;
               </a>
             </li>
             <li>
-              <a href="https://www.npmjs.com/package/can-i-run-this-llm" target="_blank" rel="noopener noreferrer" class="hover:ink-primary hover:underline">
-                Outil CLI (npx can-i-run-this-llm) ↗
+              <a href="https://www.npmjs.com/package/can-i-run-this-llm" target="_blank" rel="noopener noreferrer" class="hover:ink-primary hover:underline font-mono text-[11px]">
+                npx can-i-run-this-llm ↗
               </a>
             </li>
           </ul>
@@ -293,15 +299,15 @@ const canonicalUrl = `${siteOrigin}${cleanPath || "/"}`;
 
         <div class="md:col-span-3 space-y-3">
           <div class="space-y-1.5">
-            <p class="font-semibold ink-primary text-xs" data-en="Share Benchmark">
-              Partager ce rapport
+            <p class="foundry-kicker" data-en="SHARE REPORT">
+              PARTAGER CE RAPPORT
             </p>
-            <div class="flex flex-wrap items-center gap-1.5">
+            <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
               <a
                 href={`https://www.reddit.com/submit?url=${encodeURIComponent(canonicalUrl)}&title=${encodeURIComponent(enTitle ?? title)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="ui-badge hover:border-[var(--border-strong)] hover:ink-primary transition-colors"
+                class="ui-badge font-mono hover:border-[var(--border-strong)] hover:ink-primary transition-colors"
               >
                 Reddit
               </a>
@@ -309,22 +315,22 @@ const canonicalUrl = `${siteOrigin}${cleanPath || "/"}`;
                 href={`https://news.ycombinator.com/submitlink?u=${encodeURIComponent(canonicalUrl)}&t=${encodeURIComponent(enTitle ?? title)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="ui-badge hover:border-[var(--border-strong)] hover:ink-primary transition-colors"
+                class="ui-badge font-mono hover:border-[var(--border-strong)] hover:ink-primary transition-colors"
               >
-                Hacker News
+                HN
               </a>
               <a
                 href={`https://x.com/intent/tweet?url=${encodeURIComponent(canonicalUrl)}&text=${encodeURIComponent(enTitle ?? title)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="ui-badge hover:border-[var(--border-strong)] hover:ink-primary transition-colors"
+                class="ui-badge font-mono hover:border-[var(--border-strong)] hover:ink-primary transition-colors"
               >
-                X / Post
+                X
               </a>
             </div>
           </div>
 
-          <ul class="space-y-1 pt-1 border-t border-[var(--border-subtle)]">
+          <ul class="space-y-1 pt-2 border-t border-[var(--border-subtle)]">
             <li>
               <a
                 href="https://switch-to-eu.jybzer.workers.dev/"
@@ -352,9 +358,9 @@ const canonicalUrl = `${siteOrigin}${cleanPath || "/"}`;
                 Code source GitHub ↗
               </a>
             </li>
-            <li class="flex flex-wrap items-center gap-2">
+            <li class="flex flex-wrap items-center gap-2 font-mono text-[11px]">
               <a href="/sitemap-index.xml" class="hover:ink-primary hover:underline">
-                Sitemap XML
+                Sitemap
               </a>
               <span>·</span>
               <a href="/rss.xml" class="hover:ink-primary hover:underline">
@@ -395,50 +401,33 @@ const canonicalUrl = `${siteOrigin}${cleanPath || "/"}`;
           });
         });
 
-      // Modern Web Guidance: Two-state color-scheme override synced with <meta name="color-scheme">
+      // Dark-First Carbon / Light Brushed Aluminum color-scheme toggle
       const themeBtn = document.getElementById("theme-toggle-btn");
       const schemeMeta = document.querySelector<HTMLMetaElement>(
         'meta[name="color-scheme"]'
       );
 
-      function applySchemeMeta(stored: string | null): void {
+      function applySchemeMeta(mode: "dark" | "light"): void {
         if (!schemeMeta) return;
-        schemeMeta.content =
-          stored === "light" || stored === "dark" ? stored : "light dark";
+        schemeMeta.content = mode;
       }
 
       themeBtn?.addEventListener("click", () => {
-        const sysPref = window.matchMedia("(prefers-color-scheme: dark)").matches
-          ? "dark"
-          : "light";
-        let stored: string | null = null;
-        try {
-          stored = localStorage.getItem("color-scheme");
-        } catch {}
-        const current =
-          stored === "light" || stored === "dark" ? stored : sysPref;
+        const current = schemeMeta?.content === "light" ? "light" : "dark";
         const target = current === "dark" ? "light" : "dark";
-
+        applySchemeMeta(target);
         try {
-          if (target !== sysPref) {
-            localStorage.setItem("color-scheme", target);
-            applySchemeMeta(target);
-          } else {
-            localStorage.removeItem("color-scheme");
-            applySchemeMeta(null);
-          }
-        } catch {
-          applySchemeMeta(target);
-        }
+          localStorage.setItem("color-scheme", target);
+        } catch {}
       });
 
       window.addEventListener("storage", (e: StorageEvent) => {
-        if (e.key === "color-scheme") {
+        if (e.key === "color-scheme" && (e.newValue === "light" || e.newValue === "dark")) {
           applySchemeMeta(e.newValue);
         }
       });
 
-      // Modern Web Guidance: Invoker Commands (`command="--copy"`) with click & legacyCopy fallbacks
+      // Invoker Commands (`command="--copy"`) with click & legacyCopy fallbacks
       const copyTimers = new WeakMap<HTMLElement, ReturnType<typeof setTimeout>>();
       let lastAnnouncedMessage = "";
 
@@ -554,10 +543,63 @@ const canonicalUrl = `${siteOrigin}${cleanPath || "/"}`;
         });
       }
 
-      // Modern Web Guidance: Native <dialog closedby="any"> opener + Safari light-dismiss fallback
+      // Accessible Tablist Controller (CLI Free vs 14,90 € Turnkey Pack) + beforematch sync
+      function activateFoundryTab(tab: HTMLButtonElement, focusTab = false): void {
+        const tablist = tab.closest('[role="tablist"]');
+        if (!tablist) return;
+        const container = tablist.parentElement;
+        if (!container) return;
+
+        const tabs = Array.from(
+          tablist.querySelectorAll<HTMLButtonElement>('[role="tab"]')
+        );
+        const panels = Array.from(
+          container.querySelectorAll<HTMLElement>('[role="tabpanel"]')
+        );
+
+        for (const t of tabs) {
+          const isSelected = t === tab;
+          t.setAttribute("aria-selected", isSelected ? "true" : "false");
+          t.tabIndex = isSelected ? 0 : -1;
+        }
+
+        for (const panel of panels) {
+          const isMatch = panel.getAttribute("aria-labelledby") === tab.id;
+          if (isMatch) {
+            panel.removeAttribute("hidden");
+          } else {
+            panel.setAttribute("hidden", "until-found");
+          }
+        }
+
+        if (focusTab) {
+          tab.focus();
+        }
+      }
+
       document.addEventListener("click", (event: MouseEvent) => {
         if (event.defaultPrevented) return;
         const origin = event.target as Element | null;
+
+        const tabBtn = origin?.closest<HTMLButtonElement>('[role="tab"]');
+        if (tabBtn) {
+          activateFoundryTab(tabBtn, false);
+          return;
+        }
+
+        const switchTarget = origin?.closest<HTMLElement>("[data-activate-tab]");
+        if (switchTarget) {
+          const tabId = switchTarget.getAttribute("data-activate-tab");
+          const targetTab = tabId
+            ? (document.getElementById(tabId) as HTMLButtonElement | null)
+            : null;
+          if (targetTab) {
+            activateFoundryTab(targetTab, false);
+            targetTab.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          }
+          return;
+        }
+
         const trigger = origin?.closest<HTMLElement>("[data-open-dialog]");
         if (!trigger) return;
         const dialogId = trigger.getAttribute("data-open-dialog");
@@ -566,6 +608,38 @@ const canonicalUrl = `${siteOrigin}${cleanPath || "/"}`;
         if (dialog instanceof HTMLDialogElement && !dialog.open) {
           dialog.showModal();
         }
+      });
+
+      document.addEventListener("keydown", (event: KeyboardEvent) => {
+        if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+        const active = document.activeElement;
+        if (!(active instanceof HTMLButtonElement) || active.getAttribute("role") !== "tab") {
+          return;
+        }
+        const tablist = active.closest('[role="tablist"]');
+        if (!tablist) return;
+        const tabs = Array.from(
+          tablist.querySelectorAll<HTMLButtonElement>('[role="tab"]')
+        );
+        const idx = tabs.indexOf(active);
+        if (idx < 0) return;
+        event.preventDefault();
+        const nextIdx =
+          event.key === "ArrowRight"
+            ? (idx + 1) % tabs.length
+            : (idx - 1 + tabs.length) % tabs.length;
+        const nextTab = tabs[nextIdx];
+        if (nextTab) activateFoundryTab(nextTab, true);
+      });
+
+      document.querySelectorAll<HTMLElement>('[role="tabpanel"]').forEach((panel) => {
+        panel.addEventListener("beforematch", () => {
+          const labelId = panel.getAttribute("aria-labelledby");
+          const ownerTab = labelId
+            ? (document.getElementById(labelId) as HTMLButtonElement | null)
+            : null;
+          if (ownerTab) activateFoundryTab(ownerTab, false);
+        });
       });
 
       if (

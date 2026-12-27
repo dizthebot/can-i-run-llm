@@ -13,62 +13,115 @@ const dialogId = `${idPrefix}-starter-dialog`;
 const titleId = `${idPrefix}-starter-dialog-title`;
 ---
 
-<div class="ui-well p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-  <div class="space-y-1.5 max-w-2xl">
-    <div class="flex flex-wrap items-center gap-2">
-      <span
-        data-en="Turnkey Installer · Windows, macOS & Mobile"
-        class="ui-badge font-semibold ink-accent"
+<div class="space-y-4">
+  <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+    <div class="space-y-1.5 max-w-2xl">
+      <div class="flex flex-wrap items-center gap-2">
+        <span
+          data-en="TURNKEY ARCHIVE (.ZIP) · WINDOWS, MAC & MOBILE"
+          class="font-mono text-[10.5px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-[var(--amber-soft)] border border-[var(--amber-border)] ink-amber"
+        >
+          ARCHIVE CLÉ-EN-MAIN (.ZIP) · WINDOWS, MAC &amp; MOBILE
+        </span>
+        <span
+          data-en="One-time purchase · 0 €/mo subscription"
+          class="font-mono text-xs ink-muted"
+        >
+          Achat unique · 0 € d'abonnement
+        </span>
+      </div>
+
+      <h3
+        data-en="1-Click Visual Private AI & Offline Confidential PDF Reader"
+        class="text-base sm:text-lg font-bold ink-primary"
       >
-        Installateur clé-en-main · Windows, macOS &amp; Mobile
+        Installateur Visuel IA Privée &amp; Lecteur PDF Hors-Ligne en 1 Clic
+      </h3>
+
+      <p
+        data-en="Skip command lines completely: double-click once to install the optimal AI for your PC/Mac, open a clean ChatGPT-style offline window, and interrogate your private PDF contracts with Wi-Fi off."
+        class="text-xs sm:text-sm ink-secondary leading-relaxed"
+      >
+        Zéro ligne de commande : double-cliquez pour installer automatiquement le moteur calibré sur votre PC ou Mac, ouvrir une fenêtre de chat locale et analyser vos PDF confidentiels même Wi-Fi coupé.
+      </p>
+    </div>
+
+    <div class="flex flex-col sm:items-end gap-2 shrink-0">
+      <a
+        href={checkoutHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-en={`Download Turnkey Pack (${pack.priceEn}) →`}
+        class="ui-btn-amber whitespace-nowrap text-xs sm:text-sm"
+      >
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="7 10 12 15 17 10" />
+          <line x1="12" y1="15" x2="12" y2="3" />
+        </svg>
+        <span>Télécharger le Pack ({pack.priceFr}) →</span>
+      </a>
+
+      <button
+        type="button"
+        data-open-dialog={dialogId}
+        data-en="Inspect full ZIP manifest →"
+        class="font-mono text-xs ink-amber hover:underline underline-offset-2 cursor-pointer text-center sm:text-end font-semibold"
+      >
+        Inspecter les 4 fichiers inclus →
+      </button>
+    </div>
+  </div>
+
+  <!-- Tangible ZIP File Manifest Preview -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+    <div class="ui-well p-3 space-y-1">
+      <span class="font-mono text-[11px] font-semibold ink-accent block">
+        01 · Install-AI.bat / .command
       </span>
       <span
-        data-en="One-time purchase · No subscription"
-        class="text-xs ink-muted"
+        data-en="Auto-detects RAM, installs runtime & places shortcut on Desktop."
+        class="ink-secondary block leading-snug"
       >
-        Achat unique · Sans abonnement
+        Détecte votre RAM, installe le modèle optimal et crée l'icône Bureau.
       </span>
     </div>
 
-    <p
-      data-en="Prefer a visual setup without touching the Terminal? Get the 1-Click Private AI & Offline PDF Pack"
-      class="text-sm font-semibold ink-primary"
-    >
-      Vous préférez éviter le Terminal ? Téléchargez le Pack IA Privée &amp; Lecteur PDF en 1 Clic
-    </p>
+    <div class="ui-well p-3 space-y-1">
+      <span class="font-mono text-[11px] font-semibold ink-accent block">
+        02 · Private-PDF-Workspace
+      </span>
+      <span
+        data-en="Visual chat window + local PDF reader (100% air-gapped)."
+        class="ink-secondary block leading-snug"
+      >
+        Interface visuelle type ChatGPT + analyse locale de vos PDF privés.
+      </span>
+    </div>
 
-    <p
-      data-en="Automated Windows (.bat) & Mac (.command) installer, local ChatGPT-style desktop window, offline confidential PDF reader, and 50 calibrated prompts."
-      class="text-xs ink-secondary leading-relaxed"
-    >
-      Script d'installation automatique PC &amp; Mac, interface visuelle type ChatGPT hors-ligne, lecture privée de vos documents PDF et 50 prompts calibrés.
-    </p>
-  </div>
+    <div class="ui-well p-3 space-y-1">
+      <span class="font-mono text-[11px] font-semibold ink-accent block">
+        03 · 50-Pro-Prompts-FR-EN
+      </span>
+      <span
+        data-en="50 prompts + 3 anti-hallucination Modelfiles for 3B/7B/14B."
+        class="ink-secondary block leading-snug"
+      >
+        50 prompts métiers + 3 profils anti-hallucination (3B, 7B, 14B).
+      </span>
+    </div>
 
-  <div class="flex flex-wrap sm:flex-col items-stretch sm:items-end gap-2 shrink-0">
-    <a
-      href={checkoutHref}
-      target="_blank"
-      rel="noopener noreferrer"
-      data-en={`Download Pack (${pack.priceEn})`}
-      class="ui-btn-primary whitespace-nowrap text-xs sm:text-sm"
-    >
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-        <polyline points="7 10 12 15 17 10" />
-        <line x1="12" y1="15" x2="12" y2="3" />
-      </svg>
-      <span>Télécharger le Pack ({pack.priceFr})</span>
-    </a>
-
-    <button
-      type="button"
-      data-open-dialog={dialogId}
-      data-en="View included files →"
-      class="text-xs ink-accent hover:underline underline-offset-2 cursor-pointer text-center sm:text-end font-medium"
-    >
-      Voir le contenu inclus →
-    </button>
+    <div class="ui-well p-3 space-y-1">
+      <span class="font-mono text-[11px] font-semibold ink-accent block">
+        04 · Guide-PC-Mac-Mobile.pdf
+      </span>
+      <span
+        data-en="Illustrated setup guide including iPhone & Android offline AI."
+        class="ink-secondary block leading-snug"
+      >
+        Manuel illustré pas-à-pas incluant iPhone et Android hors-ligne.
+      </span>
+    </div>
   </div>
 </div>
 
@@ -77,15 +130,15 @@ const titleId = `${idPrefix}-starter-dialog-title`;
     <div class="flex items-start justify-between gap-3 pb-3 border-b border-[var(--border-subtle)]">
       <div class="space-y-1">
         <span
-          data-en="Instant Digital Archive (.ZIP)"
-          class="text-xs font-medium ink-accent block"
+          data-en="INSTANT DIGITAL ARCHIVE (.ZIP)"
+          class="foundry-kicker ink-amber block"
         >
-          Archive numérique immédiate (.ZIP)
+          LIVRAISON NUMÉRIQUE IMMÉDIATE (.ZIP)
         </span>
         <h2
           id={titleId}
           data-en="1-Click Private AI & Offline PDF Starter Pack"
-          class="text-lg font-semibold ink-primary"
+          class="text-lg font-bold ink-primary"
         >
           Pack IA Privée &amp; Lecteur PDF Hors-Ligne en 1 Clic
         </h2>
@@ -108,7 +161,7 @@ const titleId = `${idPrefix}-starter-dialog-title`;
       data-en="Set up a 100% private, offline AI assistant on your PC, Mac, iPhone, or Android in under 3 minutes — without command-line setup or monthly fees."
       class="text-xs sm:text-sm ink-secondary leading-relaxed"
     >
-      Installez un assistant IA 100 % privé et hors-ligne sur votre PC, Mac, iPhone ou Android en moins de 3 minutes — sans manipulation technique complexe ni abonnement mensuel.
+      Déployez un assistant IA 100 % privé et hors-ligne sur votre PC, Mac, iPhone ou Android en moins de 3 minutes — sans ligne de commande ni abonnement mensuel.
     </p>
 
     <ul class="space-y-2 text-xs sm:text-sm">
@@ -149,7 +202,7 @@ const titleId = `${idPrefix}-starter-dialog-title`;
     <div class="pt-3 border-t border-[var(--border-subtle)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <span
         data-en="Secure Stripe checkout · Instant ZIP download"
-        class="text-xs ink-muted"
+        class="font-mono text-xs ink-muted"
       >
         Paiement sécurisé Stripe · Téléchargement ZIP immédiat
       </span>
@@ -159,7 +212,7 @@ const titleId = `${idPrefix}-starter-dialog-title`;
         target="_blank"
         rel="noopener noreferrer"
         data-en={`Unlock Instant Download (${pack.priceEn}) →`}
-        class="ui-btn-primary text-xs sm:text-sm"
+        class="ui-btn-amber text-xs sm:text-sm"
       >
         Télécharger maintenant ({pack.priceFr}) →
       </a>

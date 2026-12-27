@@ -20,28 +20,28 @@ const isRescue = plan.mode === "rescue_overflow";
 >
   <div class="flex flex-col gap-5">
     <div class="space-y-1.5">
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         <span
           id={`${idPrefix}-badge`}
           {...(enPlan
             ? {
                 "data-en": isRescue
-                  ? "Recommended Alternatives"
-                  : "Hardware & Cloud Comparison",
+                  ? "VRAM BOTTLENECK SOLUTIONS"
+                  : "SILICON & CLOUD BENCHMARK OPTIONS",
               }
             : {})}
           class:list={[
-            "inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium",
+            "inline-flex items-center px-2.5 py-0.5 rounded font-mono text-[11px] font-semibold uppercase tracking-wider",
             isRescue ? "status-badge--slow" : "status-badge--optimal",
           ]}
         >
-          {isRescue ? "Alternatives recommandées" : "Comparatif Cloud & Matériel"}
+          {isRescue ? "SOLUTIONS DÉFICIT VRAM" : "COMPARATIF MATÉRIEL & CLOUD"}
         </span>
       </div>
       <h3
         id={`${idPrefix}-headline`}
         {...(enPlan ? { "data-en": enPlan.headline } : {})}
-        class="text-base sm:text-lg font-semibold ink-primary"
+        class="text-base sm:text-lg font-bold ink-primary"
       >
         {plan.headline}
       </h3>
@@ -55,59 +55,24 @@ const isRescue = plan.mode === "rescue_overflow";
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <div class="ui-well p-4 sm:p-5 flex flex-col justify-between gap-4">
-        <div class="space-y-1.5">
-          <span
-            class="text-xs font-medium ink-accent block"
-            data-en="Option 1 · Instant Cloud GPU in Browser"
-          >
-            Option 1 · Exécuter en ligne à la demande (Cloud GPU)
-          </span>
-          <p
-            id={`${idPrefix}-cloud-title`}
-            {...(enPlan
-              ? {
-                  "data-en": `${enPlan.cloudGpu.name} (${enPlan.cloudGpu.vramGb} GB dedicated VRAM)`,
-                }
-              : {})}
-            class="text-sm sm:text-base font-semibold ink-primary"
-          >
-            {plan.cloudGpu.name} ({plan.cloudGpu.vramGb} Go de VRAM dédiée)
-          </p>
-          <p
-            class="text-xs ink-secondary leading-relaxed"
-            data-en="No local hardware bottleneck: preconfigured instance ready in 40 seconds, billed per minute."
-          >
-            Aucune installation lourde : instance préconfigurée prête en 40 secondes dans le navigateur, facturée à la minute.
-          </p>
-        </div>
-        <a
-          id={`${idPrefix}-runpod-cta`}
-          href={plan.runpodUrl}
-          target="_blank"
-          rel="sponsored noopener noreferrer"
-          {...(enPlan ? { "data-en": `${enPlan.runpodCtaLabel} →` } : {})}
-          class:list={[
-            "text-xs sm:text-sm text-center",
-            isRescue ? "ui-btn-primary" : "ui-btn-secondary",
-          ]}
-        >
-          {plan.runpodCtaLabel} →
-        </a>
-      </div>
-
-      <div class="ui-well p-4 sm:p-5 flex flex-col justify-between gap-4">
-        <div class="space-y-1.5">
-          <span
-            class="text-xs font-medium ink-muted block"
-            data-en="Option 2 · Recommended Local Hardware (Amazon)"
-          >
-            Option 2 · Configuration matérielle recommandée (Amazon)
-          </span>
+      <!-- Option 1: Local Hardware CAPEX (Amazon High-Conversion Card) -->
+      <div class="ui-well p-4 sm:p-5 flex flex-col justify-between gap-4 border-[var(--amber-border)]">
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span
+              class="foundry-kicker ink-amber"
+              data-en="LOCAL HARDWARE · 0 €/MO · 100% PRIVATE"
+            >
+              MATÉRIEL LOCAL · 0 €/MOIS · 100 % PRIVÉ
+            </span>
+            <span class="font-mono text-[10.5px] px-1.5 py-0.5 rounded bg-[var(--amber-soft)] ink-amber font-semibold">
+              Amazon
+            </span>
+          </div>
           <p
             id={`${idPrefix}-hw-title`}
             {...(enPlan ? { "data-en": enPlan.hardwareOffer.title } : {})}
-            class="text-sm sm:text-base font-semibold ink-primary"
+            class="text-base font-bold ink-primary"
           >
             {plan.hardwareOffer.title}
           </p>
@@ -125,9 +90,56 @@ const isRescue = plan.mode === "rescue_overflow";
           target="_blank"
           rel="sponsored noopener noreferrer"
           {...(enPlan ? { "data-en": `${enPlan.hardwareOffer.ctaLabel} →` } : {})}
-          class="ui-btn-secondary text-xs sm:text-sm text-center"
+          class="ui-btn-amber text-xs sm:text-sm text-center"
         >
           {plan.hardwareOffer.ctaLabel} →
+        </a>
+      </div>
+
+      <!-- Option 2: On-Demand Cloud GPU OPEX (RunPod Card) -->
+      <div class="ui-well p-4 sm:p-5 flex flex-col justify-between gap-4">
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span
+              class="foundry-kicker ink-accent"
+              data-en="ON-DEMAND CLOUD GPU · READY IN 40S"
+            >
+              CLOUD GPU À LA MINUTE · PRÊT EN 40S
+            </span>
+            <span class="font-mono text-[10.5px] px-1.5 py-0.5 rounded bg-[var(--accent-soft)] ink-accent font-semibold">
+              RunPod
+            </span>
+          </div>
+          <p
+            id={`${idPrefix}-cloud-title`}
+            {...(enPlan
+              ? {
+                  "data-en": `${enPlan.cloudGpu.name} (${enPlan.cloudGpu.vramGb} GB dedicated VRAM)`,
+                }
+              : {})}
+            class="text-base font-bold ink-primary"
+          >
+            {plan.cloudGpu.name} ({plan.cloudGpu.vramGb} Go de VRAM dédiée)
+          </p>
+          <p
+            class="text-xs ink-secondary leading-relaxed"
+            data-en="Zero local hardware limit: spin up a dedicated GPU pod in your browser, billed strictly per minute."
+          >
+            Aucune contrainte matérielle locale : démarrez une instance GPU dédiée dans votre navigateur, facturée à la minute.
+          </p>
+        </div>
+        <a
+          id={`${idPrefix}-runpod-cta`}
+          href={plan.runpodUrl}
+          target="_blank"
+          rel="sponsored noopener noreferrer"
+          {...(enPlan ? { "data-en": `${enPlan.runpodCtaLabel} →` } : {})}
+          class:list={[
+            "text-xs sm:text-sm text-center",
+            isRescue ? "ui-btn-primary" : "ui-btn-secondary",
+          ]}
+        >
+          {plan.runpodCtaLabel} →
         </a>
       </div>
     </div>

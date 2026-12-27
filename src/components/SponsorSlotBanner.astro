@@ -3,9 +3,10 @@ import { getSponsorSlotConfigFromEnv } from "../lib/monetization-levers.js";
 
 interface Props {
   idPrefix?: string;
+  variant?: "topbar" | "inline";
 }
 
-const { idPrefix = "sponsor" } = Astro.props;
+const { idPrefix = "sponsor", variant = "inline" } = Astro.props;
 const sponsorCfg = getSponsorSlotConfigFromEnv();
 const dialogId = `${idPrefix}-media-dialog`;
 const titleId = `${idPrefix}-media-dialog-title`;
@@ -15,92 +16,173 @@ const sponsorCheckoutHref =
   "https://buy.stripe.com/bJe9AV1sn1uA0BAbu58Vi01";
 ---
 
-<div class="pt-4 border-t border-[var(--border-subtle)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-  {
-    sponsorCfg.activeSponsor ? (
-      <>
-        <div class="flex flex-wrap items-center gap-2 min-w-0">
-          <span
-            data-en="Sponsored Partner"
-            class="ui-badge font-medium shrink-0"
-          >
-            Partenaire
-          </span>
-          <strong class="ink-primary font-semibold">
-            {sponsorCfg.activeSponsor.name}
-          </strong>
-          <span
-            data-en={`— ${sponsorCfg.activeSponsor.taglineEn}`}
-            class="ink-secondary"
-          >
-            — {sponsorCfg.activeSponsor.taglineFr}
+{
+  variant === "topbar" ? (
+    <div class="border-b border-[var(--border-subtle)] bg-[var(--bg-subtle)]/85">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-1.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[11.5px]">
+        <div class="hidden md:flex items-center gap-2 font-mono text-[11px] ink-muted">
+          <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent-primary)]"></span>
+          <span data-en="TELEMETRY ENGINE · GQA / MLA / MoE TENSORS · METAL & CUDA CALIBRATED">
+            MOTEUR TÉLÉMÉTRIE · TENSEURS GQA / MLA / MoE · CALIBRÉ METAL &amp; CUDA
           </span>
         </div>
 
-        <div class="flex items-center gap-3 shrink-0">
-          <a
-            href={sponsorCfg.activeSponsor.url}
-            target="_blank"
-            rel="sponsored noopener noreferrer"
-            data-en={sponsorCfg.activeSponsor.ctaEn}
-            class="ui-btn-soft whitespace-nowrap"
-          >
-            {sponsorCfg.activeSponsor.ctaFr}
-          </a>
+        <div class="flex flex-wrap items-center justify-between w-full md:w-auto gap-2.5 ml-auto">
+          {sponsorCfg.activeSponsor ? (
+            <>
+              <span class="inline-flex items-center gap-1.5 min-w-0">
+                <span
+                  data-en="PARTNER"
+                  class="font-mono text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[var(--amber-soft)] border border-[var(--amber-border)] ink-amber"
+                >
+                  PARTENAIRE
+                </span>
+                <strong class="ink-primary font-semibold truncate">
+                  {sponsorCfg.activeSponsor.name}
+                </strong>
+                <span
+                  data-en={`— ${sponsorCfg.activeSponsor.taglineEn}`}
+                  class="ink-secondary hidden sm:inline truncate"
+                >
+                  — {sponsorCfg.activeSponsor.taglineFr}
+                </span>
+              </span>
+              <div class="flex items-center gap-2 shrink-0">
+                <a
+                  href={sponsorCfg.activeSponsor.url}
+                  target="_blank"
+                  rel="sponsored noopener noreferrer"
+                  data-en={`${sponsorCfg.activeSponsor.ctaEn} →`}
+                  class="font-semibold ink-accent hover:underline"
+                >
+                  {sponsorCfg.activeSponsor.ctaFr} →
+                </a>
+                <button
+                  type="button"
+                  data-open-dialog={dialogId}
+                  data-en="Slot"
+                  class="font-mono text-[10px] ink-muted hover:ink-primary underline cursor-pointer"
+                >
+                  Slot
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              <span class="inline-flex items-center gap-2 min-w-0">
+                <span
+                  data-en="PARTNER SLOT · 866 PAGES"
+                  class="font-mono text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[var(--amber-soft)] border border-[var(--amber-border)] ink-amber shrink-0"
+                >
+                  SLOT PARTENAIRE · 866 PAGES
+                </span>
+                <span
+                  data-en="Feature your AI API, GPU cloud, or dev tool across every benchmark."
+                  class="ink-secondary truncate"
+                >
+                  Présentez votre outil IA ou dev en haut de nos 866 pages techniques.
+                </span>
+              </span>
+              <button
+                type="button"
+                data-open-dialog={dialogId}
+                data-en={`Reserve (${sponsorCfg.monthlyPriceEn}) →`}
+                class="font-mono text-[11px] font-semibold ink-amber hover:underline underline-offset-2 whitespace-nowrap cursor-pointer shrink-0"
+              >
+                Réserver ({sponsorCfg.monthlyPriceFr}) →
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  ) : (
+    <div class="pt-4 border-t border-[var(--border-subtle)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+      {sponsorCfg.activeSponsor ? (
+        <>
+          <div class="flex flex-wrap items-center gap-2 min-w-0">
+            <span
+              data-en="Sponsored Partner"
+              class="ui-badge font-mono text-[11px] shrink-0"
+            >
+              Partenaire
+            </span>
+            <strong class="ink-primary font-semibold">
+              {sponsorCfg.activeSponsor.name}
+            </strong>
+            <span
+              data-en={`— ${sponsorCfg.activeSponsor.taglineEn}`}
+              class="ink-secondary"
+            >
+              — {sponsorCfg.activeSponsor.taglineFr}
+            </span>
+          </div>
+
+          <div class="flex items-center gap-3 shrink-0">
+            <a
+              href={sponsorCfg.activeSponsor.url}
+              target="_blank"
+              rel="sponsored noopener noreferrer"
+              data-en={sponsorCfg.activeSponsor.ctaEn}
+              class="ui-btn-soft whitespace-nowrap"
+            >
+              {sponsorCfg.activeSponsor.ctaFr}
+            </a>
+            <button
+              type="button"
+              data-open-dialog={dialogId}
+              data-en="Sponsor"
+              class="text-[11px] ink-muted hover:ink-primary underline cursor-pointer"
+            >
+              Sponsoriser
+            </button>
+          </div>
+        </>
+      ) : (
+        <>
+          <div class="flex flex-wrap items-center gap-2">
+            <span
+              data-en="PARTNER SLOT"
+              class="font-mono text-[10.5px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-[var(--amber-soft)] border border-[var(--amber-border)] ink-amber shrink-0"
+            >
+              EMPLACEMENT B2B
+            </span>
+            <span
+              data-en={`Building an AI tool, API, or developer product? Feature it across all 866 benchmark pages (${sponsorCfg.monthlyPriceEn}).`}
+              class="ink-secondary"
+            >
+              Vous éditez un outil IA ou dev ? Affichez-le sur nos 866 pages de benchmark ({sponsorCfg.monthlyPriceFr}, sans engagement).
+            </span>
+          </div>
+
           <button
             type="button"
             data-open-dialog={dialogId}
-            data-en="Sponsor"
-            class="text-[11px] ink-muted hover:ink-primary underline cursor-pointer"
+            data-en={`Become a sponsor (${sponsorCfg.monthlyPriceEn}) →`}
+            class="text-xs font-mono font-semibold ink-amber hover:underline underline-offset-2 whitespace-nowrap cursor-pointer shrink-0 text-start sm:text-end"
           >
-            Sponsoriser
+            Sponsoriser ({sponsorCfg.monthlyPriceFr}) →
           </button>
-        </div>
-      </>
-    ) : (
-      <>
-        <div class="flex flex-wrap items-center gap-2">
-          <span
-            data-en="Partner Slot"
-            class="ui-badge font-medium shrink-0"
-          >
-            Emplacement partenaire
-          </span>
-          <span
-            data-en={`Building an AI tool, API, or developer product? Feature it across all 866 benchmark pages (${sponsorCfg.monthlyPriceEn}).`}
-            class="ink-secondary"
-          >
-            Vous développez un outil IA ou dev ? Présentez-le sur nos 866 pages de benchmark ({sponsorCfg.monthlyPriceFr}, sans engagement).
-          </span>
-        </div>
-
-        <button
-          type="button"
-          data-open-dialog={dialogId}
-          data-en={`Become a sponsor (${sponsorCfg.monthlyPriceEn}) →`}
-          class="text-xs font-semibold ink-accent hover:underline underline-offset-2 whitespace-nowrap cursor-pointer shrink-0 text-start sm:text-end"
-        >
-          Sponsoriser ce site ({sponsorCfg.monthlyPriceFr}) →
-        </button>
-      </>
-    )
-  }
-</div>
+        </>
+      )}
+    </div>
+  )
+}
 
 <dialog id={dialogId} closedby="any" aria-labelledby={titleId}>
   <div class="p-5 sm:p-6 space-y-4">
     <div class="flex items-start justify-between gap-3 pb-3 border-b border-[var(--border-subtle)]">
       <div class="space-y-1">
         <span
-          data-en="Direct Sponsorship · No Ad Network"
-          class="text-xs font-medium ink-accent block"
+          data-en="DIRECT B2B SPONSORSHIP · ZERO AD-BLOCK LOSS"
+          class="foundry-kicker ink-amber block"
         >
-          Sponsoring direct · Sans régie publicitaire
+          SPONSORING DIRECT B2B · 100 % INSENSIBLE AUX ADBLOCKERS
         </span>
         <h2
           id={titleId}
           data-en="Feature Your AI Product on Can I Run This LLM?"
-          class="text-lg font-semibold ink-primary"
+          class="text-lg font-bold ink-primary"
         >
           Présentez votre produit IA sur Can I Run This LLM?
         </h2>
@@ -120,39 +202,39 @@ const sponsorCheckoutHref =
     </div>
 
     <p
-      data-en="Reach developers, engineers, and privacy-conscious AI users actively benchmarking hardware and deploying models in French and English."
+      data-en="Reach developers, AI engineers, and hardware buyers actively benchmarking local models and Cloud GPUs in French and English."
       class="text-xs sm:text-sm ink-secondary leading-relaxed"
     >
-      Touchez une audience qualifiée (développeurs, indépendants et utilisateurs d'IA en France et à l'international) au moment précis où ils choisissent leurs outils et modèles.
+      Touchez une audience ultra-ciblée (développeurs IA, ingénieurs et acheteurs de matériel GPU/Mac) au moment exact où ils choisissent leur stack.
     </p>
 
     <div class="grid grid-cols-3 gap-2.5 text-xs">
       <div class="ui-well p-3">
-        <strong class="ink-primary font-semibold text-base tabular-nums block">866</strong>
-        <span data-en="Benchmark pages displaying your link" class="ink-muted">
+        <strong class="ink-accent font-mono font-bold text-base tabular-nums block">866</strong>
+        <span data-en="Static pages displaying your link" class="ink-muted">
           Pages affichant votre lien
         </span>
       </div>
       <div class="ui-well p-3">
-        <strong class="ink-primary font-semibold text-base block">FR + EN</strong>
+        <strong class="ink-primary font-mono font-bold text-base block">FR + EN</strong>
         <span data-en="Localized copy by visitor language" class="ink-muted">
-          Accroche bilingue adaptée
+          Accroche bilingue auto
         </span>
       </div>
       <div class="ui-well p-3">
-        <strong class="ink-primary font-semibold text-base tabular-nums block">100 %</strong>
-        <span data-en="Static HTML (AdBlock-safe)" class="ink-muted">
-          HTML statique natif
+        <strong class="ink-amber font-mono font-bold text-base tabular-nums block">1 SLOT</strong>
+        <span data-en="100% exclusive top-bar visibility" class="ink-muted">
+          Exclusivité totale en haut
         </span>
       </div>
     </div>
 
     <div class="ui-well p-3.5 text-xs ink-secondary space-y-1">
       <strong data-en="Activation in 3 steps:" class="ink-primary font-semibold block">
-        Mise en ligne en 3 étapes :
+        Activation rapide en 3 étapes :
       </strong>
-      <p data-en="1. Subscribe via Stripe (cancel anytime in 1 click). 2. Email your product name, short tagline, and URL. 3. Live sitewide within 24 hours." class="leading-relaxed">
-        1. Réservez via Stripe (résiliable en 1 clic à tout moment). 2. Envoyez votre nom d'outil, accroche courte et URL. 3. Diffusion sur tout le site sous 24h.
+      <p data-en="1. Subscribe via Stripe (cancel anytime in 1 click). 2. Email your product name, short tagline, and URL. 3. Deployed sitewide within 24 hours." class="leading-relaxed">
+        1. Réservez via Stripe (sans engagement, résiliable en 1 clic). 2. Envoyez le nom de votre produit, l'accroche et l'URL. 3. Diffusion sur les 866 pages sous 24h.
       </p>
     </div>
 
@@ -169,8 +251,8 @@ const sponsorCheckoutHref =
         href={sponsorCheckoutHref}
         target="_blank"
         rel="noopener noreferrer"
-        data-en={`Reserve Sponsor Slot (${sponsorCfg.monthlyPriceEn}) →`}
-        class="ui-btn-primary text-xs sm:text-sm"
+        data-en={`Reserve Exclusive Slot (${sponsorCfg.monthlyPriceEn}) →`}
+        class="ui-btn-amber text-xs sm:text-sm"
       >
         Réserver l'emplacement ({sponsorCfg.monthlyPriceFr}) →
       </a>

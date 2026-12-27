@@ -291,10 +291,10 @@ const structuredData = {
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
         <div class="ui-well p-4">
           <span
-            data-en="Q4_K_M Speed (8K)"
-            class="text-xs font-medium ink-muted block"
+            data-en="Q4_K_M SPEED (8K)"
+            class="foundry-kicker block"
           >
-            Vitesse Q4_K_M (8K)
+            CADENCE Q4_K_M (8K)
           </span>
           <strong class="text-xl sm:text-2xl font-mono font-bold tabular-nums ink-accent mt-1 block">
             {q4Eval8k.estimated_tokens_per_sec > 0
@@ -305,10 +305,10 @@ const structuredData = {
 
         <div class="ui-well p-4">
           <span
-            data-en="Required / Usable VRAM"
-            class="text-xs font-medium ink-muted block"
+            data-en="REQUIRED / USABLE VRAM"
+            class="foundry-kicker block"
           >
-            VRAM Requise / Exploitable
+            VRAM REQUISE / DISPO
           </span>
           <strong
             data-en={`${q4Eval8k.memory.total_required_gb} / ${q4Eval8k.memory.usable_vram_default_gb} GB`}
@@ -320,10 +320,10 @@ const structuredData = {
 
         <div class="ui-well p-4">
           <span
-            data-en="Best Local Quantization"
-            class="text-xs font-medium ink-muted block"
+            data-en="OPTIMAL LOCAL QUANT"
+            class="foundry-kicker block"
           >
-            Meilleure Quantization Locale
+            MEILLEURE QUANT LOCALE
           </span>
           <strong
             {...(!recommended.evaluation.fits_in_vram
@@ -339,10 +339,10 @@ const structuredData = {
 
         <div class="ui-well p-4">
           <span
-            data-en="GPU Layers (-ngl)"
-            class="text-xs font-medium ink-muted block"
+            data-en="SILICON LAYERS (-NGL)"
+            class="foundry-kicker block"
           >
-            Couches GPU (-ngl)
+            COUCHES GPU (-NGL)
           </span>
           <strong
             data-en={`${q4Eval8k.gpu_offload_layers} / ${q4Eval8k.total_layers} layers`}
@@ -353,18 +353,46 @@ const structuredData = {
         </div>
       </div>
 
+      <!-- 24px Graduated Physical VRAM Instrument Gauge -->
+      <div class="space-y-2">
+        <div
+          class="vram-gauge-track"
+          data-overflow={q4Eval8k.fits_in_vram ? "false" : "true"}
+        >
+          <div
+            class="vram-seg-weights"
+            style={`width: ${Math.min(100, (q4Eval8k.memory.weights_gb / Math.max(q4Eval8k.memory.usable_vram_default_gb, q4Eval8k.memory.total_required_gb, 0.5)) * 100)}%`}
+          ></div>
+          <div
+            class="vram-seg-kv"
+            style={`width: ${Math.min(100, (q4Eval8k.memory.kv_cache_gb / Math.max(q4Eval8k.memory.usable_vram_default_gb, q4Eval8k.memory.total_required_gb, 0.5)) * 100)}%`}
+          ></div>
+          <div
+            class="vram-seg-overhead"
+            style={`width: ${Math.min(100, (q4Eval8k.memory.runtime_overhead_gb / Math.max(q4Eval8k.memory.usable_vram_default_gb, q4Eval8k.memory.total_required_gb, 0.5)) * 100)}%`}
+          ></div>
+        </div>
+        <div class="vram-ruler" aria-hidden="true">
+          <span>0%</span>
+          <span>25%</span>
+          <span>50%</span>
+          <span>75% OS</span>
+          <span>100% MAX</span>
+        </div>
+      </div>
+
       <!-- Detailed Memory Breakdown List -->
       <div class="ui-well p-4 space-y-2 text-xs font-mono ink-secondary tabular-nums">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span data-lang-only="fr">
             Décomposition Q4_K_M (8 192 tokens) :{" "}
-            <strong class="ink-primary">{q4Eval8k.memory.weights_gb} Go</strong> poids GGUF +{" "}
+            <strong class="ink-accent">{q4Eval8k.memory.weights_gb} Go</strong> poids GGUF +{" "}
             <strong class="ink-primary">{q4Eval8k.memory.kv_cache_gb} Go</strong> KV-Cache ({model.architecture.attention_type.toUpperCase()}) +{" "}
             <strong class="ink-primary">{q4Eval8k.memory.runtime_overhead_gb} Go</strong> contexte CUDA/Metal
           </span>
           <span data-lang-only="en">
             Q4_K_M Breakdown (8,192 tokens):{" "}
-            <strong class="ink-primary">{q4Eval8k.memory.weights_gb} GB</strong> GGUF weights +{" "}
+            <strong class="ink-accent">{q4Eval8k.memory.weights_gb} GB</strong> GGUF weights +{" "}
             <strong class="ink-primary">{q4Eval8k.memory.kv_cache_gb} GB</strong> KV-Cache ({model.architecture.attention_type.toUpperCase()}) +{" "}
             <strong class="ink-primary">{q4Eval8k.memory.runtime_overhead_gb} GB</strong> CUDA/Metal buffers
           </span>
@@ -386,6 +414,75 @@ const structuredData = {
           ))
         }
       </div>
+
+      <!-- Contextual Above-the-Fold CRO Action Bridge -->
+      {
+        !q4Eval8k.fits_in_vram || q4Eval8k.status === "slow" ? (
+          <div class="ui-well-amber p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-0.5">
+              <span
+                data-en="RECOMMENDED HARDWARE & CLOUD BYPASS"
+                class="foundry-kicker ink-amber block"
+              >
+                MATÉRIEL RECOMMANDÉ &amp; ALTERNATIVE CLOUD GPU
+              </span>
+              <p
+                data-en={monetizationEn.hardwareOffer.title}
+                class="text-xs sm:text-sm font-semibold ink-primary"
+              >
+                {monetization.hardwareOffer.title}
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <a
+                href={monetization.hardwareOffer.url}
+                target="_blank"
+                rel="sponsored noopener noreferrer"
+                data-en={`${monetizationEn.hardwareOffer.ctaLabel} →`}
+                class="ui-btn-amber text-xs"
+              >
+                {monetization.hardwareOffer.ctaLabel} →
+              </a>
+              <a
+                href={monetization.runpodUrl}
+                target="_blank"
+                rel="sponsored noopener noreferrer"
+                data-en={`${monetizationEn.runpodCtaLabel} →`}
+                class="ui-btn-primary text-xs"
+              >
+                {monetization.runpodCtaLabel} →
+              </a>
+            </div>
+          </div>
+        ) : (
+          <div class="ui-well p-3.5 flex flex-wrap items-center justify-between gap-2.5">
+            <span
+              data-en="Ready to launch locally — choose Terminal CLI (free) or 1-Click Visual & PDF Pack:"
+              class="text-xs ink-secondary"
+            >
+              Compatible à 100 % en local — choisissez le Terminal (gratuit) ou le Pack Visuel 1-Clic :
+            </span>
+            <div class="flex flex-wrap items-center gap-2">
+              <a
+                href="#pair-cli-panel"
+                data-activate-tab="pair-cli-tab-cli"
+                data-en="Terminal CLI (Free) ↓"
+                class="ui-btn-secondary text-xs"
+              >
+                Commande CLI (Gratuit) ↓
+              </a>
+              <button
+                type="button"
+                data-activate-tab="pair-cli-tab-pack"
+                data-en="1-Click Visual Pack (14.90 €) →"
+                class="ui-btn-amber text-xs"
+              >
+                Pack Visuel 1-Clic (14,90 €) →
+              </button>
+            </div>
+          </div>
+        )
+      }
     </section>
 
     <!-- CLI Commands & Conditional Monetization -->
