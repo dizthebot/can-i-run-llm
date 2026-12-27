@@ -22,6 +22,7 @@ export interface StripeCheckoutSessionPayload {
   mode?: string;
   status?: string;
   payment_status?: string;
+  amount_total?: number | null;
   livemode?: boolean;
   payment_link?: string | null;
   customer_details?: {
@@ -97,6 +98,13 @@ export function evaluateStripeSessionEligibility(
   ) {
     return { eligible: false, reason: "unpaid" };
   }
+  if (
+    session.payment_status === "paid" &&
+    typeof session.amount_total === "number" &&
+    session.amount_total < 1000
+  ) {
+    return { eligible: false, reason: "underpaid_amount" };
+  }
   const pinnedLink = expectedPaymentLinkId?.trim();
   if (pinnedLink && session.payment_link !== pinnedLink) {
     return { eligible: false, reason: "wrong_payment_link" };
@@ -170,6 +178,10 @@ export default {
           Location: checkoutDest,
         },
       });
+    }
+
+    if (request.method !== "GET") {
+      return jsonResponse({ ok: false, error: "method_not_allowed" }, 405);
     }
 
     if (

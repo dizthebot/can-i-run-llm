@@ -85,11 +85,20 @@ const supportEmail = sponsorCfg.contactEmail;
           ⬇ Télécharger mon Pack maintenant (.ZIP)
         </a>
 
+        <button
+          id="dl-copy-link-btn"
+          type="button"
+          data-en="📋 Bought on phone? Copy my personal link to open on PC / Mac"
+          class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition-colors cursor-pointer"
+        >
+          📋 Acheté sur mobile ? Copier mon lien pour l'ouvrir sur mon PC / Mac
+        </button>
+
         <p
-          data-en="💡 Tip: Bookmark this page if you want to download the ZIP again on another computer."
+          data-en="💡 Tip: Bookmark or send yourself this link to re-download the ZIP anytime on your computer."
           class="text-[11px] text-slate-400 text-center"
         >
-          💡 Astuce : gardez cette page en favori si vous souhaitez retélécharger le fichier sur un autre ordinateur.
+          💡 Astuce : envoyez-vous ce lien (email / notes) ou gardez-le en favori pour télécharger le ZIP sur votre ordinateur.
         </p>
       </div>
 
@@ -175,7 +184,22 @@ const supportEmail = sponsorCfg.contactEmail;
     const verifiedBox = document.getElementById("dl-verified");
     const errorBox = document.getElementById("dl-error");
     const claimBtn = document.getElementById("dl-claim-btn") as HTMLAnchorElement | null;
+    const copyLinkBtn = document.getElementById("dl-copy-link-btn") as HTMLButtonElement | null;
     const emailLine = document.getElementById("dl-email-line");
+
+    if (copyLinkBtn) {
+      copyLinkBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(window.location.href);
+          const isEn = getActiveLocale() === "en";
+          copyLinkBtn.textContent = isEn
+            ? "✅ Personal download link copied! Send it to your PC / Mac"
+            : "✅ Lien personnel copié ! Envoyez-le sur votre PC / Mac";
+        } catch {
+          // Fallback: user can copy browser address bar directly
+        }
+      });
+    }
 
     function showFailure(): void {
       if (verifyingBox) verifyingBox.hidden = true;

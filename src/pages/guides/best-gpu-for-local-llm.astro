@@ -1,5 +1,7 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import StarterPackCard from "../../components/StarterPackCard.astro";
+import SponsorSlotBanner from "../../components/SponsorSlotBanner.astro";
 import {
   HARDWARE_CATALOG,
   MODELS_CATALOG,
@@ -499,6 +501,11 @@ const structuredData = [
           </p>
         </div>
       </div>
+    </section>
+
+    <section class="space-y-4">
+      <StarterPackCard idPrefix="gpu-guide-pack" />
+      <SponsorSlotBanner idPrefix="gpu-guide-sponsor" />
     </section>
   </article>
 </BaseLayout>

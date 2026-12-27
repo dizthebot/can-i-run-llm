@@ -1,5 +1,7 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import StarterPackCard from "../../components/StarterPackCard.astro";
+import SponsorSlotBanner from "../../components/SponsorSlotBanner.astro";
 import {
   HARDWARE_CATALOG,
   MODELS_CATALOG,
@@ -464,6 +466,11 @@ const structuredData = [
         Out of the box, macOS caps Metal GPU wired allocations at ~72–75% of unified RAM to protect WindowServer from kernel memory pressure. Whenever a model sits between the default 75% cap and a safe 85% ceiling (keeping at least 6 GB reserved for macOS), our calculator automatically generates the exact non-persistent command (resets cleanly on reboot):
       </p>
       <pre class="overflow-x-auto text-xs sm:text-sm text-amber-300 bg-[#0b0e11] rounded-xl p-4 border border-slate-800"><code>sudo sysctl iogpu.wired_limit_mb=55296  # Example for 64GB Mac (leaves ~10GB for macOS)</code></pre>
+    </section>
+
+    <section class="space-y-4">
+      <StarterPackCard idPrefix="mac-guide-pack" />
+      <SponsorSlotBanner idPrefix="mac-guide-sponsor" />
     </section>
   </article>
 </BaseLayout>

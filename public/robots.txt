@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /api/
+Disallow: /download-pack
 
 Sitemap: https://can-i-run-llm.jybzer.workers.dev/sitemap-index.xml

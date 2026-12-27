@@ -437,6 +437,21 @@ test("8. Direct Stripe Worker delivery validates session IDs, payment eligibilit
     }),
     { eligible: false, reason: "session_incomplete" }
   );
+  assert.deepEqual(
+    evaluateStripeSessionEligibility({
+      ...paidSession,
+      amount_total: 100,
+    }),
+    { eligible: false, reason: "underpaid_amount" }
+  );
+  assert.deepEqual(
+    evaluateStripeSessionEligibility({
+      ...paidSession,
+      amount_total: 0,
+      payment_status: "no_payment_required",
+    }),
+    { eligible: true }
+  );
 
   // Runtime /api/checkout redirect resolver (blocks open redirects, http://, and credentials)
   const runtimeEnv = {

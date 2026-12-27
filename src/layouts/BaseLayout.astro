@@ -71,7 +71,7 @@ const canonicalUrl = `${siteOrigin}${cleanPath || "/"}`;
       name="google-site-verification"
       content="8Ivxz4xCz_nqefz5ivpFkv14SphPLcjXDkFMjDh19KE"
     />
-    {noindex && <meta name="robots" content="noindex, follow" />}
+    {noindex && <meta name="robots" content="noindex, nofollow, noarchive" />}
 
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
@@ -493,13 +493,15 @@ const canonicalUrl = `${siteOrigin}${cleanPath || "/"}`;
           });
       }
     </script>
-    <!-- Cloudflare Web Analytics -->
-    <script
-      is:inline
-      defer
-      src="https://static.cloudflareinsights.com/beacon.min.js"
-      data-cf-beacon='{"token": "2a33efafac2249bcbc399a2b5f4901c3"}'
-    ></script>
-    <!-- End Cloudflare Web Analytics -->
+    {
+      !noindex && (
+        <script
+          is:inline
+          defer
+          src="https://static.cloudflareinsights.com/beacon.min.js"
+          data-cf-beacon='{"token": "2a33efafac2249bcbc399a2b5f4901c3"}'
+        />
+      )
+    }
   </body>
 </html>
