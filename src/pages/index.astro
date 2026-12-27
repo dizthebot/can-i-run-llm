@@ -1478,8 +1478,10 @@ const structuredData = {
 
       function applyHashParams(): void {
         const rawHash = window.location.hash.replace(/^#/, "");
-        if (!rawHash.includes("=")) return;
-        const params = new URLSearchParams(rawHash);
+        const rawSearch = window.location.search.replace(/^\?/, "");
+        const combined = [rawSearch, rawHash].filter((s) => s.includes("=")).join("&");
+        if (!combined) return;
+        const params = new URLSearchParams(combined);
         const hwParam = params.get("hw");
         const modelParam = params.get("model");
         const quantParam = params.get("quant");
