@@ -68,7 +68,7 @@ const readmes = {
   "3d": `---
 title: Can-I-3D-Print — Printer x Filament & OrcaSlicer JSON
 emoji: 🧵
-colorFrom: orange
+colorFrom: red
 colorTo: yellow
 sdk: static
 app_file: index.html
@@ -96,7 +96,7 @@ Deterministic compatibility checker across **34 3D printers × 84 SpoolmanDB com
 title: Can-I-Self-Host — Mini-PC, NAS & Home Cloud Calculator
 emoji: 🏠
 colorFrom: blue
-colorTo: cyan
+colorTo: indigo
 sdk: static
 app_file: index.html
 pinned: false
