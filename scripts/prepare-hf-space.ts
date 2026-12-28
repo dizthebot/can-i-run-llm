@@ -95,6 +95,9 @@ Deterministic physics-based **VRAM, GQA / DeepSeek MLA KV-Cache & Memory Bandwid
 
 - **Zero-Install Local Hardware Detector CLI:** \`npx can-i-run-this-llm\`
 - **Full Web Matrix:** [https://can-i-run-llm.jybzer.workers.dev](https://can-i-run-llm.jybzer.workers.dev)
+- **Can I ? Central Hardware Hub:** [https://can-i.jybzer.workers.dev](https://can-i.jybzer.workers.dev)
+- **3D Printer × Filament Compatibility:** [https://can-i-3d-print.jybzer.workers.dev](https://can-i-3d-print.jybzer.workers.dev)
+- **Silent Mini-PC & Home Cloud Calculator:** [https://can-i-self-host.jybzer.workers.dev](https://can-i-self-host.jybzer.workers.dev)
 - **Open-Source Repository (MIT):** [https://github.com/Jybzer/can-i-run-llm](https://github.com/Jybzer/can-i-run-llm)
 `;
   writeFileSync(join(OUT_DIR, "README.md"), spaceReadme, "utf8");

@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       space_name:
-        description: "Target Hugging Face Space name (created automatically if missing)"
+        description: "Primary LLM Hugging Face Space name"
         required: true
         default: "can-i-run-this-llm"
         type: string
@@ -21,9 +21,9 @@ concurrency:
 
 jobs:
   deploy-hf-space:
-    name: Build & Push Static Space to Hugging Face Hub
+    name: Build & Push 3 Can I Static Spaces to Hugging Face Hub
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
 
     steps:
       - name: Check if HF_TOKEN secret is configured
@@ -38,73 +38,81 @@ jobs:
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Checkout repository
+      - name: Checkout can-i-run-llm
         if: steps.check_secret.outputs.ready == 'true'
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
       - name: Setup Node.js 22 LTS
         if: steps.check_secret.outputs.ready == 'true'
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: "22"
           cache: "npm"
 
-      - name: Install dependencies & Build Static Space Bundle
+      - name: Install dependencies & Build Primary LLM Static Space Bundle
         if: steps.check_secret.outputs.ready == 'true'
         run: |
-          npm ci
+          npm ci --ignore-scripts
           npm run build:hf-space
 
-      - name: Resolve Hugging Face Username & Ensure Public Static Space Exists
+      - name: Build Sibling Can-I-3D-Print & Can-I-Self-Host Static Space Bundles
         if: steps.check_secret.outputs.ready == 'true'
-        id: hf_init
+        run: |
+          git clone --depth=1 https://github.com/Jybzer/can-i-3d-print.git /tmp/src-3d
+          (cd /tmp/src-3d && npm ci --ignore-scripts && npm run build)
+          node scripts/prepare-external-hf-space.mjs /tmp/src-3d/dist /tmp/hf-3d 3d
+
+          git clone --depth=1 https://github.com/Jybzer/can-i-self-host.git /tmp/src-home
+          (cd /tmp/src-home && npm ci --ignore-scripts && npm run build)
+          node scripts/prepare-external-hf-space.mjs /tmp/src-home/dist /tmp/hf-home home
+
+      - name: Resolve Hugging Face Username & Deploy All 3 Public Static Spaces
+        if: steps.check_secret.outputs.ready == 'true'
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           RAW_SPACE_NAME: ${{ inputs.space_name || 'can-i-run-this-llm' }}
         run: |
-          SPACE_NAME=$(echo "$RAW_SPACE_NAME" | tr -cd 'a-zA-Z0-9-_')
-          if [ -z "$SPACE_NAME" ]; then
-            SPACE_NAME="can-i-run-this-llm"
+          trap 'rm -f /tmp/hf-git-creds' EXIT
+          umask 077
+
+          PRIMARY_SPACE=$(echo "$RAW_SPACE_NAME" | tr -cd 'a-zA-Z0-9-_')
+          if [ -z "$PRIMARY_SPACE" ]; then
+            PRIMARY_SPACE="can-i-run-this-llm"
           fi
 
           HF_USER=$(curl -sf -H "Authorization: Bearer ${HF_TOKEN}" https://huggingface.co/api/whoami-v2 | jq -r '.name')
           if [ -z "$HF_USER" ] || [ "$HF_USER" = "null" ]; then
-            echo "::error::Failed to authenticate HF_TOKEN against https://huggingface.co/api/whoami-v2 (verify token has Write permission)."
+            echo "::error::Failed to authenticate HF_TOKEN against https://huggingface.co/api/whoami-v2"
             exit 1
           fi
 
-          PAYLOAD=$(jq -nc --arg name "$SPACE_NAME" '{type:"space",name:$name,sdk:"static",private:false}')
-          CREATE_HTTP=$(curl -s -o /tmp/hf-create.json -w "%{http_code}" \
-            -X POST "https://huggingface.co/api/repos/create" \
-            -H "Authorization: Bearer ${HF_TOKEN}" \
-            -H "Content-Type: application/json" \
-            -d "$PAYLOAD")
-
-          if [ "$CREATE_HTTP" != "200" ] && [ "$CREATE_HTTP" != "201" ] && [ "$CREATE_HTTP" != "409" ]; then
-            echo "::warning::Space create returned HTTP ${CREATE_HTTP}"
-          fi
-
-          echo "hf_user=${HF_USER}" >> "$GITHUB_OUTPUT"
-          echo "space_name=${SPACE_NAME}" >> "$GITHUB_OUTPUT"
-          echo "✅ Target Hugging Face Space: https://huggingface.co/spaces/${HF_USER}/${SPACE_NAME}"
-
-      - name: Push Static Bundle via Git LFS to Hugging Face Space
-        if: steps.check_secret.outputs.ready == 'true'
-        working-directory: .hf-space-dist
-        env:
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
-          HF_USER: ${{ steps.hf_init.outputs.hf_user }}
-          SPACE_NAME: ${{ steps.hf_init.outputs.space_name }}
-        run: |
-          trap 'rm -f /tmp/hf-git-creds' EXIT
-          umask 077
           printf 'https://%s:%s@huggingface.co\n' "${HF_USER}" "${HF_TOKEN}" > /tmp/hf-git-creds
-          git init -b main
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git config credential.helper 'store --file=/tmp/hf-git-creds'
-          git lfs install --local
-          git add -A
-          git commit -m "chore(space): sync Can I Run This LLM? static matrix"
-          git push --force "https://huggingface.co/spaces/${HF_USER}/${SPACE_NAME}" main
-          echo "🚀 Live Hugging Face Space URL: https://huggingface.co/spaces/${HF_USER}/${SPACE_NAME}"
+
+          publish_space() {
+            local space_slug="$1"
+            local bundle_dir="$2"
+
+            local payload
+            payload=$(jq -nc --arg name "$space_slug" '{type:"space",name:$name,sdk:"static",private:false}')
+            curl -s -o /dev/null -X POST "https://huggingface.co/api/repos/create" \
+              -H "Authorization: Bearer ${HF_TOKEN}" \
+              -H "Content-Type: application/json" \
+              -d "$payload" || true
+
+            (
+              cd "$bundle_dir"
+              git init -b main
+              git config user.name "github-actions[bot]"
+              git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+              git config credential.helper 'store --file=/tmp/hf-git-creds'
+              git lfs install --local
+              git add -A
+              git commit -m "chore(space): sync ${space_slug} static matrix"
+              git push --force "https://huggingface.co/spaces/${HF_USER}/${space_slug}" main
+            )
+            echo "🚀 Live Hugging Face Space: https://huggingface.co/spaces/${HF_USER}/${space_slug}"
+          }
+
+          publish_space "$PRIMARY_SPACE" ".hf-space-dist"
+          publish_space "can-i-3d-print" "/tmp/hf-3d"
+          publish_space "can-i-self-host" "/tmp/hf-home"
