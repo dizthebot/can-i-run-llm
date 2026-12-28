@@ -7,11 +7,11 @@
 </p>
 
 <p align="center">
-  <a href="https://can-i-run-llm.jybzer.workers.dev"><img src="https://img.shields.io/badge/Live_Simulator-4K_%E2%86%92_128K_Matrix-f59e0b?style=flat-square" alt="Live Simulator" /></a>
+  <a href="https://can-i-run-llm.jybzer.workers.dev"><img src="https://can-i.jybzer.workers.dev/api/badge.svg?lab=llm&label=Can+I+Run+This+LLM&status=4K+%E2%86%92+128K+Matrix&tier=ok" alt="Live Simulator" /></a>
+  <a href="https://can-i.jybzer.workers.dev"><img src="https://can-i.jybzer.workers.dev/api/badge.svg?lab=llm&label=Can+I+%3F+Portal&status=3+Tech+Labs&tier=info" alt="Can I Portal" /></a>
   <a href="https://huggingface.co/spaces/Jybze/can-i-run-this-llm"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Space-ffd21e?style=flat-square&labelColor=1e293b" alt="Hugging Face Space" /></a>
   <a href="https://www.npmjs.com/package/can-i-run-this-llm"><img src="https://img.shields.io/npm/v/can-i-run-this-llm?style=flat-square&color=10b981&label=npx%20can-i-run-this-llm" alt="npm version" /></a>
   <a href="https://github.com/Jybzer/can-i-run-llm/actions/workflows/daily-update.yml"><img src="https://github.com/Jybzer/can-i-run-llm/actions/workflows/daily-update.yml/badge.svg" alt="Daily Hugging Face Sync" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="MIT License" /></a>
 </p>
 
 Deterministic physics-based **VRAM, GQA / DeepSeek MLA KV-Cache & Memory Bandwidth (`tok/s`)** calculator for **60 open-weights LLMs × 63 GPUs / Apple Silicon Macs / CPUs** across **8 GGUF quantizations** — paired with a zero-dependency local hardware CLI detector (Bilingual **EN / FR**).
