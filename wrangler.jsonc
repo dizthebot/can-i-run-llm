@@ -11,6 +11,7 @@
     "run_worker_first": ["/api/*"]
   },
   "vars": {
+    "PUBLIC_RUNPOD_REF_ID": "rxs6yigy",
     "PUBLIC_STARTER_PACK_URL": "https://buy.stripe.com/6oUbJ38UP7SYacaeGh8Vi00",
     "PUBLIC_SPONSOR_CHECKOUT_URL": "https://buy.stripe.com/bJe9AV1sn1uA0BAbu58Vi01"
   }
