@@ -109,27 +109,73 @@ const iframeSnippet = `<iframe src="${siteOrigin}/embed?widget=1" width="100%" h
         </div>
       </section>
 
-      <section id="emb-blogger-box" class="ui-card p-5 space-y-3">
+      <section id="emb-blogger-box" class="ui-card p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <span class="foundry-kicker ink-amber block">WIDGET GRATUIT POUR BLOGS &amp; MÉDIAS TECH</span>
+            <span class="foundry-kicker ink-amber block">BADGE .SVG GITHUB / HUGGING FACE &amp; WIDGET GRATUIT</span>
             <h1 class="text-base sm:text-lg font-bold ink-primary">
-              Intégrez gratuitement ce testeur VRAM IA sur votre site
+              Collez un badge .SVG dynamique ou ce testeur VRAM en 1 clic
             </h1>
           </div>
           <a href="/" class="text-xs font-mono ink-accent underline">← Retour au banc complet</a>
         </div>
-        <textarea
-          id="emb-snippet-area"
-          readonly
-          rows="4"
-          class="w-full rounded-md bg-[var(--bg-subtle)] ink-primary p-3 text-xs font-mono border border-[var(--border-subtle)]"
-        >{iframeSnippet}</textarea>
-        <div class="flex items-center gap-2">
-          <button type="button" id="emb-copy-btn" class="ui-btn-primary !text-xs cursor-pointer">
-            📋 Copier le code HTML à intégrer
-          </button>
-          <span id="emb-copy-status" role="status" class="text-xs font-mono ink-accent"></span>
+
+        <div class="ui-well p-3.5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="foundry-kicker block">
+              1 · BADGE .SVG DYNAMIQUE (GITHUB README / HUGGING FACE / REDDIT)
+            </span>
+            <img
+              id="emb-badge-img"
+              src="https://can-i.jybzer.workers.dev/api/badge.svg?lab=llm&label=RTX+4070+12GB+%C3%97+Llama+8B&status=Fluide+%C2%B7+~65+tok%2Fs&tier=ok"
+              alt="Aperçu du badge SVG VRAM IA Locale"
+              height="22"
+              class="h-[22px] w-auto"
+              loading="lazy"
+            />
+          </div>
+          <textarea
+            id="emb-badge-md-area"
+            readonly
+            rows="3"
+            aria-label="Code Markdown du badge SVG IA Locale"
+            class="w-full rounded-md bg-[var(--bg-subtle)] ink-primary p-2.5 text-xs font-mono border border-[var(--border-subtle)]"
+          ></textarea>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              id="emb-copy-badge-btn"
+              {...({ command: "--copy", commandfor: "emb-badge-md-area" } as Record<string, string>)}
+              class="ui-btn-primary !text-xs cursor-pointer min-h-[32px]"
+            >
+              🏷️ Copier le badge .SVG Markdown (GitHub / Hugging Face)
+            </button>
+            <span id="emb-copy-badge-status" role="status" class="text-xs font-mono ink-accent"></span>
+          </div>
+        </div>
+
+        <div class="space-y-2 pt-1">
+          <span class="foundry-kicker block">
+            2 · MINI-CALCULATEUR INTERACTIF HTML (BLOGS &amp; MÉDIAS TECH)
+          </span>
+          <textarea
+            id="emb-snippet-area"
+            readonly
+            rows="4"
+            aria-label="Code HTML du testeur VRAM intégrable"
+            class="w-full rounded-md bg-[var(--bg-subtle)] ink-primary p-3 text-xs font-mono border border-[var(--border-subtle)]"
+          >{iframeSnippet}</textarea>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              id="emb-copy-btn"
+              {...({ command: "--copy", commandfor: "emb-snippet-area" } as Record<string, string>)}
+              class="ui-btn-secondary !text-xs cursor-pointer min-h-[32px]"
+            >
+              📋 Copier le code HTML à intégrer
+            </button>
+            <span id="emb-copy-status" role="status" class="text-xs font-mono ink-accent"></span>
+          </div>
         </div>
       </section>
     </main>
@@ -158,6 +204,8 @@ const iframeSnippet = `<iframe src="${siteOrigin}/embed?widget=1" width="100%" h
       const verdictEl = document.getElementById("emb-verdict");
       const speedEl = document.getElementById("emb-speed");
       const amzEl = document.getElementById("emb-amz") as HTMLAnchorElement | null;
+      const badgeImg = document.getElementById("emb-badge-img") as HTMLImageElement | null;
+      const badgeMdArea = document.getElementById("emb-badge-md-area") as HTMLTextAreaElement | null;
 
       function updateWidget(): void {
         if (!mSel || !hSel) return;
@@ -175,15 +223,36 @@ const iframeSnippet = `<iframe src="${siteOrigin}/embed?widget=1" width="100%" h
                 : `✖ Mémoire insuffisante (${res.memory.total_required_gb} Go requis > ${hw.vram_gb} Go)`;
 
         if (verdictEl) verdictEl.textContent = label;
+        const tokSpeed = Math.round(res.estimated_tokens_per_sec);
         if (speedEl) {
-          speedEl.textContent =
-            res.estimated_tokens_per_sec > 0
-              ? `~${Math.round(res.estimated_tokens_per_sec)} tok/s`
-              : "Incompatible";
+          speedEl.textContent = tokSpeed > 0 ? `~${tokSpeed} tok/s` : "Incompatible";
         }
         if (amzEl) {
           const q = encodeURIComponent(hw.name);
           amzEl.href = `https://www.amazon.fr/s?k=${q}&tag=jybze-21`;
+        }
+
+        const tierCode =
+          res.status === "optimal"
+            ? "ok"
+            : res.status === "playable" || res.status === "slow"
+              ? "warn"
+              : "fail";
+        const badgeStatus =
+          res.status === "incompatible"
+            ? `VRAM Req: ${res.memory.total_required_gb} GB`
+            : `~${tokSpeed} tok/s · ${res.memory.total_required_gb} GB`;
+        const badgeQuery = new URLSearchParams({
+          lab: "llm",
+          label: `${hw.name} × ${model.name}`,
+          status: badgeStatus,
+          tier: tierCode,
+        }).toString();
+        const badgeUrl = `https://can-i.jybzer.workers.dev/api/badge.svg?${badgeQuery}`;
+        const pageUrl = `https://can-i-run-llm.jybzer.workers.dev/#model=${encodeURIComponent(model.slug)}&hw=${encodeURIComponent(hw.slug)}`;
+        if (badgeImg) badgeImg.src = badgeUrl;
+        if (badgeMdArea) {
+          badgeMdArea.value = `[![Can I Run This LLM: ${model.name} on ${hw.name}](${badgeUrl})](${pageUrl})`;
         }
       }
 
@@ -191,18 +260,73 @@ const iframeSnippet = `<iframe src="${siteOrigin}/embed?widget=1" width="100%" h
       hSel?.addEventListener("change", updateWidget);
       updateWidget();
 
-      const copyBtn = document.getElementById("emb-copy-btn");
-      const snippetArea = document.getElementById("emb-snippet-area") as HTMLTextAreaElement | null;
-      const copyStatus = document.getElementById("emb-copy-status");
-      copyBtn?.addEventListener("click", async () => {
-        if (!snippetArea) return;
+      const copyTimers = new WeakMap<HTMLElement, number>();
+      let lastCopyAnnouncement = "";
+
+      function reportCopyOutcome(button: HTMLElement, ok: boolean): void {
+        const tip = button.nextElementSibling as HTMLElement | null;
+        const prevTimer = copyTimers.get(button);
+        if (prevTimer !== undefined) window.clearTimeout(prevTimer);
+        button.removeAttribute("data-copied");
+        button.removeAttribute("data-failed");
+        let message = ok ? "✔ Copié !" : "Échec de copie";
+        if (message === lastCopyAnnouncement) message += "\u00A0";
+        lastCopyAnnouncement = message;
+        if (tip) tip.textContent = "";
+        button.setAttribute(ok ? "data-copied" : "data-failed", "");
+        requestAnimationFrame(() => {
+          if (tip) tip.textContent = message;
+        });
+        copyTimers.set(
+          button,
+          window.setTimeout(() => {
+            button.removeAttribute("data-copied");
+            button.removeAttribute("data-failed");
+            if (tip) tip.textContent = "";
+          }, 2200)
+        );
+      }
+
+      async function handleCopyTarget(button: HTMLElement, target: HTMLElement): Promise<void> {
+        const text =
+          target instanceof HTMLTextAreaElement || target instanceof HTMLInputElement
+            ? target.value
+            : (target.innerText || target.textContent || "").trim();
+        if (!text) return;
         try {
-          await navigator.clipboard.writeText(snippetArea.value);
-          if (copyStatus) copyStatus.textContent = "✔ Code HTML copié !";
+          await navigator.clipboard.writeText(text);
+          reportCopyOutcome(button, true);
         } catch {
-          snippetArea.select();
+          if (target instanceof HTMLTextAreaElement) target.select();
+          reportCopyOutcome(button, false);
         }
-      });
+      }
+
+      if ("CommandEvent" in window) {
+        document.addEventListener(
+          "command",
+          (ev: Event) => {
+            const cmdEv = ev as Event & { command?: string; source?: Element | null };
+            if (
+              cmdEv.command === "--copy" &&
+              cmdEv.source instanceof HTMLElement &&
+              ev.target instanceof HTMLElement
+            ) {
+              void handleCopyTarget(cmdEv.source, ev.target);
+            }
+          },
+          true
+        );
+      } else {
+        document.addEventListener("click", (ev: MouseEvent) => {
+          if (ev.defaultPrevented || !(ev.target instanceof Element)) return;
+          const button = ev.target.closest('button[command="--copy"]');
+          if (!(button instanceof HTMLElement)) return;
+          const targetId = button.getAttribute("commandfor");
+          const target = targetId ? document.getElementById(targetId) : null;
+          if (target) void handleCopyTarget(button, target);
+        });
+      }
     </script>
   </body>
 </html>

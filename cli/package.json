@@ -1,6 +1,6 @@
 {
   "name": "can-i-run-this-llm",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Detect your local GPU, Apple Silicon Mac, or CPU and instantly see which open-weights LLMs (Llama, Qwen, DeepSeek, Gemma, Mistral) run at 30+ tok/s.",
   "type": "module",
   "bin": {

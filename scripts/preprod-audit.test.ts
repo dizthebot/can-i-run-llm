@@ -139,10 +139,34 @@ test("4. Cloudflare security _headers enforce CSP, HSTS, COOP, X-Frame-Options, 
   assert.ok(raw.includes("Content-Security-Policy:"));
   assert.ok(raw.includes("Strict-Transport-Security:"));
   assert.ok(raw.includes("Cross-Origin-Opener-Policy: same-origin"));
+  assert.ok(raw.includes("Cross-Origin-Resource-Policy: same-origin"));
   assert.ok(raw.includes("X-Permitted-Cross-Domain-Policies: none"));
   assert.ok(raw.includes("X-Content-Type-Options: nosniff"));
   assert.ok(raw.includes("X-Frame-Options: DENY"));
   assert.ok(raw.includes("frame-ancestors 'none'"));
+
+  const secTxt = resolve(rootDir, "public/.well-known/security.txt");
+  assert.ok(existsSync(secTxt), "public/.well-known/security.txt must exist");
+  assert.ok(readFileSync(secTxt, "utf-8").includes("Expires:"));
+
+  const workflows = collectFiles(resolve(rootDir, ".github/workflows"), ".yml");
+  for (const wf of workflows) {
+    const yaml = readFileSync(wf, "utf-8");
+    assert.ok(yaml.includes("permissions:"), `Missing permissions block in ${wf}`);
+    assert.ok(
+      yaml.includes("npm ci --ignore-scripts"),
+      `Workflow ${wf} must enforce npm ci --ignore-scripts`
+    );
+    for (const line of yaml.split("\n")) {
+      const m = /^\s*-?\s*uses:\s*([^\s#]+)/.exec(line);
+      if (m) {
+        assert.ok(
+          /@[0-9a-f]{40}$/.test(m[1] ?? ""),
+          `Unpinned GitHub Action "${m[1]}" in ${wf}`
+        );
+      }
+    }
+  }
 });
 
 test("5. Public & dist static directories never leak paid .zip/.bat/.command digital product assets", () => {

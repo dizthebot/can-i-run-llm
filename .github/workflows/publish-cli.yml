@@ -6,15 +6,16 @@ on:
       target:
         description: "CLI package(s) to build, test & publish to npmjs.com"
         required: true
-        default: "all-new"
+        default: "all"
         type: choice
         options:
+          - all
           - all-new
           - can-i-3d-print
           - can-i-self-host
           - can-i-run-this-llm
       version_bump:
-        description: "Optional version bump before publishing (use 'none' for initial 1.0.0 release)"
+        description: "Optional version bump for can-i-run-this-llm before publishing"
         required: true
         default: "none"
         type: choice
@@ -44,16 +45,16 @@ jobs:
         with:
           path: can-i-run-llm
 
-      - name: Checkout can-i-3d-print (public)
-        if: inputs.target == 'all-new' || inputs.target == 'can-i-3d-print'
+      - name: Checkout can-i-3d-print (public, no persisted git token)
+        if: inputs.target == 'all' || inputs.target == 'all-new' || inputs.target == 'can-i-3d-print'
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           repository: Jybzer/can-i-3d-print
           path: can-i-3d-print
           persist-credentials: false
 
-      - name: Checkout can-i-self-host (public)
-        if: inputs.target == 'all-new' || inputs.target == 'can-i-self-host'
+      - name: Checkout can-i-self-host (public, no persisted git token)
+        if: inputs.target == 'all' || inputs.target == 'all-new' || inputs.target == 'can-i-self-host'
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           repository: Jybzer/can-i-self-host
@@ -66,47 +67,54 @@ jobs:
           node-version: "22"
           registry-url: "https://registry.npmjs.org"
 
-      - name: Build, Test & Publish can-i-3d-print
-        if: inputs.target == 'all-new' || inputs.target == 'can-i-3d-print'
+      - name: Build & Test can-i-3d-print (zero secret exposure)
+        if: inputs.target == 'all' || inputs.target == 'all-new' || inputs.target == 'can-i-3d-print'
         working-directory: can-i-3d-print
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           npm ci --ignore-scripts
           npm run build:cli
           npm run typecheck
           npm run test:cli
-          cd cli
+
+      - name: Publish can-i-3d-print to npm
+        if: inputs.target == 'all' || inputs.target == 'all-new' || inputs.target == 'can-i-3d-print'
+        working-directory: can-i-3d-print/cli
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
           PKG_VER=$(node -e 'console.log(JSON.parse(require("node:fs").readFileSync("package.json","utf8")).version)')
           if npm view "can-i-3d-print@${PKG_VER}" version >/dev/null 2>&1; then
             echo "can-i-3d-print@${PKG_VER} is already published on npm — skipping."
           else
-            npm publish --provenance --access public || npm publish --access public
+            npm publish --ignore-scripts --provenance --access public || npm publish --ignore-scripts --access public
           fi
 
-      - name: Build, Test & Publish can-i-self-host
-        if: inputs.target == 'all-new' || inputs.target == 'can-i-self-host'
+      - name: Build & Test can-i-self-host (zero secret exposure)
+        if: inputs.target == 'all' || inputs.target == 'all-new' || inputs.target == 'can-i-self-host'
         working-directory: can-i-self-host
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           npm ci --ignore-scripts
           npm run build:cli
           npm run typecheck
           npm run test:cli
-          cd cli
+
+      - name: Publish can-i-self-host to npm
+        if: inputs.target == 'all' || inputs.target == 'all-new' || inputs.target == 'can-i-self-host'
+        working-directory: can-i-self-host/cli
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
           PKG_VER=$(node -e 'console.log(JSON.parse(require("node:fs").readFileSync("package.json","utf8")).version)')
           if npm view "can-i-self-host@${PKG_VER}" version >/dev/null 2>&1; then
             echo "can-i-self-host@${PKG_VER} is already published on npm — skipping."
           else
-            npm publish --provenance --access public || npm publish --access public
+            npm publish --ignore-scripts --provenance --access public || npm publish --ignore-scripts --access public
           fi
 
-      - name: Build, Test & Publish can-i-run-this-llm
-        if: inputs.target == 'can-i-run-this-llm'
+      - name: Build & Test can-i-run-this-llm (zero secret exposure)
+        if: inputs.target == 'all' || inputs.target == 'can-i-run-this-llm'
         working-directory: can-i-run-llm
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           VERSION_BUMP: ${{ inputs.version_bump }}
         run: |
           npm ci --ignore-scripts
@@ -124,16 +132,29 @@ jobs:
           npm run build:cli
           npm run typecheck
           npm run test:cli
-          cd cli
-          npm publish --provenance --access public
-          if [ "$VERSION_BUMP" != "none" ]; then
-            cd ..
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add cli/package.json
-            if ! git diff --staged --quiet; then
-              NEW_VER=$(node -e 'console.log(JSON.parse(require("node:fs").readFileSync("cli/package.json","utf8")).version)')
-              git commit -m "chore(cli): release can-i-run-this-llm v${NEW_VER}"
-              git push origin HEAD:main
-            fi
+
+      - name: Publish can-i-run-this-llm to npm
+        if: inputs.target == 'all' || inputs.target == 'can-i-run-this-llm'
+        working-directory: can-i-run-llm/cli
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          PKG_VER=$(node -e 'console.log(JSON.parse(require("node:fs").readFileSync("package.json","utf8")).version)')
+          if npm view "can-i-run-this-llm@${PKG_VER}" version >/dev/null 2>&1; then
+            echo "can-i-run-this-llm@${PKG_VER} is already published on npm — skipping."
+          else
+            npm publish --ignore-scripts --provenance --access public || npm publish --ignore-scripts --access public
+          fi
+
+      - name: Commit bumped cli/package.json back to main
+        if: (inputs.target == 'all' || inputs.target == 'can-i-run-this-llm') && inputs.version_bump != 'none'
+        working-directory: can-i-run-llm
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add cli/package.json
+          if ! git diff --staged --quiet; then
+            NEW_VER=$(node -e 'console.log(JSON.parse(require("node:fs").readFileSync("cli/package.json","utf8")).version)')
+            git commit -m "chore(cli): release can-i-run-this-llm v${NEW_VER}"
+            git push origin HEAD:main
           fi
